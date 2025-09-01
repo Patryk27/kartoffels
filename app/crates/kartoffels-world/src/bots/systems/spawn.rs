@@ -1,6 +1,6 @@
 use crate::World;
 
-pub fn dequeue(world: &mut World) {
+pub fn spawn(world: &mut World) {
     if world.bots.alive.count() >= world.policy.max_alive_bots as usize {
         return;
     }
@@ -12,7 +12,6 @@ pub fn dequeue(world: &mut World) {
     if let Err((_, bot)) = world.bots.spawn(
         &world.clock,
         &mut world.events,
-        &mut world.lives,
         &world.map,
         &world.objects,
         &mut world.rng,

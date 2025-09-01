@@ -3,10 +3,7 @@ mod systems;
 
 pub use self::stream::*;
 pub use self::systems::*;
-use crate::{
-    AbsDir, BotEvent, BotId, BotLife, BotLives, BotStats, Clock, Map, Object,
-    ObjectId, Ticks,
-};
+use crate::{AbsDir, BotEvent, BotId, Clock, Map, Object, ObjectId, Ticks};
 use ahash::AHashMap;
 use glam::IVec2;
 use itertools::Itertools;
@@ -22,10 +19,8 @@ use tokio::sync::watch;
 pub struct Snapshot {
     pub bots: BotsSnapshot,
     pub clock: Clock,
-    pub lives: LivesSnapshot,
     pub map: Map,
     pub objects: ObjectsSnapshot,
-    pub stats: StatsSnapshot,
     pub tiles: Map,
     pub version: u64,
 }
@@ -284,42 +279,16 @@ pub struct ObjectSnapshot {
     pub pos: Option<IVec2>,
 }
 
-#[derive(Debug, Default, Serialize)]
-pub struct LivesSnapshot {
-    #[serde(with = "kartoffels_utils::serde::sorted_map")]
-    entries: AHashMap<BotId, Arc<BotLives>>,
-}
-
-impl LivesSnapshot {
-    pub fn get(&self, id: BotId) -> Option<&BotLives> {
-        Some(self.entries.get(&id)?)
-    }
-
-    pub fn iter(&self, id: BotId) -> impl Iterator<Item = BotLife> + '_ {
-        self.get(id).into_iter().flat_map(|lives| lives.iter())
-    }
-
-    pub fn len(&self, id: BotId) -> u32 {
-        self.entries
-            .get(&id)
-            .map(|entry| entry.len)
-            .unwrap_or_default()
-    }
-}
-
-#[derive(Debug, Default, Serialize)]
-pub struct StatsSnapshot {
-    #[serde(with = "kartoffels_utils::serde::sorted_map")]
-    entries: Arc<AHashMap<BotId, BotStats>>,
-}
-
-impl StatsSnapshot {
-    pub fn get(&self, id: BotId) -> Option<&BotStats> {
-        self.entries.get(&id)
-    }
-}
-
 #[derive(Debug)]
 pub struct Snapshots {
     pub tx: watch::Sender<Arc<Snapshot>>,
+}
+
+#[cfg(test)]
+impl Default for Snapshots {
+    fn default() -> Self {
+        Self {
+            tx: Default::default(),
+        }
+    }
 }

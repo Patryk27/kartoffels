@@ -1,13 +1,10 @@
 mod entry;
 mod id;
-mod vis;
 
 pub use self::entry::*;
 pub use self::id::*;
-pub use self::vis::*;
 use kartoffels_world::prelude::Handle as WorldHandle;
 use std::ops::Deref;
-use std::path::Path;
 use std::sync::Arc;
 use tokio::sync::mpsc;
 use tokio::task;
@@ -30,14 +27,6 @@ impl World {
 
     pub fn id(&self) -> WorldId {
         self.id
-    }
-
-    pub fn vis(&self) -> WorldVis {
-        self.entry.vis
-    }
-
-    pub fn path(&self) -> Option<&Path> {
-        self.entry.path.as_deref()
     }
 
     pub(crate) fn on_abandoned(mut self, tx: mpsc::Sender<WorldId>) -> Self {

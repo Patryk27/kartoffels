@@ -1,8 +1,7 @@
 use crate::{Object, ObjectId};
-use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default)]
 pub struct BotInventory {
     objects: VecDeque<BotInventoryObject>,
 }
@@ -27,11 +26,9 @@ impl BotInventory {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 struct BotInventoryObject {
     id: ObjectId,
-
-    #[serde(flatten)]
     obj: Object,
 }
 

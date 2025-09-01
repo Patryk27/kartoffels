@@ -70,9 +70,6 @@ impl Modal {
             Self::Help(this) => {
                 if let Some(event) = ui.catching(|ui| ui.add(&**this)) {
                     ui.throw(match event {
-                        HelpMsgEvent::Copy { payload } => {
-                            Event::Copy { payload }
-                        }
                         HelpMsgEvent::Close => Event::CloseModal,
                     });
                 }

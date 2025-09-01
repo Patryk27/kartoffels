@@ -4,21 +4,12 @@ use kartoffels_utils::Id;
 use rand::Rng;
 use rand::distributions::Standard;
 use rand::prelude::Distribution;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::fmt;
 use std::str::FromStr;
 
 #[derive(
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Hash,
-    Serialize,
-    Deserialize,
-    Derivative,
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Derivative,
 )]
 #[derivative(Debug = "transparent")]
 pub struct BotId(Id);

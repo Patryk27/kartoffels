@@ -1,6 +1,5 @@
 use crate::{BotId, QueuedBot};
 use ahash::AHashMap;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::VecDeque;
 
 #[derive(Clone, Debug, Default)]
@@ -68,33 +67,6 @@ impl QueuedBots {
                 .enumerate()
                 .map(|(place, bot)| (bot.id, place as u8)),
         );
-    }
-}
-
-impl Serialize for QueuedBots {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        serializer.collect_seq(self.entries.iter())
-    }
-}
-
-impl<'de> Deserialize<'de> for QueuedBots {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let mut this = Self::default();
-        let bots = Vec::deserialize(deserializer)?;
-
-        for bot in bots {
-            this.entries.push_back(bot);
-        }
-
-        this.reindex();
-
-        Ok(this)
     }
 }
 

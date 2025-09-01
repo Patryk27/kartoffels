@@ -1,9 +1,8 @@
 use crate::{Cpu, FwError, FwResult};
 use object::{Endian, Endianness, File, Object, ObjectSegment};
-use serde::{Deserialize, Serialize};
 use std::fmt;
 
-#[derive(Clone, Default, Serialize, Deserialize)]
+#[derive(Clone, Default)]
 pub struct Firmware {
     entry_pc: u32,
     segments: Vec<Segment>,
@@ -78,10 +77,9 @@ impl fmt::Debug for Firmware {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct Segment {
     addr: usize,
-    #[serde(with = "serde_bytes")]
     data: Box<[u8]>,
 }
 

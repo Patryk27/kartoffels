@@ -6,7 +6,7 @@ use termwiz::input::KeyCode;
 use tokio::time;
 
 async fn ctxt() -> TestContext {
-    let mut ctxt = TestContext::new([]).await;
+    let mut ctxt = TestContext::new().await;
 
     ctxt.see("[t] tutorial");
     ctxt.press(KeyCode::Char('t')).await;

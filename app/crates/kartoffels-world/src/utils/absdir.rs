@@ -2,24 +2,17 @@ use glam::{IVec2, ivec2};
 use rand::distributions::Standard;
 use rand::prelude::{Distribution, SliceRandom};
 use rand::{Rng, RngCore};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::{fmt, ops};
 
 /// Absolute direction.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(Default))]
 pub enum AbsDir {
-    #[serde(rename = "^")]
     #[cfg_attr(test, default)]
     N,
-
-    #[serde(rename = ">")]
     E,
-
-    #[serde(rename = "v")]
     S,
-
-    #[serde(rename = "<")]
     W,
 }
 

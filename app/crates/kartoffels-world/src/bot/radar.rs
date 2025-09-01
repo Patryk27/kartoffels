@@ -2,10 +2,9 @@ use super::AliveBotBody;
 use crate::{TileKind, World};
 use glam::{IVec2, IVec3, ivec2};
 use kartoffel as api;
-use serde::{Deserialize, Serialize};
 use std::ops::RangeInclusive;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct BotRadar {
     memory: Vec<u32>,
     cooldown: u32,
@@ -177,7 +176,7 @@ impl Default for BotRadar {
 }
 
 #[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum BotRadarRange {
     R3 = 3,
     R5 = 5,

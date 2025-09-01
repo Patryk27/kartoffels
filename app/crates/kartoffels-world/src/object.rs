@@ -1,9 +1,9 @@
 use derivative::Derivative;
 use kartoffels_utils::Id;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::Serialize;
 use std::fmt;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Object {
     pub kind: u8,
     pub meta: [u8; 3],
@@ -29,35 +29,6 @@ impl Object {
     }
 }
 
-impl Serialize for Object {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        u32::from_be_bytes([
-            self.kind,
-            self.meta[0],
-            self.meta[1],
-            self.meta[2],
-        ])
-        .serialize(serializer)
-    }
-}
-
-impl<'de> Deserialize<'de> for Object {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let [b0, b1, b2, b3] = u32::deserialize(deserializer)?.to_be_bytes();
-
-        Ok(Self {
-            kind: b0,
-            meta: [b1, b2, b3],
-        })
-    }
-}
-
 pub struct ObjectKind;
 
 impl ObjectKind {
@@ -66,16 +37,7 @@ impl ObjectKind {
 }
 
 #[derive(
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Hash,
-    Serialize,
-    Deserialize,
-    Derivative,
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Derivative,
 )]
 #[derivative(Debug = "transparent")]
 pub struct ObjectId(pub(crate) Id);

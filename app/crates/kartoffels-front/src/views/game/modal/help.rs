@@ -6,7 +6,6 @@ pub type HelpMsgRef = &'static HelpMsg;
 
 #[derive(Clone, Debug)]
 pub enum HelpMsgEvent {
-    Copy { payload: String },
     Close,
 }
 

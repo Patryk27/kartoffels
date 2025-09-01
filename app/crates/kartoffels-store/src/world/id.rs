@@ -1,11 +1,8 @@
 use derivative::Derivative;
 use kartoffels_utils::Id;
-use serde::{Deserialize, Serialize};
 use std::fmt;
 
-#[derive(
-    Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Derivative,
-)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Derivative)]
 #[derivative(Debug = "transparent")]
 pub struct WorldId(Id);
 

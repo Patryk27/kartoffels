@@ -1,7 +1,6 @@
 use crate::{AliveBot, BotId};
 use ahash::AHashMap;
 use glam::IVec2;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Manages alive bots.
 ///
@@ -130,31 +129,6 @@ impl AliveBots {
             self.pos_to_id.remove(&pos);
             self.count -= 1;
         }
-    }
-}
-
-impl Serialize for AliveBots {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        serializer.collect_seq(self.entries.iter().flatten())
-    }
-}
-
-impl<'de> Deserialize<'de> for AliveBots {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let mut this = Self::default();
-        let bots = Vec::deserialize(deserializer)?;
-
-        for bot in bots {
-            this.add(bot);
-        }
-
-        Ok(this)
     }
 }
 

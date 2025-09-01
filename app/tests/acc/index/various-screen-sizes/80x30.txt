@@ -19,12 +19,12 @@
          └────────────────────────────────────────────────────────────┘
 
                ┌────────────────────────────────────────────────┐
-               │ [s] sandbox                                    │
-               │     experiment on a private world              │
-               │ [t] tutorial                                   │
-               │     learn how to play the game, quick & cheap  │
                │ [c] challenges                                 │
                │     solve single-player exercises              │
+               │ [t] tutorial                                   │
+               │     learn how to play the game, quick & cheap  │
+               │ [s] sandbox                                    │
+               │     experiment on a private world              │
                └────────────────────────────────────────────────┘
 
                                                                        localhost

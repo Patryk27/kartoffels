@@ -137,7 +137,7 @@ impl Cmd {
                 error!(?err, "whoopsie");
                 error!("shutting down");
 
-                if let Err(err) = store.close().await {
+                if let Err(err) = store.shutdown().await {
                     warn!(?err, "couldn't close store");
                 }
 
@@ -260,7 +260,7 @@ impl Cmd {
         };
 
         shutdown.cancel();
-        store.close().await?;
+        store.shutdown().await?;
 
         Ok(())
     }

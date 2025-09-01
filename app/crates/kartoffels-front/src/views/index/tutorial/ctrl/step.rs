@@ -29,7 +29,7 @@ impl TutorialCtxt {
         .await?;
 
         let world = store
-            .create_private_world(w::Config {
+            .create_world(w::Config {
                 clock: w::Clock::Normal,
                 policy: w::Policy {
                     allow_breakpoints: false,

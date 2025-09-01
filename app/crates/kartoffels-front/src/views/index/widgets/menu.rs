@@ -7,12 +7,11 @@ use termwiz::input::KeyCode;
 
 #[derive(Debug)]
 pub struct Menu {
-    has_public_worlds: bool,
     variant: Variant,
 }
 
 impl Menu {
-    pub fn new<T>(ui: &Ui<T>, has_public_worlds: bool) -> (Self, Size) {
+    pub fn new<T>(ui: &Ui<T>) -> (Self, Size) {
         let variant = if ui.area.height >= 35 {
             Variant::Tall
         } else {
@@ -22,11 +21,6 @@ impl Menu {
         let size = {
             let mut height = 8;
 
-            // `[p] play`
-            if has_public_worlds {
-                height += 2;
-            }
-
             // `[q] quit`
             if ui.ty.is_ssh() {
                 height += 2;
@@ -35,19 +29,12 @@ impl Menu {
             // Extra spacers for buttons
             if variant.is_tall() {
                 height += 2;
-
-                if has_public_worlds {
-                    height += 1;
-                }
             }
 
             Size { width: 50, height }
         };
 
-        let this = Self {
-            has_public_worlds,
-            variant,
-        };
+        let this = Self { variant };
 
         (this, size)
     }
@@ -58,20 +45,9 @@ impl Menu {
             .padding(Padding::horizontal(1));
 
         ui.block(block, |ui| {
-            if self.has_public_worlds {
-                ui.btn("play", KeyCode::Char('p'), |btn| {
-                    btn.help("fight bots uploaded by other players")
-                        .throwing(Event::Play)
-                });
-
-                if self.variant.is_tall() {
-                    ui.space(1);
-                }
-            }
-
-            ui.btn("sandbox", KeyCode::Char('s'), |btn| {
-                btn.help("experiment on a private world")
-                    .throwing(Event::Sandbox)
+            ui.btn("challenges", KeyCode::Char('c'), |btn| {
+                btn.help("solve single-player exercises")
+                    .throwing(Event::Challenges)
             });
 
             if self.variant.is_tall() {
@@ -87,15 +63,13 @@ impl Menu {
                 ui.space(1);
             }
 
-            ui.btn("challenges", KeyCode::Char('c'), |btn| {
-                btn.help("solve single-player exercises")
-                    .throwing(Event::Challenges)
+            ui.btn("sandbox", KeyCode::Char('s'), |btn| {
+                btn.help("experiment on a private world")
+                    .throwing(Event::Sandbox)
             });
 
             if ui.ty.is_ssh() {
-                if self.variant.is_short() || self.variant.is_tall() {
-                    ui.space(1);
-                }
+                ui.space(1);
 
                 ui.btn("quit", KeyCode::Escape, |btn| {
                     btn.throwing(Event::Quit).centered()
@@ -112,10 +86,6 @@ enum Variant {
 }
 
 impl Variant {
-    fn is_short(&self) -> bool {
-        matches!(self, Self::Short)
-    }
-
     fn is_tall(&self) -> bool {
         matches!(self, Self::Tall)
     }

@@ -1,8 +1,6 @@
 mod session;
-mod world;
 
 use self::session::*;
-use self::world::*;
 use anyhow::Result;
 use clap::Parser;
 use kartoffels_store::Store;
@@ -14,15 +12,12 @@ use std::fmt;
 pub enum Cmd {
     #[command(subcommand)]
     Session(SessionCmd),
-    #[command(subcommand)]
-    World(WorldCmd),
 }
 
 impl Cmd {
     pub async fn run(self, ctxt: &mut CmdContext<'_>) -> Result<()> {
         match self {
             Self::Session(cmd) => cmd.run(ctxt).await,
-            Self::World(cmd) => cmd.run(ctxt).await,
         }
     }
 }

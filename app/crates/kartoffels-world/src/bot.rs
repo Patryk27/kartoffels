@@ -23,15 +23,13 @@ use crate::{AbsDir, Clock, Ticks, World};
 use glam::{IVec2, ivec2};
 use kartoffels_cpu::{Atomic, Cpu, Firmware, Mmio, TickError};
 use rand::RngCore;
-use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::ops;
 use std::sync::Arc;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 #[cfg_attr(test, derive(Default))]
 pub struct AliveBot {
-    #[serde(flatten)]
     pub body: AliveBotBody,
     pub cpu: Cpu,
     pub fw: Firmware,
@@ -105,7 +103,7 @@ impl ops::DerefMut for AliveBot {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 #[cfg_attr(test, derive(Default))]
 pub struct AliveBotBody {
     pub arm: BotArm,
@@ -154,14 +152,14 @@ impl AliveBotBody {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct DeadBot {
     pub events: Arc<VecDeque<Arc<BotEvent>>>,
     pub id: BotId,
     pub serial: Arc<VecDeque<u32>>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct QueuedBot {
     pub dir: Option<AbsDir>,
     pub events: BotEvents,

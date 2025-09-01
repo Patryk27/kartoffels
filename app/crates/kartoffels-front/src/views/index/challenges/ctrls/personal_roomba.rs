@@ -98,7 +98,7 @@ async fn init(
     game.set_label(Some("building".into())).await?;
 
     let world = store
-        .create_private_world(w::Config {
+        .create_world(w::Config {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: false,

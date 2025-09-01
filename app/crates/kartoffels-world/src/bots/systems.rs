@@ -1,5 +1,5 @@
-mod dequeue;
+mod spawn;
 mod tick;
 
-pub use self::dequeue::*;
+pub use self::spawn::*;
 pub use self::tick::*;

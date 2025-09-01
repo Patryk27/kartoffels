@@ -1,9 +1,8 @@
 use super::AliveBotBody;
 use crate::AbsDir;
 use kartoffel as api;
-use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default)]
 pub struct BotCompass {
     dir: Option<AbsDir>,
     cooldown: u32,

@@ -3,7 +3,6 @@
 mod acc {
     mod admin;
     mod challenges;
-    mod game;
     mod index;
     mod tutorial;
 }
@@ -15,7 +14,6 @@ use flate2::read::GzDecoder;
 use futures_util::{Sink, SinkExt, Stream, StreamExt};
 use kartoffels_store::{Session, SessionId, Store, World};
 use kartoffels_utils::Asserter;
-use kartoffels_world::prelude::Handle as WorldHandle;
 use russh::keys::ssh_key::PublicKey;
 use russh::{ChannelId, client as ssh};
 use std::io::{Cursor, Read};
@@ -57,24 +55,20 @@ impl TestContext {
     pub const INDEX: &str =
         "welcome to kartoffels, a game where you're given a potato";
 
-    pub async fn new(worlds: impl IntoIterator<Item = WorldHandle>) -> Self {
-        let mut this = Self::new_ex(80, 30, worlds).await;
+    pub async fn new() -> Self {
+        let mut this = Self::new_ex(80, 30).await;
 
         this.wait_for(Self::INDEX).await;
         this
     }
 
-    async fn new_ex(
-        cols: usize,
-        rows: usize,
-        worlds: impl IntoIterator<Item = WorldHandle>,
-    ) -> Self {
+    async fn new_ex(cols: usize, rows: usize) -> Self {
         _ = tracing_subscriber::fmt()
             .with_max_level(LevelFilter::DEBUG)
             .with_test_writer()
             .try_init();
 
-        let store = Self::open_store(worlds).await;
+        let store = Arc::new(Store::open(None, true).await.unwrap());
         let shutdown = CancellationToken::new();
 
         let (admin_addr, admin_server) =
@@ -107,18 +101,6 @@ impl TestContext {
         ));
 
         (addr, server)
-    }
-
-    async fn open_store(
-        worlds: impl IntoIterator<Item = WorldHandle>,
-    ) -> Arc<Store> {
-        let store = Store::open(None, true).await.unwrap();
-
-        for world in worlds {
-            store.add_world(world).await.unwrap();
-        }
-
-        Arc::new(store)
     }
 
     async fn start_http_server(
@@ -318,7 +300,7 @@ impl TestContext {
 
     pub async fn world(&self) -> World {
         self.store
-            .find_worlds(None)
+            .find_worlds()
             .await
             .unwrap()
             .into_iter()

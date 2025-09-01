@@ -1,8 +1,8 @@
 use crate::{
     AliveBotSnapshot, AliveBots, AliveBotsSnapshot, BotsSnapshot, Clock,
-    DeadBotSnapshot, DeadBots, DeadBotsSnapshot, Lives, LivesSnapshot, Map,
-    ObjectSnapshot, Objects, ObjectsSnapshot, QueuedBotSnapshot, QueuedBots,
-    QueuedBotsSnapshot, Snapshot, StatsSnapshot, Tile, TileKind, World,
+    DeadBotSnapshot, DeadBots, DeadBotsSnapshot, Map, ObjectSnapshot, Objects,
+    ObjectsSnapshot, QueuedBotSnapshot, QueuedBots, QueuedBotsSnapshot,
+    Snapshot, Tile, TileKind, World,
 };
 use ahash::AHashMap;
 use std::cmp::Reverse;
@@ -34,17 +34,9 @@ pub fn send(world: &mut World) {
 
     let snapshot = {
         let bots = BotsSnapshot {
-            alive: prepare_alive_bots(&mut world.bots.alive, &world.lives),
+            alive: prepare_alive_bots(&mut world.bots.alive),
             dead: prepare_dead_bots(&mut world.bots.dead),
             queued: prepare_queued_bots(&mut world.bots.queued),
-        };
-
-        let stats = StatsSnapshot {
-            entries: world.stats.entries.clone(),
-        };
-
-        let lives = LivesSnapshot {
-            entries: world.lives.entries.clone(),
         };
 
         let map = prepare_map(&bots, &world.map, &world.objects);
@@ -54,10 +46,8 @@ pub fn send(world: &mut World) {
         Arc::new(Snapshot {
             bots,
             clock: world.clock.clone(),
-            lives,
             map,
             objects,
-            stats,
             tiles,
             version: state.version,
         })
@@ -72,10 +62,7 @@ pub fn send(world: &mut World) {
     };
 }
 
-fn prepare_alive_bots(
-    bots: &mut AliveBots,
-    lives: &Lives,
-) -> AliveBotsSnapshot {
+fn prepare_alive_bots(bots: &mut AliveBots) -> AliveBotsSnapshot {
     let entries: Vec<_> = bots
         .iter_mut()
         .map(|bot| AliveBotSnapshot {
@@ -84,7 +71,7 @@ fn prepare_alive_bots(
             events: bot.events.snapshot(),
             id: bot.id,
             pos: bot.pos,
-            score: lives.curr_score(bot.id),
+            score: 0, // TODO
             serial: bot.serial.snapshot(),
         })
         .collect();

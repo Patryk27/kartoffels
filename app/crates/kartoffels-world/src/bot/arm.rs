@@ -1,9 +1,8 @@
 use super::AliveBotBody;
 use crate::{Event, TileKind, World};
 use kartoffel as api;
-use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default)]
 pub struct BotArm {
     cooldown: u32,
 }
@@ -245,9 +244,6 @@ mod tests {
             },
             ..Default::default()
         }));
-
-        world.lives.on_bot_born(&world.clock, BotId::new(1234));
-        world.lives.on_bot_born(&world.clock, BotId::new(4321));
 
         // ---
 

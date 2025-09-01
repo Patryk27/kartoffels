@@ -1,18 +1,14 @@
 use super::AliveBotBody;
 use kartoffel as api;
-use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::mem;
 use std::sync::Arc;
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default)]
 pub struct BotSerial {
     curr: VecDeque<u32>,
     next: VecDeque<u32>,
     buffering: bool,
-
-    #[serde(skip_serializing)]
-    #[serde(skip_deserializing)]
     snapshot: Option<Arc<VecDeque<u32>>>,
 }
 

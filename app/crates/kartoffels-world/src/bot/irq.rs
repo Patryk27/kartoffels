@@ -1,9 +1,8 @@
 use super::{AliveBot, AliveBotBody};
 use kartoffel as api;
 use kartoffels_cpu::Atomic;
-use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct BotIrq {
     memory: Vec<u32>,
     args: Vec<u32>,

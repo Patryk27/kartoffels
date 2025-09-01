@@ -31,6 +31,16 @@ impl Events {
     }
 }
 
+#[cfg(test)]
+impl Default for Events {
+    fn default() -> Self {
+        Self {
+            tx: Default::default(),
+            pending: Default::default(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Event {
     BotBorn { id: BotId },

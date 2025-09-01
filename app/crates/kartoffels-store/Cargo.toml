@@ -5,7 +5,6 @@ edition.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-arc-swap.workspace = true
 chrono.workspace = true
 derivative.workspace = true
 futures-util.workspace = true

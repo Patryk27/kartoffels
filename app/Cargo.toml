@@ -22,13 +22,11 @@ authors = ["Patryk Wychowaniec <pwychowaniec@pm.me>"]
 [workspace.dependencies]
 ahash = { version = "0.8.11", features = ["serde"] }
 anyhow = "1.0.82"
-arc-swap = "1.7.1"
 avt = "0.15.1"
 axum = { version = "0.8.4", features = ["macros", "ws"] }
 base64 = "0.22.1"
 bytes = "1.10.1"
 chrono = { version = "0.4.38", features = ["serde"] }
-ciborium = "0.2.2"
 clap = { version = "4.5.4", features = ["derive"] }
 derivative = "2.2.0"
 flate2 = "1.0.35"
@@ -37,7 +35,6 @@ futures-util = "0.3.30"
 glam = { version = "0.30.3", default-features = false }
 indoc = "2.0.5"
 itertools = "0.14.0"
-maybe-owned = { version = "0.3.4", features = ["serde"] }
 num-traits = { version = "0.2.19", default-features = false }
 object = { version = "0.36.7", default-features = false, features = ["build", "compression", "elf", "read", "std", "write"] }
 ordinal = "0.4.0"

@@ -7,7 +7,7 @@ use termwiz::input::KeyCode;
 
 #[tokio::test]
 async fn acyclic_maze() {
-    let mut ctxt = TestContext::new([]).await;
+    let mut ctxt = TestContext::new().await;
 
     ctxt.see("[c] challenges");
     ctxt.press(KeyCode::Char('c')).await;
@@ -47,7 +47,7 @@ async fn acyclic_maze() {
 
 #[tokio::test]
 async fn diamond_heist() {
-    let mut ctxt = TestContext::new([]).await;
+    let mut ctxt = TestContext::new().await;
 
     ctxt.see("[c] challenges");
     ctxt.press(KeyCode::Char('c')).await;
@@ -86,7 +86,7 @@ async fn diamond_heist() {
 
 #[tokio::test]
 async fn personal_roomba() {
-    let mut ctxt = TestContext::new([]).await;
+    let mut ctxt = TestContext::new().await;
 
     ctxt.see("[c] challenges");
     ctxt.press(KeyCode::Char('c')).await;

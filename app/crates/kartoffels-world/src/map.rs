@@ -4,12 +4,12 @@ pub use self::builder::*;
 use ahash::AHashMap;
 use glam::{IVec2, UVec2, ivec2, uvec2};
 use rand::{Rng, RngCore};
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::Serialize;
 use std::fmt::Write;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::{cmp, fmt, mem};
 
-#[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Map {
     size: UVec2,
     tiles: Box<[Tile]>,
@@ -266,7 +266,7 @@ impl Anchors {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub struct Tile {
     pub kind: u8,
     pub meta: [u8; 3],
@@ -302,35 +302,6 @@ impl Tile {
 impl From<u8> for Tile {
     fn from(kind: u8) -> Self {
         Self::new(kind)
-    }
-}
-
-impl Serialize for Tile {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        u32::from_be_bytes([
-            self.kind,
-            self.meta[0],
-            self.meta[1],
-            self.meta[2],
-        ])
-        .serialize(serializer)
-    }
-}
-
-impl<'de> Deserialize<'de> for Tile {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let [b0, b1, b2, b3] = u32::deserialize(deserializer)?.to_be_bytes();
-
-        Ok(Self {
-            kind: b0,
-            meta: [b1, b2, b3],
-        })
     }
 }
 

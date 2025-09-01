@@ -5,12 +5,10 @@ mod firmware;
 
 pub use self::error::*;
 pub use self::firmware::*;
-use serde::{Deserialize, Serialize};
 use std::{fmt, mem};
 
-#[derive(Clone, Default, Serialize, Deserialize)]
+#[derive(Clone, Default)]
 pub struct Cpu {
-    #[serde(with = "serde_bytes")]
     ram: Box<[u8]>,
 
     /// Program counter, i.e. address of the currently executed instruction.

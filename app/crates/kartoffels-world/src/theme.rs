@@ -6,15 +6,10 @@ pub use self::cave::*;
 use crate::{Map, MapBuilder};
 use anyhow::Result;
 use rand::RngCore;
-use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type")]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Theme {
-    #[serde(rename = "arena")]
     Arena(ArenaTheme),
-
-    #[serde(rename = "cave")]
     Cave(CaveTheme),
 }
 

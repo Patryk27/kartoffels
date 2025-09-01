@@ -13,14 +13,11 @@ mod config;
 mod events;
 mod handle;
 mod lifecycle;
-mod lives;
 mod map;
 mod object;
 mod objects;
 mod policy;
 mod snapshots;
-mod stats;
-mod store;
 mod theme;
 mod utils;
 
@@ -28,8 +25,7 @@ pub mod prelude {
     pub use crate::bot::{BotEvent, BotId};
     pub use crate::clock::Clock;
     pub use crate::config::{
-        Config, EVENT_STREAM_CAPACITY, MAX_LIVES_PER_BOT,
-        REQUEST_STREAM_CAPACITY,
+        Config, EVENT_STREAM_CAPACITY, REQUEST_STREAM_CAPACITY,
     };
     pub use crate::events::{Event, EventEnvelope, EventStream};
     pub use crate::handle::{CreateBotRequest, Handle, Request};
@@ -41,7 +37,6 @@ pub mod prelude {
         DeadBotSnapshot, DeadBotsSnapshot, ObjectsSnapshot, QueuedBotSnapshot,
         QueuedBotsSnapshot, Snapshot, SnapshotStream,
     };
-    pub use crate::store::WorldBuffer;
     pub use crate::theme::{ArenaTheme, CaveTheme, Theme};
     pub use crate::utils::AbsDir;
 }
@@ -53,26 +48,19 @@ pub(crate) use self::config::*;
 pub(crate) use self::events::*;
 pub(crate) use self::handle::*;
 pub(crate) use self::lifecycle::*;
-pub(crate) use self::lives::*;
 pub(crate) use self::map::*;
 pub(crate) use self::object::*;
 pub(crate) use self::objects::*;
 pub(crate) use self::policy::*;
 pub(crate) use self::snapshots::*;
-pub(crate) use self::stats::*;
-pub(crate) use self::store::*;
 pub(crate) use self::theme::*;
 pub(crate) use self::utils::*;
 use ahash::AHashMap;
-use anyhow::Result;
-use arc_swap::ArcSwap;
 use futures_util::FutureExt;
-use maybe_owned::MaybeOwned;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::any::{Any, TypeId};
 use std::ops::ControlFlow;
-use std::sync::Arc;
 use std::thread;
 use tokio::sync::{broadcast, mpsc, watch};
 use tracing::{Span, info};
@@ -95,42 +83,11 @@ pub fn create(config: Config) -> Handle {
         })
         .unwrap_or_default();
 
-    let boot = Bootstrap {
-        bots: Default::default(),
-        clock: config.clock,
-        lives: Default::default(),
-        map,
-        name: Arc::new(ArcSwap::from_pointee(config.name)),
-        policy: config.policy,
-        rng,
-        theme: config.theme,
-    };
+    let (tx, requests) = mpsc::channel(REQUEST_STREAM_CAPACITY);
 
-    spawn(boot, config.events)
-}
-
-pub fn resume(buf: WorldBuffer) -> Result<Handle> {
-    let world = store::load(buf)?;
-
-    let boot = Bootstrap {
-        bots: world.bots.into_owned(),
-        clock: Default::default(),
-        lives: world.lives.into_owned(),
-        map: world.map.into_owned(),
-        name: Arc::new(ArcSwap::from_pointee(world.name)),
-        policy: world.policy.into_owned(),
-        rng: ChaCha8Rng::from_entropy(),
-        theme: world.theme.map(MaybeOwned::into_owned),
-    };
-
-    Ok(spawn(boot, false))
-}
-
-fn spawn(boot: Bootstrap, with_events: bool) -> Handle {
-    let (tx, rx) = mpsc::channel(REQUEST_STREAM_CAPACITY);
-
-    let events =
-        with_events.then(|| broadcast::Sender::new(EVENT_STREAM_CAPACITY));
+    let events = config
+        .events
+        .then(|| broadcast::Sender::new(EVENT_STREAM_CAPACITY));
 
     let snapshots = watch::Sender::default();
 
@@ -144,12 +101,19 @@ fn spawn(boot: Bootstrap, with_events: bool) -> Handle {
             tx: snapshots.clone(),
         };
 
-        boot.build(events, rx, snapshots)
+        World::new(
+            config.clock,
+            events,
+            map,
+            config.policy,
+            requests,
+            rng,
+            snapshots,
+        )
     };
 
     let handle = Handle::new(SharedHandle {
         tx,
-        name: world.name.clone(),
         events,
         snapshots,
     });
@@ -171,66 +135,6 @@ fn spawn(boot: Bootstrap, with_events: bool) -> Handle {
     });
 
     handle
-}
-
-struct Bootstrap {
-    bots: Bots,
-    clock: Clock,
-    lives: Lives,
-    map: Map,
-    name: Arc<ArcSwap<String>>,
-    policy: Policy,
-    rng: ChaCha8Rng,
-    theme: Option<Theme>,
-}
-
-impl Bootstrap {
-    fn build(
-        self,
-        events: Events,
-        requests: mpsc::Receiver<(Span, Request)>,
-        snapshots: Snapshots,
-    ) -> World {
-        let metronome = self.clock.metronome();
-
-        World {
-            bots: self.bots,
-            clock: self.clock,
-            events,
-            fuel: Default::default(),
-            lives: self.lives,
-            map: self.map,
-            metronome,
-            name: self.name,
-            objects: Default::default(), // TODO persist
-            paused: Default::default(),
-            policy: self.policy,
-            requests,
-            rng: self.rng,
-            shutdown: Default::default(),
-            snapshots,
-            spawn: Default::default(),
-            states: Default::default(),
-            stats: Default::default(),
-            theme: self.theme,
-        }
-    }
-}
-
-#[cfg(test)]
-impl Default for Bootstrap {
-    fn default() -> Self {
-        Self {
-            bots: Default::default(),
-            clock: Default::default(),
-            lives: Default::default(),
-            map: Default::default(),
-            name: Default::default(),
-            policy: Default::default(),
-            rng: ChaCha8Rng::from_seed(Default::default()),
-            theme: Default::default(),
-        }
-    }
 }
 
 #[derive(Default)]
@@ -256,11 +160,9 @@ struct World {
     clock: Clock,
     events: Events,
     fuel: Fuel,
-    lives: Lives,
     map: Map,
     metronome: Metronome,
-    name: Arc<ArcSwap<String>>,
-    objects: Objects, // TODO persist
+    objects: Objects,
     paused: bool,
     policy: Policy,
     requests: mpsc::Receiver<(Span, Request)>,
@@ -269,26 +171,53 @@ struct World {
     snapshots: Snapshots,
     spawn: Spawn,
     states: States,
-    stats: Stats,
-    theme: Option<Theme>,
 }
 
 impl World {
+    fn new(
+        clock: Clock,
+        events: Events,
+        map: Map,
+        policy: Policy,
+        requests: mpsc::Receiver<(Span, Request)>,
+        rng: ChaCha8Rng,
+        snapshots: Snapshots,
+    ) -> Self {
+        let metronome = clock.metronome();
+
+        Self {
+            bots: Default::default(),
+            clock,
+            events,
+            fuel: Default::default(),
+            map,
+            metronome,
+            objects: Default::default(),
+            paused: Default::default(),
+            policy,
+            requests,
+            rng,
+            shutdown: Default::default(),
+            snapshots,
+            spawn: Default::default(),
+            states: Default::default(),
+        }
+    }
+
     fn tick(&mut self) -> ControlFlow<(), ()> {
         handle::communicate(self);
 
         if !self.paused {
-            bots::dequeue(self);
+            bots::spawn(self);
             bots::tick(self);
         }
 
-        stats::update(self);
         snapshots::send(self);
         lifecycle::log(self);
 
         if let Some(shutdown) = self.shutdown.take() {
             if let Some(tx) = shutdown.tx {
-                _ = tx.send(store::save(self));
+                _ = tx.send(());
             }
 
             ControlFlow::Break(())
@@ -308,7 +237,6 @@ impl World {
         self.bots.kill(
             &self.clock,
             &mut self.events,
-            &mut self.lives,
             &self.policy,
             killed,
             reason,
@@ -333,17 +261,16 @@ impl World {
 #[cfg(test)]
 impl Default for World {
     fn default() -> Self {
-        let events = Events {
-            tx: None,
-            pending: Default::default(),
-        };
-
         let (_, requests) = mpsc::channel(1);
 
-        let snapshots = Snapshots {
-            tx: watch::channel(Default::default()).0,
-        };
-
-        Bootstrap::default().build(events, requests, snapshots)
+        Self::new(
+            Clock::default(),
+            Events::default(),
+            Map::default(),
+            Policy::default(),
+            requests,
+            ChaCha8Rng::from_seed(Default::default()),
+            Snapshots::default(),
+        )
     }
 }

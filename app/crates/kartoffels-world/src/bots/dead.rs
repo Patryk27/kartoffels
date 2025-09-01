@@ -1,6 +1,5 @@
 use crate::{BotId, DeadBot};
 use ahash::AHashSet;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::VecDeque;
 use tracing::trace;
 
@@ -48,32 +47,6 @@ impl DeadBots {
 
     pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut DeadBot> + '_ {
         self.entries.iter_mut()
-    }
-}
-
-impl Serialize for DeadBots {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        serializer.collect_seq(self.entries.iter())
-    }
-}
-
-impl<'de> Deserialize<'de> for DeadBots {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let mut this = Self::default();
-        let bots = Vec::<DeadBot>::deserialize(deserializer)?;
-
-        for bot in bots {
-            this.index.insert(bot.id);
-            this.entries.push_back(bot);
-        }
-
-        Ok(this)
     }
 }
 

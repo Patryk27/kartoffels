@@ -6,13 +6,14 @@ edition.workspace = true
 [dependencies]
 anyhow.workspace = true
 chrono.workspace = true
-ciborium.workspace = true
 indoc.workspace = true
 itertools.workspace = true
 pretty_assertions.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
 serde.workspace = true
+
+[dev-dependencies]
 serde_json.workspace = true
 
 [lints]

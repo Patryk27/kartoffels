@@ -1,4 +1,4 @@
-use crate::{Clock, Request, Shutdown, World, store};
+use crate::{Clock, Request, Shutdown, World};
 use tokio::sync::mpsc::error::TryRecvError;
 use tracing::{debug, warn};
 
@@ -65,10 +65,6 @@ pub fn communicate(world: &mut World) {
                 return;
             }
 
-            Request::Save { tx } => {
-                _ = tx.send(store::save(world));
-            }
-
             Request::GetPolicy { tx } => {
                 _ = tx.send(world.policy.clone());
             }
@@ -83,7 +79,6 @@ pub fn communicate(world: &mut World) {
                 _ = tx.send(world.bots.create(
                     &world.clock,
                     &mut world.events,
-                    &mut world.lives,
                     &world.map,
                     &world.objects,
                     &world.policy,

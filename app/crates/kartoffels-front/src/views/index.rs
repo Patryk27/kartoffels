@@ -1,5 +1,4 @@
 mod challenges;
-mod play;
 mod sandbox;
 mod tutorial;
 mod widgets;
@@ -7,7 +6,7 @@ mod widgets;
 use self::widgets::*;
 use crate::{BgMap, Fade, Frame};
 use anyhow::Result;
-use kartoffels_store::{Session, Store, WorldVis};
+use kartoffels_store::{Session, Store};
 use ratatui::layout::{Constraint, Layout};
 use tracing::info;
 
@@ -23,11 +22,6 @@ pub async fn run(
         info!("run()");
 
         match main(store, frame, bg, fade_in).await? {
-            Event::Play => {
-                play::run(store, sess, frame, bg).await?;
-                fade_in = false;
-            }
-
             Event::Sandbox => {
                 sandbox::run(store, sess, frame, bg).await?;
                 fade_in = false;
@@ -56,15 +50,12 @@ async fn main(
     bg: &BgMap,
     fade_in: bool,
 ) -> Result<Event> {
-    let has_public_worlds =
-        !store.find_worlds(WorldVis::Public).await?.is_empty();
-
     let mut fade = Fade::new(store, fade_in);
 
     loop {
         let event = frame
             .render(|ui| {
-                let (menu, menu_size) = Menu::new(ui, has_public_worlds);
+                let (menu, menu_size) = Menu::new(ui);
 
                 let [_, area, _] = Layout::horizontal([
                     Constraint::Fill(1),
@@ -118,7 +109,6 @@ async fn main(
 
 #[derive(Debug)]
 enum Event {
-    Play,
     Sandbox,
     Tutorial,
     Challenges,

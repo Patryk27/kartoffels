@@ -204,7 +204,7 @@ impl GameCtrlRequest {
     ) -> Result<()> {
         match self {
             Self::Visit(handle) => {
-                info!(id=?handle.id(), name=?handle.name(), "visiting");
+                info!(id=?handle.id(), "visiting");
 
                 let mut snapshots = handle.snapshots();
 

@@ -1,16 +1,12 @@
 use crate::Clock;
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::collections::VecDeque;
 use std::sync::Arc;
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
-#[serde(transparent)]
+#[derive(Clone, Debug, Default)]
 pub struct BotEvents {
     entries: VecDeque<Arc<BotEvent>>,
-
-    #[serde(skip_serializing)]
-    #[serde(skip_deserializing)]
     snapshot: Option<Arc<VecDeque<Arc<BotEvent>>>>,
 }
 
@@ -42,7 +38,7 @@ impl BotEvents {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct BotEvent {
     pub at: DateTime<Utc>,
     pub msg: String,

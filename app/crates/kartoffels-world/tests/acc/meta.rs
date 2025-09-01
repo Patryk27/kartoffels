@@ -290,44 +290,6 @@ async fn without_auto_respawn() {
 }
 
 #[tokio::test]
-async fn resume() {
-    let world = kartoffels_world::create(config());
-
-    let bot = world
-        .create_bot(CreateBotRequest::new(DUMMY))
-        .await
-        .unwrap();
-
-    // ---
-
-    let src = world.shutdown().await.unwrap();
-
-    assert_eq!(
-        "world has crashed",
-        world.pause().await.unwrap_err().to_string()
-    );
-
-    // ---
-
-    let world = kartoffels_world::resume(src).unwrap();
-
-    world.tick(1).await.unwrap();
-
-    let actual: Vec<_> = world
-        .snapshot()
-        .await
-        .bots
-        .alive
-        .iter()
-        .map(|bot| bot.id)
-        .collect();
-
-    let expected = vec![bot];
-
-    assert_eq!(expected, actual);
-}
-
-#[tokio::test]
 async fn err_too_many_bots_queued() {
     let world = kartoffels_world::create(Config {
         policy: Policy {

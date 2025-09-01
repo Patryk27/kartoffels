@@ -3,10 +3,9 @@ mod systems;
 pub use self::systems::*;
 use crate::{
     AbsDir, BotId, Clock, EventEnvelope, EventStream, Map, Object, ObjectId,
-    Policy, Snapshot, SnapshotStream, WorldBuffer,
+    Policy, Snapshot, SnapshotStream,
 };
 use anyhow::{Context, Result, anyhow};
-use arc_swap::{ArcSwap, Guard};
 use derivative::Derivative;
 use glam::IVec2;
 use std::sync::Arc;
@@ -26,14 +25,6 @@ impl Handle {
         Self {
             shared: Arc::new(shared),
         }
-    }
-
-    pub fn name(&self) -> Guard<Arc<String>> {
-        self.shared.name.load()
-    }
-
-    pub fn rename(&self, name: String) {
-        self.shared.name.store(Arc::new(name));
     }
 
     pub fn events(&self) -> Result<EventStream> {
@@ -70,15 +61,11 @@ impl Handle {
         self.send(|tx| Request::Resume { tx }).await
     }
 
-    pub async fn shutdown(&self) -> Result<WorldBuffer> {
+    pub async fn shutdown(&self) -> Result<()> {
         self.send(|tx| Request::Shutdown { tx }).await
     }
 
-    pub async fn save(&self) -> Result<WorldBuffer> {
-        self.send(|tx| Request::Save { tx }).await
-    }
-
-    pub async fn get_policy(&self) -> Result<Policy> {
+    pub async fn policy(&self) -> Result<Policy> {
         self.send(|tx| Request::GetPolicy { tx }).await
     }
 
@@ -170,7 +157,6 @@ impl Handle {
 #[derive(Clone, Debug)]
 pub struct SharedHandle {
     pub tx: mpsc::Sender<(Span, Request)>,
-    pub name: Arc<ArcSwap<String>>,
     pub events: Option<broadcast::Sender<EventEnvelope>>,
     pub snapshots: watch::Sender<Arc<Snapshot>>,
 }
@@ -201,12 +187,7 @@ pub enum Request {
 
     Shutdown {
         #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<WorldBuffer>,
-    },
-
-    Save {
-        #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<WorldBuffer>,
+        tx: oneshot::Sender<()>,
     },
 
     GetPolicy {

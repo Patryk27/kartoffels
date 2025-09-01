@@ -1,9 +1,8 @@
 use super::{AliveBotBody, BotIrq};
 use kartoffel as api;
 use rand::{Rng, RngCore};
-use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 #[cfg_attr(test, derive(Default))]
 pub struct BotClock {
     seed: u32,
@@ -102,7 +101,7 @@ impl BotClock {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct BotTimer {
     cfg: u8,
     acc: u16,

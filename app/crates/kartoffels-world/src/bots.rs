@@ -9,17 +9,16 @@ pub use self::queued::*;
 pub use self::systems::*;
 use crate::{
     AbsDir, AliveBot, BotEvents, BotId, Clock, CreateBotRequest, DeadBot,
-    Event, Events, Lives, Map, Objects, Policy, QueuedBot,
+    Event, Events, Map, Objects, Policy, QueuedBot,
 };
 use anyhow::{Context, Error, Result, anyhow};
 use glam::{IVec2, UVec2};
 use kartoffels_cpu::Firmware;
 use rand::{Rng, RngCore};
 use rand_chacha::ChaCha8Rng;
-use serde::{Deserialize, Serialize};
 use tracing::{debug, trace};
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default)]
 pub struct Bots {
     pub alive: AliveBots,
     pub dead: DeadBots,
@@ -31,7 +30,6 @@ impl Bots {
         &mut self,
         clock: &Clock,
         events: &mut Events,
-        lives: &mut Lives,
         map: &Map,
         objects: &Objects,
         policy: &Policy,
@@ -87,7 +85,7 @@ impl Bots {
         };
 
         if instant {
-            self.spawn(clock, events, lives, map, objects, rng, spawn, bot)
+            self.spawn(clock, events, map, objects, rng, spawn, bot)
                 .map_err(|(err, _)| err)?;
         } else {
             if self.queued.len() >= policy.max_queued_bots as usize {
@@ -106,7 +104,6 @@ impl Bots {
         &mut self,
         clock: &Clock,
         events: &mut Events,
-        lives: &mut Lives,
         map: &Map,
         objects: &Objects,
         rng: &mut impl RngCore,
@@ -125,7 +122,6 @@ impl Bots {
         trace!(?id, ?pos, ?dir, "spawning bot");
 
         events.add(Event::BotBorn { id });
-        lives.on_bot_born(clock, id);
         self.alive.add(bot);
 
         Ok(())
@@ -222,7 +218,6 @@ impl Bots {
         &mut self,
         clock: &Clock,
         events: &mut Events,
-        lives: &mut Lives,
         policy: &Policy,
         mut killed: Box<AliveBot>,
         reason: String,
@@ -231,11 +226,9 @@ impl Bots {
         trace!(id=?killed.id, ?reason, ?killer, "killing bot");
 
         events.add(Event::BotDied { id: killed.id });
-        lives.on_bot_died(clock, killed.id, killed.age());
 
         if let Some(id) = killer {
             events.add(Event::BotScored { id });
-            lives.on_bot_scored(id);
         }
 
         killed.events.add(clock, &*reason);
@@ -274,7 +267,6 @@ impl Bots {
 
                 if let Some(id) = self.dead.add(bot) {
                     events.add(Event::BotDiscarded { id });
-                    lives.on_bot_discarded(id);
                 }
             }
         }
