@@ -8,14 +8,13 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::time;
 use tracing::info;
 
-/// Controller for the game view, allows to display in-game messages etc.
 #[derive(Debug)]
 pub struct Ctrl {
     tx: CtrlTx,
 }
 
 impl Ctrl {
-    const ERR: &'static str = "game has crashed";
+    const ERR: &'static str = "board has crashed";
 
     pub(super) fn new() -> (Self, CtrlRx) {
         let (tx, rx) = mpsc::channel(4);

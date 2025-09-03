@@ -10,7 +10,7 @@ use tracing::debug;
 
 pub async fn build(
     store: &Store,
-    game: &Ctrl,
+    ctrl: &Ctrl,
     world: &w::Handle,
     build: impl AsyncFnOnce(ChaCha8Rng, w::MapBuilder) -> Result<w::Map>,
 ) -> Result<()> {
@@ -39,7 +39,7 @@ pub async fn build(
     let progress = async {
         while let Some(msg) = rx.recv().await {
             if let Some(label) = msg.label {
-                game.set_label(Some(format!("building:{label}"))).await?;
+                ctrl.set_label(Some(format!("building:{label}"))).await?;
             }
 
             world.set_map(msg.map).await?;
