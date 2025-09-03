@@ -1,4 +1,4 @@
-use crate::GameCtrl;
+use crate::Ctrl;
 use anyhow::{Error, Result};
 use kartoffels_iface::theme;
 use kartoffels_store::Store;
@@ -10,7 +10,7 @@ use tracing::debug;
 
 pub async fn build(
     store: &Store,
-    game: &GameCtrl,
+    game: &Ctrl,
     world: &w::Handle,
     build: impl AsyncFnOnce(ChaCha8Rng, w::MapBuilder) -> Result<w::Map>,
 ) -> Result<()> {

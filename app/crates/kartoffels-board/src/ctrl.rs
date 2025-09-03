@@ -10,14 +10,14 @@ use tracing::info;
 
 /// Controller for the game view, allows to display in-game messages etc.
 #[derive(Debug)]
-pub struct GameCtrl {
-    tx: GameCtrlTx,
+pub struct Ctrl {
+    tx: CtrlTx,
 }
 
-impl GameCtrl {
+impl Ctrl {
     const ERR: &'static str = "game has crashed";
 
-    pub(super) fn new() -> (Self, GameCtrlRx) {
+    pub(super) fn new() -> (Self, CtrlRx) {
         let (tx, rx) = mpsc::channel(4);
         let this = Self { tx };
 
@@ -31,25 +31,25 @@ impl GameCtrl {
     }
 
     pub async fn visit(&self, world: &World) -> Result<()> {
-        self.send(GameCtrlRequest::Visit(world.clone())).await?;
+        self.send(CtrlRequest::Visit(world.clone())).await?;
 
         Ok(())
     }
 
     pub async fn pause(&self) -> Result<()> {
-        self.send(GameCtrlRequest::Pause).await?;
+        self.send(CtrlRequest::Pause).await?;
 
         Ok(())
     }
 
     pub async fn resume(&self) -> Result<()> {
-        self.send(GameCtrlRequest::Resume).await?;
+        self.send(CtrlRequest::Resume).await?;
 
         Ok(())
     }
 
     pub async fn set_config(&self, config: Config) -> Result<()> {
-        self.send(GameCtrlRequest::SetConfig(config)).await?;
+        self.send(CtrlRequest::SetConfig(config)).await?;
 
         Ok(())
     }
@@ -58,14 +58,14 @@ impl GameCtrl {
         &self,
         modal: impl FnMut(&mut Ui<()>) + Send + 'static,
     ) -> Result<()> {
-        self.send(GameCtrlRequest::SetModal(Some(Box::new(modal))))
+        self.send(CtrlRequest::SetModal(Some(Box::new(modal))))
             .await?;
 
         Ok(())
     }
 
     async fn close_modal(&self) -> Result<()> {
-        self.send(GameCtrlRequest::SetModal(None)).await?;
+        self.send(CtrlRequest::SetModal(None)).await?;
 
         Ok(())
     }
@@ -90,10 +90,7 @@ impl GameCtrl {
     /// with the fade-out transition.)
     ///
     /// See: [`Self::msg()`].
-    pub async fn msg_ex<T>(
-        &self,
-        msg: &'static Msg<T>,
-    ) -> Result<GameMsgHandle<T>>
+    pub async fn msg_ex<T>(&self, msg: &'static Msg<T>) -> Result<MsgHandle<T>>
     where
         T: Clone + Send + Sync + 'static,
     {
@@ -117,26 +114,26 @@ impl GameCtrl {
 
         time::sleep(theme::FRAME_TIME).await;
 
-        Ok(GameMsgHandle {
+        Ok(MsgHandle {
             ctrl: self.clone(),
             answer: result,
         })
     }
 
     pub async fn set_help(&self, help: Option<HelpMsgRef>) -> Result<()> {
-        self.send(GameCtrlRequest::SetHelp(help)).await?;
+        self.send(CtrlRequest::SetHelp(help)).await?;
 
         Ok(())
     }
 
     pub async fn set_label(&self, label: Option<String>) -> Result<()> {
-        self.send(GameCtrlRequest::SetLabel(label)).await?;
+        self.send(CtrlRequest::SetLabel(label)).await?;
 
         Ok(())
     }
 
     pub async fn copy(&self, payload: impl Into<String>) -> Result<()> {
-        self.send(GameCtrlRequest::Copy(payload.into())).await?;
+        self.send(CtrlRequest::Copy(payload.into())).await?;
 
         Ok(())
     }
@@ -144,7 +141,7 @@ impl GameCtrl {
     pub async fn get_world_version(&self) -> Result<u64> {
         let (tx, rx) = oneshot::channel();
 
-        self.send(GameCtrlRequest::GetWorldVersion(tx)).await?;
+        self.send(CtrlRequest::GetWorldVersion(tx)).await?;
 
         rx.await.map_err(|_| anyhow!("{}", Self::ERR))
     }
@@ -152,7 +149,7 @@ impl GameCtrl {
     pub async fn wait_for_restart(&self) -> Result<()> {
         let (tx, rx) = oneshot::channel();
 
-        self.send(GameCtrlRequest::WaitForRestart(tx)).await?;
+        self.send(CtrlRequest::WaitForRestart(tx)).await?;
 
         rx.await.map_err(|_| anyhow!("{}", Self::ERR))
     }
@@ -169,7 +166,7 @@ impl GameCtrl {
         }
     }
 
-    async fn send(&self, event: GameCtrlRequest) -> Result<()> {
+    async fn send(&self, event: CtrlRequest) -> Result<()> {
         self.tx
             .send(event)
             .await
@@ -179,11 +176,11 @@ impl GameCtrl {
     }
 }
 
-pub(super) type GameCtrlTx = mpsc::Sender<GameCtrlRequest>;
-pub(super) type GameCtrlRx = mpsc::Receiver<GameCtrlRequest>;
+pub(super) type CtrlTx = mpsc::Sender<CtrlRequest>;
+pub(super) type CtrlRx = mpsc::Receiver<CtrlRequest>;
 
 #[allow(clippy::type_complexity)]
-pub(super) enum GameCtrlRequest {
+pub(super) enum CtrlRequest {
     Visit(World),
     Pause,
     Resume,
@@ -196,7 +193,7 @@ pub(super) enum GameCtrlRequest {
     WaitForRestart(oneshot::Sender<()>),
 }
 
-impl GameCtrlRequest {
+impl CtrlRequest {
     pub(super) async fn handle(
         self,
         view: &mut View,
@@ -263,12 +260,12 @@ impl GameCtrlRequest {
 }
 
 #[derive(Debug)]
-pub struct GameMsgHandle<T> {
-    ctrl: GameCtrl,
+pub struct MsgHandle<T> {
+    ctrl: Ctrl,
     answer: T,
 }
 
-impl<T> GameMsgHandle<T> {
+impl<T> MsgHandle<T> {
     pub fn answer(&self) -> &T {
         &self.answer
     }

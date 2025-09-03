@@ -37,11 +37,11 @@ pub async fn run<T>(
     store: &Store,
     sess: &Session,
     frame: &mut Frame,
-    ctrl: impl AsyncFnOnce(GameCtrl) -> Result<T>,
+    ctrl: impl AsyncFnOnce(Ctrl) -> Result<T>,
 ) -> Result<Option<T>> {
     debug!("run()");
 
-    let (tx, rx) = GameCtrl::new();
+    let (tx, rx) = Ctrl::new();
     let mut view = Box::pin(main(store, sess, frame, rx));
     let ctrl = Box::pin(ctrl(tx));
 
@@ -68,7 +68,7 @@ async fn main(
     store: &Store,
     sess: &Session,
     frame: &mut Frame,
-    mut ctrl: GameCtrlRx,
+    mut ctrl: CtrlRx,
 ) -> Result<()> {
     let mut fade = Fade::new(store, true);
     let mut view = View::default();
@@ -212,7 +212,7 @@ impl View {
     async fn poll(
         &mut self,
         frame: &mut Frame,
-        ctrl: &mut GameCtrlRx,
+        ctrl: &mut CtrlRx,
     ) -> Result<()> {
         while let Some(event) = ctrl.recv().now_or_never().flatten() {
             event.handle(self, frame).await?;
