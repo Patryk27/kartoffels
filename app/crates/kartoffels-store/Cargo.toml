@@ -13,6 +13,7 @@ kartoffels-utils = { path = "../kartoffels-utils" }
 kartoffels-world = { path = "../kartoffels-world" }
 parking_lot.workspace = true
 rand = { workspace = true, features = ["std", "std_rng"] }
+rusqlite.workspace = true
 serde.workspace = true
 tokio.workspace = true
 tracing.workspace = true

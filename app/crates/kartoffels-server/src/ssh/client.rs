@@ -3,8 +3,8 @@ use anyhow::{Context, Error, Result, anyhow};
 use glam::uvec2;
 use kartoffels_store::Store;
 use russh::keys::PublicKey;
-use russh::server::{Auth, Handler, Msg, Session};
-use russh::{Channel, ChannelId, Pty};
+use russh::server::{Auth, Handler, Msg, Response, Session};
+use russh::{Channel, ChannelId, MethodKind, MethodSet, Pty};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -52,15 +52,36 @@ impl AppClient {
 impl Handler for AppClient {
     type Error = Error;
 
-    async fn auth_none(&mut self, _: &str) -> Result<Auth> {
+    async fn auth_none(&mut self, user: &str) -> Result<Auth> {
+        info!(?user, "auth_none()");
+
+        Ok(Auth::Reject {
+            proceed_with_methods: Some(MethodSet::from(
+                vec![MethodKind::KeyboardInteractive, MethodKind::PublicKey]
+                    .as_slice(),
+            )),
+            partial_success: false,
+        })
+    }
+
+    async fn auth_publickey(
+        &mut self,
+        user: &str,
+        _: &PublicKey,
+    ) -> Result<Auth> {
+        info!(?user, "auth_publickey()");
+
         Ok(Auth::Accept)
     }
 
-    async fn auth_password(&mut self, _: &str, _: &str) -> Result<Auth> {
-        Ok(Auth::Accept)
-    }
+    async fn auth_keyboard_interactive<'a>(
+        &'a mut self,
+        user: &str,
+        _: &str,
+        _: Option<Response<'a>>,
+    ) -> Result<Auth> {
+        info!(?user, "auth_keyboard_interactive()");
 
-    async fn auth_publickey(&mut self, _: &str, _: &PublicKey) -> Result<Auth> {
         Ok(Auth::Accept)
     }
 
