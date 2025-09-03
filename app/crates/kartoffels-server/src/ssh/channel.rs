@@ -1,7 +1,7 @@
-use crate::common;
+use crate::session;
 use anyhow::{Result, anyhow};
 use glam::UVec2;
-use kartoffels_front::{Frame, FrameType, StdinEvent};
+use kartoffels_iface::{Frame, FrameType, StdinEvent};
 use kartoffels_store::Store;
 use russh::ChannelId;
 use russh::server::{Handle as SessionHandle, Session};
@@ -76,8 +76,7 @@ impl AppChannel {
             Self::create_term(handle.clone(), id, size, self.span.clone())?;
 
         task::spawn(
-            common::start_session(store, term, shutdown)
-                .instrument(self.span.clone()),
+            session::run(store, term, shutdown).instrument(self.span.clone()),
         );
 
         self.state = AppChannelState::Ready { stdin };

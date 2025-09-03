@@ -2,6 +2,7 @@
 name = "kartoffels-cpu"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 
 [dependencies]
 object.workspace = true

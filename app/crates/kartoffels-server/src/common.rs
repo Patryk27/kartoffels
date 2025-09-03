@@ -1,66 +1,10 @@
 use anyhow::{Context, Result};
-use futures_util::FutureExt;
-use kartoffels_front::Frame;
-use kartoffels_store::Store;
 use rand::rngs::OsRng;
 use russh::keys::ssh_key::private::{Ed25519PrivateKey, KeypairData};
 use russh::keys::{Algorithm, PrivateKey};
-use std::panic::AssertUnwindSafe;
 use std::path::Path;
-use std::pin::pin;
-use std::sync::Arc;
-use tokio::{fs, select};
-use tokio_util::sync::CancellationToken;
+use tokio::fs;
 use tracing::{info, instrument};
-
-pub async fn start_session(
-    store: Arc<Store>,
-    mut frame: Frame,
-    shutdown: CancellationToken,
-) -> Result<()> {
-    _ = frame.init().await;
-
-    let sess = store.create_session().await?;
-
-    let result = {
-        let sess = kartoffels_front::main(&store, &sess, &mut frame);
-        let sess = AssertUnwindSafe(sess).catch_unwind();
-        let sess = pin!(sess);
-
-        select! {
-            result = sess => Some(result),
-            _ = shutdown.cancelled() => None,
-        }
-    };
-
-    _ = frame.destroy().await;
-
-    match result {
-        Some(Ok(result)) => {
-            info!(?result, "session finished");
-        }
-
-        Some(Err(err)) => {
-            if let Some(err) = err.downcast_ref::<String>() {
-                info!(?err, "session crashed");
-            } else {
-                info!("session crashed");
-            }
-
-            _ = frame.send("ouch, the game has crashed\r\n".into()).await;
-        }
-
-        None => {
-            info!("session aborted: server is shutting down");
-
-            _ = frame
-                .send("ouch, the server is shutting down\r\n".into())
-                .await;
-        }
-    }
-
-    Ok(())
-}
 
 #[instrument]
 pub async fn load_key(path: &Path) -> Result<PrivateKey> {

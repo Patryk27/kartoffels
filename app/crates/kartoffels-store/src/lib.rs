@@ -112,8 +112,8 @@ impl Store {
         }
     }
 
-    pub async fn shutdown(&self) -> Result<()> {
-        self.send(|tx| Request::Shutdown { tx }).await
+    pub async fn close(&self) -> Result<()> {
+        self.send(|tx| Request::Close { tx }).await
     }
 
     async fn send<T>(
@@ -194,8 +194,8 @@ impl Actor {
                 _ = tx.send(self.worlds.find().await);
             }
 
-            Request::Shutdown { tx } => {
-                info!("shutting down");
+            Request::Close { tx } => {
+                info!("closing");
 
                 _ = tx.send(());
 
@@ -237,7 +237,7 @@ enum Request {
         tx: oneshot::Sender<Vec<World>>,
     },
 
-    Shutdown {
+    Close {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<()>,
     },

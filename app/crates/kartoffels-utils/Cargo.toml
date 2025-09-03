@@ -2,10 +2,10 @@
 name = "kartoffels-utils"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-chrono.workspace = true
 indoc.workspace = true
 itertools.workspace = true
 pretty_assertions.workspace = true

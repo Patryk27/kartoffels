@@ -1,0 +1,13 @@
+[package]
+name = "kartoffels-sandbox"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+kartoffels-iface.workspace = true
+kartoffels-store.workspace = true
+
+[lints]
+workspace = true

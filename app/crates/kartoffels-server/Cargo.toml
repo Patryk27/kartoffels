@@ -2,6 +2,7 @@
 name = "kartoffels-server"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
@@ -9,19 +10,27 @@ axum.workspace = true
 clap.workspace = true
 flate2.workspace = true
 futures-util.workspace = true
+futures.workspace = true
 glam.workspace = true
 indoc.workspace = true
 itertools.workspace = true
-kartoffels-front = { path = "../kartoffels-front" }
-kartoffels-store = { path = "../kartoffels-store" }
-kartoffels-utils = { path = "../kartoffels-utils" }
-kartoffels-world = { path = "../kartoffels-world" }
+kartoffels-challenges.workspace = true
+kartoffels-iface.workspace = true
+kartoffels-sandbox.workspace = true
+kartoffels-store.workspace = true
+kartoffels-tournaments.workspace = true
+kartoffels-tutorial.workspace = true
+kartoffels-utils.workspace = true
+kartoffels-world.workspace = true
 prettytable-rs.workspace = true
 rand.workspace = true
+rand_chacha.workspace = true
+ratatui.workspace = true
 russh.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 shellwords.workspace = true
+termwiz.workspace = true
 tokio-stream.workspace = true
 tokio-util.workspace = true
 tokio.workspace = true

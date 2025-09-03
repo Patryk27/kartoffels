@@ -3,13 +3,18 @@ resolver = "2"
 
 members = [
     "crates/kartoffel",
+    "crates/kartoffels-board",
+    "crates/kartoffels-challenges",
     "crates/kartoffels-cpu",
     "crates/kartoffels-cpu-tests",
-    "crates/kartoffels-front",
+    "crates/kartoffels-iface",
     "crates/kartoffels-prefabs",
+    "crates/kartoffels-sandbox",
     "crates/kartoffels-server",
     "crates/kartoffels-store",
     "crates/kartoffels-toolbox",
+    "crates/kartoffels-tournaments",
+    "crates/kartoffels-tutorial",
     "crates/kartoffels-utils",
     "crates/kartoffels-world",
 ]
@@ -35,6 +40,21 @@ futures-util = "0.3.30"
 glam = { version = "0.30.3", default-features = false }
 indoc = "2.0.5"
 itertools = "0.14.0"
+kartoffel = { path = "./crates/kartoffel" }
+kartoffels-board = { path = "./crates/kartoffels-board" }
+kartoffels-challenges = { path = "./crates/kartoffels-challenges" }
+kartoffels-cpu = { path = "./crates/kartoffels-cpu" }
+kartoffels-cpu-tests = { path = "./crates/kartoffels-cpu-tests" }
+kartoffels-iface = { path = "./crates/kartoffels-iface" }
+kartoffels-prefabs = { path = "./crates/kartoffels-prefabs" }
+kartoffels-sandbox = { path = "./crates/kartoffels-sandbox" }
+kartoffels-server = { path = "./crates/kartoffels-server" }
+kartoffels-store = { path = "./crates/kartoffels-store" }
+kartoffels-toolbox = { path = "./crates/kartoffels-toolbox" }
+kartoffels-tournaments = { path = "./crates/kartoffels-tournaments" }
+kartoffels-tutorial = { path = "./crates/kartoffels-tutorial" }
+kartoffels-utils = { path = "./crates/kartoffels-utils" }
+kartoffels-world = { path = "./crates/kartoffels-world" }
 num-traits = { version = "0.2.19", default-features = false }
 object = { version = "0.36.7", default-features = false, features = ["build", "compression", "elf", "read", "std", "write"] }
 ordinal = "0.4.0"
@@ -80,18 +100,18 @@ edition.workspace = true
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-kartoffels-server = { path = "./crates/kartoffels-server" }
-kartoffels-toolbox = { path = "./crates/kartoffels-toolbox" }
+kartoffels-server.workspace = true
+kartoffels-toolbox.workspace = true
 
 [dev-dependencies]
 avt.workspace = true
 base64.workspace = true
 flate2.workspace = true
 futures-util.workspace = true
-kartoffels-prefabs = { path = "./crates/kartoffels-prefabs" }
-kartoffels-store = { path = "./crates/kartoffels-store" }
-kartoffels-utils = { path = "./crates/kartoffels-utils" }
-kartoffels-world = { path = "./crates/kartoffels-world" }
+kartoffels-prefabs.workspace = true
+kartoffels-store.workspace = true
+kartoffels-utils.workspace = true
+kartoffels-world.workspace = true
 reqwest.workspace = true
 russh.workspace = true
 termwiz.workspace = true

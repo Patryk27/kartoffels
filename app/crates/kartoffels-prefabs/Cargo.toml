@@ -27,10 +27,11 @@ bin = [
 name = "kartoffels-prefabs"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 
 [dependencies]
 glam = { workspace = true, features = ["libm"] }
-kartoffel = { path = "../../crates/kartoffel" }
+kartoffel.workspace = true
 
 [lints]
 workspace = true

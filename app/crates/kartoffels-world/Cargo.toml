@@ -2,6 +2,7 @@
 name = "kartoffels-world"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 
 [dependencies]
 ahash.workspace = true
@@ -11,9 +12,9 @@ derivative.workspace = true
 futures-util.workspace = true
 glam = { workspace = true, features = ["serde"] }
 itertools.workspace = true
-kartoffel = { path = "../kartoffel" }
-kartoffels-cpu = { path = "../kartoffels-cpu" }
-kartoffels-utils = { path = "../kartoffels-utils" }
+kartoffel.workspace = true
+kartoffels-cpu.workspace = true
+kartoffels-utils.workspace = true
 prettytable-rs.workspace = true
 rand = { workspace = true, features = ["std"] }
 rand_chacha = { workspace = true, features = ["serde1"] }
@@ -27,7 +28,7 @@ tracing.workspace = true
 [dev-dependencies]
 indoc.workspace = true
 itertools.workspace = true
-kartoffels-prefabs = { path = "../kartoffels-prefabs" }
+kartoffels-prefabs.workspace = true
 pretty_assertions.workspace = true
 test-case.workspace = true
 

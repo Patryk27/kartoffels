@@ -1,4 +1,4 @@
-use crate::common;
+use crate::session;
 use anyhow::{Context, Result};
 use axum::extract::ws::{Message, WebSocket};
 use axum::extract::{ConnectInfo, State, WebSocketUpgrade};
@@ -8,7 +8,7 @@ use flate2::write::GzEncoder;
 use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
 use glam::uvec2;
-use kartoffels_front::{Frame, FrameType, Stdin, StdinEvent, Stdout};
+use kartoffels_iface::{Frame, FrameType, Stdin, StdinEvent, Stdout};
 use kartoffels_store::Store;
 use serde::Deserialize;
 use std::io::Write;
@@ -62,7 +62,7 @@ async fn main(
 
     let frame = create_frame(socket, hello).context("couldn't create frame")?;
 
-    common::start_session(store, frame, shutdown).await?;
+    session::run(store, frame, shutdown).await?;
 
     Ok(())
 }

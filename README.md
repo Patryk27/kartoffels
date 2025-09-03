@@ -106,6 +106,8 @@ i'd suggest installing wsl and following the linux instructions
 
 ## contribute
 
+TODO update
+
 so you want to contribute to kartoffels? easy! -- the code is divided into
 roughly three areas:
 

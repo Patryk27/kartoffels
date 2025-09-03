@@ -2,6 +2,7 @@
 #![feature(try_blocks)]
 
 mod common;
+mod session;
 
 pub mod admin;
 pub mod http;
@@ -106,7 +107,7 @@ impl Cmd {
     async fn start(self) -> Result<()> {
         info!("starting");
 
-        kartoffels_front::init();
+        session::init();
 
         let store =
             Store::open(Some(&self.store), false)
@@ -137,7 +138,7 @@ impl Cmd {
                 error!(?err, "whoopsie");
                 error!("shutting down");
 
-                if let Err(err) = store.shutdown().await {
+                if let Err(err) = store.close().await {
                     warn!(?err, "couldn't close store");
                 }
 
@@ -260,7 +261,7 @@ impl Cmd {
         };
 
         shutdown.cancel();
-        store.shutdown().await?;
+        store.close().await?;
 
         Ok(())
     }

@@ -1698,6 +1698,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartoffels-board"
+version = "0.7.0"
+
+[[package]]
+name = "kartoffels-challenges"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "kartoffels-iface",
+ "kartoffels-store",
+]
+
+[[package]]
 name = "kartoffels-cpu"
 version = "0.7.0"
 dependencies = [
@@ -1719,7 +1732,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kartoffels-front"
+name = "kartoffels-iface"
 version = "0.7.0"
 dependencies = [
  "anyhow",
@@ -1731,7 +1744,6 @@ dependencies = [
  "glam",
  "indoc",
  "itertools 0.14.0",
- "kartoffels-prefabs",
  "kartoffels-store",
  "kartoffels-utils",
  "kartoffels-world",
@@ -1754,6 +1766,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartoffels-sandbox"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "kartoffels-iface",
+ "kartoffels-store",
+]
+
+[[package]]
 name = "kartoffels-server"
 version = "0.7.0"
 dependencies = [
@@ -1761,20 +1782,28 @@ dependencies = [
  "axum",
  "clap",
  "flate2",
+ "futures",
  "futures-util",
  "glam",
  "indoc",
  "itertools 0.14.0",
- "kartoffels-front",
+ "kartoffels-challenges",
+ "kartoffels-iface",
+ "kartoffels-sandbox",
  "kartoffels-store",
+ "kartoffels-tournaments",
+ "kartoffels-tutorial",
  "kartoffels-utils",
  "kartoffels-world",
  "prettytable-rs",
  "rand 0.8.5",
+ "rand_chacha 0.3.1",
+ "ratatui",
  "russh",
  "serde",
  "serde_json",
  "shellwords",
+ "termwiz",
  "tokio",
  "tokio-stream",
  "tokio-util",
@@ -1810,13 +1839,29 @@ dependencies = [
  "clap",
  "glam",
  "kartoffels-prefabs",
- "kartoffels-utils",
  "kartoffels-world",
  "rand 0.8.5",
- "serde_json",
  "tokio",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "kartoffels-tournaments"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "kartoffels-iface",
+ "kartoffels-store",
+]
+
+[[package]]
+name = "kartoffels-tutorial"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "kartoffels-iface",
+ "kartoffels-store",
 ]
 
 [[package]]
@@ -1824,7 +1869,6 @@ name = "kartoffels-utils"
 version = "0.7.0"
 dependencies = [
  "anyhow",
- "chrono",
  "indoc",
  "itertools 0.14.0",
  "pretty_assertions",
