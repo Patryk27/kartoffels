@@ -1763,24 +1763,15 @@ name = "kartoffels-iface"
 version = "0.7.0"
 dependencies = [
  "anyhow",
- "base64",
  "bytes",
- "chrono",
- "futures",
- "futures-util",
  "glam",
  "indoc",
  "itertools 0.14.0",
  "kartoffels-store",
- "kartoffels-utils",
  "kartoffels-world",
- "ordinal",
- "rand 0.8.5",
- "rand_chacha 0.3.1",
  "ratatui",
  "termwiz",
  "tokio",
- "tokio-stream",
  "tracing",
 ]
 
