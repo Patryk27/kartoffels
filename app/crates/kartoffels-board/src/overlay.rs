@@ -1,5 +1,5 @@
-use super::{Event, Mode, View};
-use crate::{FromMarkdown, Ui, UiWidget, theme};
+use crate::{Event, Mode, View};
+use kartoffels_iface::{FromMarkdown, Ui, UiWidget, theme};
 use kartoffels_store::Store;
 use kartoffels_world::prelude as w;
 use ratatui::style::Stylize;

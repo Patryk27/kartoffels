@@ -1,11 +1,11 @@
-use super::{
+use crate::{
     BotPosition, BotPrefab, BotSource, BotsModal, ErrorModal, GoBackModal,
     InspectBotModal, JoinBotModal, Modal, Mode, SpawnBotModal, UploadBotModal,
     UploadBotRequest, View,
 };
-use crate::Frame;
 use anyhow::{Error, Result, anyhow};
 use glam::IVec2;
+use kartoffels_iface::Frame;
 use kartoffels_world::prelude as w;
 use std::ops::ControlFlow;
 

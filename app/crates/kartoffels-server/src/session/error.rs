@@ -1,7 +1,6 @@
 use super::BgMap;
 use anyhow::{Error, Result};
-use kartoffels_iface::Frame;
-use kartoffels_utils::ErrorExt;
+use kartoffels_iface::{ErrorExt, Frame};
 use ratatui::layout::{Constraint, Layout};
 use ratatui::widgets::Paragraph;
 use termwiz::input::KeyCode;

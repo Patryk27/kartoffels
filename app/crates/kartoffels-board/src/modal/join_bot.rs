@@ -1,6 +1,6 @@
-use crate::views::game::Event;
-use crate::{LineEdit, Ui};
+use crate::Event;
 use anyhow::anyhow;
+use kartoffels_iface::{LineEdit, Ui};
 use kartoffels_world::prelude as w;
 use termwiz::input::{InputEvent, KeyCode};
 

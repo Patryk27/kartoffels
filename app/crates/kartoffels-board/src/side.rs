@@ -3,8 +3,8 @@ mod joined;
 
 use self::idle::*;
 use self::joined::*;
-use super::{Event, View};
-use crate::Ui;
+use crate::{Event, View};
+use kartoffels_iface::Ui;
 
 #[derive(Debug)]
 pub struct SidePanel;

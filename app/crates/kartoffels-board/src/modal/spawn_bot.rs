@@ -6,7 +6,7 @@ pub use self::bot_count::*;
 pub use self::bot_position::*;
 pub use self::bot_source::*;
 use super::{Event as ParentEvent, UploadBotRequest};
-use crate::Ui;
+use kartoffels_iface::Ui;
 use termwiz::input::KeyCode;
 
 #[derive(Debug)]

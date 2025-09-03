@@ -1700,6 +1700,23 @@ dependencies = [
 [[package]]
 name = "kartoffels-board"
 version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "futures-util",
+ "glam",
+ "kartoffels-iface",
+ "kartoffels-prefabs",
+ "kartoffels-store",
+ "kartoffels-world",
+ "ordinal",
+ "rand 0.8.5",
+ "rand_chacha 0.3.1",
+ "ratatui",
+ "termwiz",
+ "tokio",
+ "tracing",
+]
 
 [[package]]
 name = "kartoffels-challenges"
@@ -1770,8 +1787,13 @@ name = "kartoffels-sandbox"
 version = "0.7.0"
 dependencies = [
  "anyhow",
+ "glam",
+ "kartoffels-board",
  "kartoffels-iface",
  "kartoffels-store",
+ "kartoffels-world",
+ "termwiz",
+ "tracing",
 ]
 
 [[package]]

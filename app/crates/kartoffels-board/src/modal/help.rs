@@ -1,4 +1,4 @@
-use crate::{Msg, MsgBtn};
+use kartoffels_iface::{Msg, MsgBtn};
 use termwiz::input::KeyCode;
 
 pub type HelpMsg = Msg<HelpMsgEvent>;

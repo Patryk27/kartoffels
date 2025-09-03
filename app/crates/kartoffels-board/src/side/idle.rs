@@ -1,5 +1,5 @@
-use crate::views::game::{BotSource, Event, Mode, UploadBotRequest, View};
-use crate::{Button, Ui, UiWidget};
+use crate::{BotSource, Event, Mode, UploadBotRequest, View};
+use kartoffels_iface::{Button, Ui, UiWidget};
 use ratatui::layout::{Constraint, Layout};
 use termwiz::input::KeyCode;
 

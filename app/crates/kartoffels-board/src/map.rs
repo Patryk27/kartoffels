@@ -1,6 +1,6 @@
-use super::{Event, Mode, View};
-use crate::{BotIdExt, Ui, theme};
+use crate::{Event, Mode, View};
 use glam::ivec2;
+use kartoffels_iface::{BotIdExt, Ui, theme};
 use kartoffels_world::prelude as w;
 use ratatui::layout::Rect;
 use std::time::Instant;

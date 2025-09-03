@@ -1,5 +1,5 @@
-use crate::Ui;
-use crate::views::game::Event;
+use crate::Event;
+use kartoffels_iface::Ui;
 use ratatui::text::Line;
 use termwiz::input::KeyCode;
 

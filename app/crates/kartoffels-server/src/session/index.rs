@@ -35,7 +35,7 @@ pub async fn run(
             }
 
             Event::Sandbox => {
-                kartoffels_sandbox::run(store, sess, frame).await?;
+                kartoffels_sandbox::run(store, sess, frame, &bg).await?;
                 fade_in = false;
             }
 

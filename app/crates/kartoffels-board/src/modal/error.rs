@@ -1,7 +1,6 @@
-use crate::Ui;
-use crate::views::game::Event;
+use crate::Event;
 use anyhow::Error;
-use kartoffels_utils::ErrorExt;
+use kartoffels_iface::{ErrorExt, Ui};
 use ratatui::layout::{Constraint, Layout};
 use ratatui::widgets::Paragraph;
 use termwiz::input::KeyCode;

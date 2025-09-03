@@ -1,5 +1,5 @@
-use crate::views::game::Event as ParentEvent;
-use crate::{BotIdExt, Button, LineEdit, Ui, VRow, theme};
+use crate::Event as ParentEvent;
+use kartoffels_iface::{BotIdExt, Button, LineEdit, Ui, VRow, theme};
 use kartoffels_world::prelude as w;
 use ratatui::layout::{Constraint, Layout};
 use ratatui::style::{Style, Stylize};

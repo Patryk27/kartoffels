@@ -322,8 +322,9 @@ async fn err_couldnt_parse_firmware() {
     let actual = kartoffels_world::create(config())
         .create_bot(CreateBotRequest::new(&[0x00]))
         .await
-        .unwrap_err()
-        .to_fmt_string();
+        .unwrap_err();
+
+    let actual = format!("{actual:?}");
 
     let expected = indoc! {"
         couldn't parse firmware

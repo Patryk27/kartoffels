@@ -1,9 +1,8 @@
-use super::{BotCount, BotPosition};
-use crate::views::game::Event;
-use crate::{FrameType, FromMarkdown, Spinner, Ui, UiWidget, theme};
+use crate::{BotCount, BotPosition, Event};
 use anyhow::anyhow;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
+use kartoffels_iface::{FrameType, FromMarkdown, Spinner, Ui, UiWidget, theme};
 use kartoffels_store::{Session, SessionUploadInterest};
 use ratatui::style::Stylize;
 use ratatui::text::{Line, Span};

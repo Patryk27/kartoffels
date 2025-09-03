@@ -1,6 +1,6 @@
-use crate::views::game::{Config, GameCtrl, HelpMsg, HelpMsgEvent};
-use crate::{Msg, utils};
 use anyhow::Result;
+use kartoffels_board::{Config, GameCtrl, HelpMsg, HelpMsgEvent, utils};
+use kartoffels_iface::Msg;
 use kartoffels_store::Store;
 use kartoffels_world::prelude as w;
 use std::future;
@@ -74,7 +74,7 @@ async fn init(store: &Store, theme: w::Theme, game: &GameCtrl) -> Result<()> {
 
     game.visit(&world).await?;
 
-    utils::map::build(store, game, &world, |mut rng, map| async move {
+    utils::build(store, game, &world, |mut rng, map| async move {
         theme.build(&mut rng, map).await
     })
     .await?;

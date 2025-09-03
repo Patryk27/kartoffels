@@ -1,5 +1,5 @@
 use super::{Event, Focus};
-use crate::Ui;
+use kartoffels_iface::Ui;
 use kartoffels_prefabs::{DUMMY, ROBERTO};
 use termwiz::input::KeyCode;
 

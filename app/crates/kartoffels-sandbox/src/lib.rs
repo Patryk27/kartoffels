@@ -1,222 +1,214 @@
+mod ctrl;
+mod size;
+mod theme;
+
+use self::size::*;
+use self::theme::*;
 use anyhow::Result;
-use kartoffels_iface::Frame;
+use glam::uvec2;
+use kartoffels_iface::{Fade, Frame, Ui, UiWidget};
 use kartoffels_store::{Session, Store};
+use kartoffels_world::prelude as w;
+use termwiz::input::KeyCode;
+use tracing::debug;
 
 pub async fn run(
-    _store: &Store,
-    _sess: &Session,
-    _frame: &mut Frame,
+    store: &Store,
+    sess: &Session,
+    frame: &mut Frame,
+    parent: &(impl UiWidget<()> + Copy),
 ) -> Result<()> {
-    todo!();
+    let mut fade_in = false;
+
+    // We keep those outside `main()`, because we want to preserve settings
+    // when user goes back to the view, for convenience
+    let mut size = SandboxSize::Medium;
+    let mut theme = SandboxTheme::Cave;
+
+    loop {
+        debug!("run()");
+
+        if let Some(theme) =
+            main(store, frame, parent, fade_in, &mut size, &mut theme).await?
+        {
+            kartoffels_board::run(store, sess, frame, |game| {
+                ctrl::run(store, theme, game)
+            })
+            .await?;
+
+            fade_in = true;
+        } else {
+            return Ok(());
+        }
+    }
 }
 
-// mod ctrl;
-// mod size;
-// mod theme;
+async fn main(
+    store: &Store,
+    frame: &mut Frame,
+    parent: &(impl UiWidget<()> + Copy),
+    fade_in: bool,
+    size: &mut SandboxSize,
+    theme: &mut SandboxTheme,
+) -> Result<Option<w::Theme>> {
+    let mut fade = Fade::new(store, fade_in);
 
-// use self::size::*;
-// use self::theme::*;
-// use crate::views::game;
-// use crate::{BgMap, Fade, Frame, Ui, UiWidget};
-// use anyhow::Result;
-// use glam::uvec2;
-// use kartoffels_store::{Session, Store};
-// use kartoffels_world::prelude as w;
-// use termwiz::input::KeyCode;
-// use tracing::info;
+    let mut view = View {
+        size,
+        theme,
+        focus: None,
+    };
 
-// pub async fn run(
-//     store: &Store,
-//     sess: &Session,
-//     frame: &mut Frame,
-//     bg: &BgMap,
-// ) -> Result<()> {
-//     let mut fade_in = false;
+    loop {
+        let event = frame
+            .render(|ui| {
+                ui.catching(|ui| {
+                    parent.render(ui);
+                });
 
-//     // We keep those outside `main()`, because we want to preserve settings
-//     // when user goes back to the view, for convenience
-//     let mut size = SandboxSize::Medium;
-//     let mut theme = SandboxTheme::Cave;
+                view.render(ui);
+                fade.render(ui);
+            })
+            .await?;
 
-//     loop {
-//         debug!("run()");
+        if let Some(event) = event {
+            match event {
+                Event::GoBack => {
+                    if view.focus.is_some() {
+                        view.focus = None;
+                    } else {
+                        return Ok(None);
+                    }
+                }
 
-//         if let Some(theme) =
-//             main(store, frame, bg, fade_in, &mut size, &mut theme).await?
-//         {
-//             game::run(store, sess, frame, |game| ctrl::run(store, theme, game))
-//                 .await?;
+                Event::Confirm => {
+                    fade.out(view.confirm());
+                }
 
-//             fade_in = true;
-//         } else {
-//             return Ok(());
-//         }
-//     }
-// }
+                Event::FocusOn(val) => {
+                    view.focus = val;
+                }
 
-// async fn main(
-//     store: &Store,
-//     frame: &mut Frame,
-//     bg: &BgMap,
-//     fade_in: bool,
-//     size: &mut SandboxSize,
-//     theme: &mut SandboxTheme,
-// ) -> Result<Option<w::Theme>> {
-//     let mut fade = Fade::new(store, fade_in);
+                Event::SetSize(val) => {
+                    *view.size = val;
+                    view.focus = None;
+                }
 
-//     let mut view = View {
-//         size,
-//         theme,
-//         focus: None,
-//     };
+                Event::SetTheme(val) => {
+                    *view.theme = val;
+                    view.focus = None;
+                }
+            }
+        }
 
-//     loop {
-//         let event = frame
-//             .render(|ui| {
-//                 bg.render(ui);
-//                 view.render(ui);
-//                 fade.render(ui);
-//             })
-//             .await?;
+        if let Some(event) = fade.poll() {
+            return Ok(Some(event));
+        }
+    }
+}
 
-//         if let Some(event) = event {
-//             match event {
-//                 Event::GoBack => {
-//                     if view.focus.is_some() {
-//                         view.focus = None;
-//                     } else {
-//                         return Ok(None);
-//                     }
-//                 }
+#[derive(Debug)]
+struct View<'a> {
+    size: &'a mut SandboxSize,
+    theme: &'a mut SandboxTheme,
+    focus: Option<Focus>,
+}
 
-//                 Event::Confirm => {
-//                     fade.out(view.confirm());
-//                 }
+impl View<'_> {
+    fn render(&mut self, ui: &mut Ui<Event>) {
+        ui.imodal(self.width(), self.height(), self.title(), |ui| {
+            self.render_body(ui);
+            self.render_footer(ui);
+        });
+    }
 
-//                 Event::FocusOn(val) => {
-//                     view.focus = val;
-//                 }
+    fn width(&self) -> u16 {
+        44
+    }
 
-//                 Event::SetSize(val) => {
-//                     *view.size = val;
-//                     view.focus = None;
-//                 }
+    fn height(&self) -> u16 {
+        match &self.focus {
+            None => 4,
+            Some(Focus::SandboxSize) => SandboxSize::height() + 2,
+            Some(Focus::SandboxTheme) => SandboxTheme::height() + 2,
+        }
+    }
 
-//                 Event::SetTheme(val) => {
-//                     *view.theme = val;
-//                     view.focus = None;
-//                 }
-//             }
-//         }
+    fn title(&self) -> &'static str {
+        match &self.focus {
+            None => "sandbox",
+            Some(Focus::SandboxSize) => "sandbox › choose-size",
+            Some(Focus::SandboxTheme) => "sandbox › choose-theme",
+        }
+    }
 
-//         if let Some(event) = fade.poll() {
-//             return Ok(Some(event));
-//         }
-//     }
-// }
+    fn render_body(&self, ui: &mut Ui<Event>) {
+        match &self.focus {
+            None => {
+                SandboxSize::render_btn(ui, self.size);
+                SandboxTheme::render_btn(ui, self.theme);
+            }
+            Some(Focus::SandboxSize) => {
+                SandboxSize::render_form(ui);
+            }
+            Some(Focus::SandboxTheme) => {
+                SandboxTheme::render_form(ui);
+            }
+        }
+    }
 
-// #[derive(Debug)]
-// struct View<'a> {
-//     size: &'a mut SandboxSize,
-//     theme: &'a mut SandboxTheme,
-//     focus: Option<Focus>,
-// }
+    fn render_footer(&self, ui: &mut Ui<Event>) {
+        ui.space(1);
 
-// impl View<'_> {
-//     fn render(&mut self, ui: &mut Ui<Event>) {
-//         ui.imodal(self.width(), self.height(), self.title(), |ui| {
-//             self.render_body(ui);
-//             self.render_footer(ui);
-//         });
-//     }
+        ui.row(|ui| {
+            ui.btn("exit", KeyCode::Escape, |btn| btn.throwing(Event::GoBack));
 
-//     fn width(&self) -> u16 {
-//         44
-//     }
+            if self.focus.is_none() {
+                ui.btn("create", KeyCode::Enter, |btn| {
+                    btn.right_aligned().throwing(Event::Confirm)
+                });
+            }
+        });
+    }
 
-//     fn height(&self) -> u16 {
-//         match &self.focus {
-//             None => 4,
-//             Some(Focus::SandboxSize) => SandboxSize::height() + 2,
-//             Some(Focus::SandboxTheme) => SandboxTheme::height() + 2,
-//         }
-//     }
+    fn confirm(&self) -> w::Theme {
+        match self.theme {
+            SandboxTheme::Arena => {
+                let radius = match self.size {
+                    SandboxSize::Tiny => 4,
+                    SandboxSize::Small => 8,
+                    SandboxSize::Medium => 16,
+                    SandboxSize::Large => 24,
+                };
 
-//     fn title(&self) -> &'static str {
-//         match &self.focus {
-//             None => "sandbox",
-//             Some(Focus::SandboxSize) => "sandbox › choose-size",
-//             Some(Focus::SandboxTheme) => "sandbox › choose-theme",
-//         }
-//     }
+                w::Theme::Arena(w::ArenaTheme::new(radius))
+            }
 
-//     fn render_body(&self, ui: &mut Ui<Event>) {
-//         match &self.focus {
-//             None => {
-//                 SandboxSize::render_btn(ui, self.size);
-//                 SandboxTheme::render_btn(ui, self.theme);
-//             }
-//             Some(Focus::SandboxSize) => {
-//                 SandboxSize::render_form(ui);
-//             }
-//             Some(Focus::SandboxTheme) => {
-//                 SandboxTheme::render_form(ui);
-//             }
-//         }
-//     }
+            SandboxTheme::Cave => {
+                let size = match self.size {
+                    SandboxSize::Tiny => uvec2(16, 8),
+                    SandboxSize::Small => uvec2(24, 16),
+                    SandboxSize::Medium => uvec2(64, 32),
+                    SandboxSize::Large => uvec2(128, 64),
+                };
 
-//     fn render_footer(&self, ui: &mut Ui<Event>) {
-//         ui.space(1);
+                w::Theme::Cave(w::CaveTheme::new(size))
+            }
+        }
+    }
+}
 
-//         ui.row(|ui| {
-//             ui.btn("exit", KeyCode::Escape, |btn| btn.throwing(Event::GoBack));
+#[derive(Debug)]
+enum Event {
+    GoBack,
+    Confirm,
+    FocusOn(Option<Focus>),
+    SetSize(SandboxSize),
+    SetTheme(SandboxTheme),
+}
 
-//             if self.focus.is_none() {
-//                 ui.btn("create", KeyCode::Enter, |btn| {
-//                     btn.right_aligned().throwing(Event::Confirm)
-//                 });
-//             }
-//         });
-//     }
-
-//     fn confirm(&self) -> w::Theme {
-//         match self.theme {
-//             SandboxTheme::Arena => {
-//                 let radius = match self.size {
-//                     SandboxSize::Tiny => 4,
-//                     SandboxSize::Small => 8,
-//                     SandboxSize::Medium => 16,
-//                     SandboxSize::Large => 24,
-//                 };
-
-//                 w::Theme::Arena(w::ArenaTheme::new(radius))
-//             }
-
-//             SandboxTheme::Cave => {
-//                 let size = match self.size {
-//                     SandboxSize::Tiny => uvec2(16, 8),
-//                     SandboxSize::Small => uvec2(24, 16),
-//                     SandboxSize::Medium => uvec2(64, 32),
-//                     SandboxSize::Large => uvec2(128, 64),
-//                 };
-
-//                 w::Theme::Cave(w::CaveTheme::new(size))
-//             }
-//         }
-//     }
-// }
-
-// #[derive(Debug)]
-// enum Event {
-//     GoBack,
-//     Confirm,
-//     FocusOn(Option<Focus>),
-//     SetSize(SandboxSize),
-//     SetTheme(SandboxTheme),
-// }
-
-// #[derive(Debug, PartialEq, Eq)]
-// enum Focus {
-//     SandboxSize,
-//     SandboxTheme,
-// }
+#[derive(Debug, PartialEq, Eq)]
+enum Focus {
+    SandboxSize,
+    SandboxTheme,
+}

@@ -1,6 +1,5 @@
-use super::Modal;
-use crate::views::game::Event as ParentEvent;
-use crate::{Button, Ui, UiWidget, theme};
+use crate::{Event as ParentEvent, Modal};
+use kartoffels_iface::{Button, Ui, UiWidget, theme};
 use kartoffels_world::prelude as w;
 use ratatui::layout::{Constraint, Layout};
 use ratatui::style::Stylize;

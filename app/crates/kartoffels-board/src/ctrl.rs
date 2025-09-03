@@ -1,7 +1,7 @@
 use super::{Modal, View};
-use crate::views::game::{Config, HelpMsgRef};
-use crate::{Frame, Msg, Ui, theme};
+use crate::{Config, HelpMsgRef};
 use anyhow::{Result, anyhow};
+use kartoffels_iface::{Frame, Msg, Ui, theme};
 use kartoffels_store::World;
 use std::time::Instant;
 use tokio::sync::{mpsc, oneshot};
