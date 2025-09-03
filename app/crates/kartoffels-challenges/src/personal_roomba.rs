@@ -1,9 +1,9 @@
-use super::{CONFIG, Challenge};
-use crate::views::game::{GameCtrl, HelpMsg};
-use crate::{Msg, MsgBtn, MsgLine, theme, utils};
+use crate::{CONFIG, Challenge};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{UVec2, ivec2, uvec2};
+use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_iface::{Msg, MsgBtn, MsgLine, theme};
 use kartoffels_store::{Store, World};
 use kartoffels_world::prelude as w;
 use ratatui::style::Stylize;
@@ -11,7 +11,7 @@ use std::ops::ControlFlow;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
 use tokio::time;
-use tracing::info;
+use tracing::debug;
 
 pub static CHALLENGE: Challenge = Challenge {
     name: "personal-roomba",
@@ -61,7 +61,7 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
 
 const SIZE: UVec2 = uvec2(41, 21);
 
-fn run(store: &Store, game: GameCtrl) -> BoxFuture<'_, Result<()>> {
+fn run(store: &Store, game: Board) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -76,7 +76,7 @@ fn run(store: &Store, game: GameCtrl) -> BoxFuture<'_, Result<()>> {
     })
 }
 
-async fn main(store: &Store, game: GameCtrl) -> Result<()> {
+async fn main(store: &Store, game: Board) -> Result<()> {
     let (world, mut flags) = init(store, &game).await?;
 
     while let ControlFlow::Continue(_) = watch(&game, &world).await? {
@@ -91,7 +91,7 @@ async fn main(store: &Store, game: GameCtrl) -> Result<()> {
 
 async fn init(
     store: &Store,
-    game: &GameCtrl,
+    game: &Board,
 ) -> Result<(World, Vec<w::ObjectId>)> {
     game.set_help(Some(&*HELP_MSG)).await?;
     game.set_config(CONFIG.disabled()).await?;
@@ -113,13 +113,11 @@ async fn init(
 
     // ---
 
-    utils::map::build(store, game, &world, async |mut rng, mut map| {
+    utils::draw(store, game, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
-        utils::map::draw_maze(&mut rng, &mut map, SIZE, SIZE.as_ivec2() / 2)
-            .await;
-
-        utils::map::draw_holes(&mut rng, &mut map, 128).await;
+        utils::draw_maze(&mut rng, &mut map, SIZE, SIZE.as_ivec2() / 2).await;
+        utils::draw_holes(&mut rng, &mut map, 128).await;
 
         Ok(map.commit())
     })
@@ -138,7 +136,7 @@ async fn init(
 
 async fn reset(
     store: &Store,
-    game: &GameCtrl,
+    game: &Board,
     world: &w::Handle,
     flags: Option<Vec<w::ObjectId>>,
 ) -> Result<Vec<w::ObjectId>> {
@@ -169,10 +167,7 @@ async fn reset(
     Ok(flags)
 }
 
-async fn watch(
-    game: &GameCtrl,
-    world: &w::Handle,
-) -> Result<ControlFlow<(), ()>> {
+async fn watch(game: &Board, world: &w::Handle) -> Result<ControlFlow<(), ()>> {
     let mut events = world.events()?;
     let mut flags = 4;
 

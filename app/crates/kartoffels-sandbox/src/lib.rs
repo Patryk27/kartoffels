@@ -16,7 +16,7 @@ pub async fn run(
     store: &Store,
     sess: &Session,
     frame: &mut Frame,
-    parent: &(impl UiWidget<()> + Copy),
+    parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
     let mut fade_in = false;
 
@@ -46,7 +46,7 @@ pub async fn run(
 async fn main(
     store: &Store,
     frame: &mut Frame,
-    parent: &(impl UiWidget<()> + Copy),
+    parent: impl UiWidget<()> + Copy,
     fade_in: bool,
     size: &mut SandboxSize,
     theme: &mut SandboxTheme,

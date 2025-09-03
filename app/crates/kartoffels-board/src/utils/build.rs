@@ -1,4 +1,4 @@
-use crate::Ctrl;
+use crate::Board;
 use anyhow::{Error, Result};
 use kartoffels_iface::theme;
 use kartoffels_store::Store;
@@ -8,11 +8,11 @@ use rand_chacha::ChaCha8Rng;
 use tokio::{time, try_join};
 use tracing::debug;
 
-pub async fn build(
+pub async fn draw(
     store: &Store,
-    ctrl: &Ctrl,
+    ctrl: &Board,
     world: &w::Handle,
-    build: impl AsyncFnOnce(ChaCha8Rng, w::MapBuilder) -> Result<w::Map>,
+    draw: impl AsyncFnOnce(ChaCha8Rng, w::MapBuilder) -> Result<w::Map>,
 ) -> Result<()> {
     let rng = {
         let seed = if store.testing() {
@@ -27,7 +27,7 @@ pub async fn build(
     };
 
     let (map, mut rx) = w::MapBuilder::new();
-    let map = (build)(rng, map);
+    let map = (draw)(rng, map);
 
     if store.testing() {
         drop(rx);

@@ -9,11 +9,11 @@ use tokio::time;
 use tracing::info;
 
 #[derive(Debug)]
-pub struct Ctrl {
+pub struct Board {
     tx: CtrlTx,
 }
 
-impl Ctrl {
+impl Board {
     const ERR: &'static str = "board has crashed";
 
     pub(super) fn new() -> (Self, CtrlRx) {
@@ -260,7 +260,7 @@ impl CtrlRequest {
 
 #[derive(Debug)]
 pub struct MsgHandle<T> {
-    ctrl: Ctrl,
+    ctrl: Board,
     answer: T,
 }
 

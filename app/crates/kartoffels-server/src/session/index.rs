@@ -5,9 +5,8 @@ mod menu;
 use self::footer::*;
 use self::header::*;
 use self::menu::*;
-use super::BgMap;
 use anyhow::Result;
-use kartoffels_iface::{Fade, Frame};
+use kartoffels_iface::{Fade, Frame, UiWidget};
 use kartoffels_store::{Session, Store};
 use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
@@ -16,16 +15,16 @@ pub async fn run(
     store: &Store,
     sess: &Session,
     frame: &mut Frame,
-    bg: &BgMap,
+    parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
     let mut fade_in = true;
 
     loop {
         debug!("run()");
 
-        match main(store, frame, bg, fade_in).await? {
+        match main(store, frame, parent, fade_in).await? {
             Event::Challenges => {
-                kartoffels_challenges::run(store, sess, frame).await?;
+                kartoffels_challenges::run(store, sess, frame, parent).await?;
                 fade_in = false;
             }
 
@@ -35,7 +34,7 @@ pub async fn run(
             }
 
             Event::Sandbox => {
-                kartoffels_sandbox::run(store, sess, frame, &bg).await?;
+                kartoffels_sandbox::run(store, sess, frame, parent).await?;
                 fade_in = false;
             }
 
@@ -54,7 +53,7 @@ pub async fn run(
 async fn main(
     store: &Store,
     frame: &mut Frame,
-    bg: &BgMap,
+    parent: impl UiWidget<()> + Copy,
     fade_in: bool,
 ) -> Result<Event> {
     let mut fade = Fade::new(store, fade_in);
@@ -87,7 +86,9 @@ async fn main(
                 ])
                 .areas(menu_area);
 
-                ui.add(bg);
+                ui.catching(|ui| {
+                    ui.add(parent);
+                });
 
                 ui.at(header_area, |ui| {
                     Header::render(ui);

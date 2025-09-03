@@ -1723,8 +1723,18 @@ name = "kartoffels-challenges"
 version = "0.7.0"
 dependencies = [
  "anyhow",
+ "futures",
+ "glam",
+ "indoc",
+ "kartoffels-board",
  "kartoffels-iface",
+ "kartoffels-prefabs",
  "kartoffels-store",
+ "kartoffels-world",
+ "ratatui",
+ "termwiz",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

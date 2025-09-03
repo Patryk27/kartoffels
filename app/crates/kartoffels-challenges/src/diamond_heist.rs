@@ -1,10 +1,10 @@
-use super::{CONFIG, Challenge};
-use crate::views::game::{GameCtrl, HelpMsg};
-use crate::{Msg, MsgBtn, MsgLine, utils};
+use crate::{CONFIG, Challenge};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::IVec2;
 use indoc::indoc;
+use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_iface::{Msg, MsgBtn, MsgLine};
 use kartoffels_prefabs::CHL_DIAMOND_HEIST_GUARD;
 use kartoffels_store::{Store, World};
 use kartoffels_world::prelude as w;
@@ -12,7 +12,7 @@ use ratatui::style::Stylize;
 use std::ops::ControlFlow;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
-use tracing::info;
+use tracing::debug;
 
 pub static CHALLENGE: Challenge = Challenge {
     name: "diamond-heist",
@@ -79,7 +79,7 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
         .build()
 });
 
-fn run(store: &Store, game: GameCtrl) -> BoxFuture<'_, Result<()>> {
+fn run(store: &Store, game: Board) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -94,7 +94,7 @@ fn run(store: &Store, game: GameCtrl) -> BoxFuture<'_, Result<()>> {
     })
 }
 
-async fn main(store: &Store, game: GameCtrl) -> Result<()> {
+async fn main(store: &Store, game: Board) -> Result<()> {
     let mut world;
     let mut finish;
 
@@ -116,7 +116,7 @@ async fn main(store: &Store, game: GameCtrl) -> Result<()> {
     Ok(())
 }
 
-async fn init(store: &Store, game: &GameCtrl) -> Result<(World, IVec2)> {
+async fn init(store: &Store, game: &Board) -> Result<(World, IVec2)> {
     game.set_help(Some(&*HELP_MSG)).await?;
     game.set_config(CONFIG).await?;
     game.set_label(Some("building".into())).await?;
@@ -159,7 +159,7 @@ async fn init(store: &Store, game: &GameCtrl) -> Result<(World, IVec2)> {
         .create_object(w::Object::new(w::ObjectKind::GEM), anchors.get('b'))
         .await?;
 
-    utils::map::build(store, game, &world, async |mut rng, mut mapb| {
+    utils::draw(store, game, &world, async |mut rng, mut mapb| {
         mapb.reveal(&mut rng, map).await;
 
         Ok(mapb.commit())
@@ -194,7 +194,7 @@ async fn init(store: &Store, game: &GameCtrl) -> Result<(World, IVec2)> {
 }
 
 async fn watch(
-    game: &GameCtrl,
+    game: &Board,
     world: &w::Handle,
     finish: IVec2,
 ) -> Result<ControlFlow<()>> {

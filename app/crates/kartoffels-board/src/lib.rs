@@ -16,7 +16,7 @@ pub use self::ctrl::*;
 use self::event::*;
 use self::map::*;
 use self::modal::*;
-pub use self::modal::{HelpMsg, HelpMsgEvent, HelpMsgRef};
+pub use self::modal::{HelpMsg, HelpMsgEvent, HelpMsgExt, HelpMsgRef};
 use self::overlay::*;
 use self::side::*;
 use anyhow::Result;
@@ -37,11 +37,11 @@ pub async fn run<T>(
     store: &Store,
     sess: &Session,
     frame: &mut Frame,
-    ctrl: impl AsyncFnOnce(Ctrl) -> Result<T>,
+    ctrl: impl AsyncFnOnce(Board) -> Result<T>,
 ) -> Result<Option<T>> {
     debug!("run()");
 
-    let (tx, rx) = Ctrl::new();
+    let (tx, rx) = Board::new();
     let mut view = Box::pin(main(store, sess, frame, rx));
     let ctrl = Box::pin(ctrl(tx));
 

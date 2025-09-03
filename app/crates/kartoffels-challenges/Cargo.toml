@@ -6,8 +6,18 @@ authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+futures.workspace = true
+glam.workspace = true
+indoc.workspace = true
+kartoffels-board.workspace = true
 kartoffels-iface.workspace = true
+kartoffels-prefabs.workspace = true
 kartoffels-store.workspace = true
+kartoffels-world.workspace = true
+ratatui.workspace = true
+termwiz.workspace = true
+tokio.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true

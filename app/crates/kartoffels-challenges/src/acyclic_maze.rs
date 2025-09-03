@@ -1,16 +1,16 @@
-use super::{CONFIG, Challenge};
-use crate::views::game::{GameCtrl, HelpMsg};
-use crate::{Msg, MsgBtn, MsgLine, utils};
+use crate::{CONFIG, Challenge};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{IVec2, UVec2, ivec2, uvec2};
+use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_iface::{Msg, MsgBtn, MsgLine};
 use kartoffels_prefabs::DUMMY;
 use kartoffels_store::{Store, World};
 use kartoffels_world::prelude as w;
 use ratatui::style::Stylize;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
-use tracing::info;
+use tracing::debug;
 
 pub static CHALLENGE: Challenge = Challenge {
     name: "acyclic-maze",
@@ -60,7 +60,7 @@ const SIZE: UVec2 = uvec2(AREA.x + ENTRANCE_LEN, AREA.y);
 const TIMMY_POS: IVec2 = ivec2(1, 1);
 const SPAWN_POS: IVec2 = ivec2(35 + (ENTRANCE_LEN as i32), 17);
 
-fn run(store: &Store, game: GameCtrl) -> BoxFuture<'_, Result<()>> {
+fn run(store: &Store, game: Board) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -75,7 +75,7 @@ fn run(store: &Store, game: GameCtrl) -> BoxFuture<'_, Result<()>> {
     })
 }
 
-async fn main(store: &Store, game: GameCtrl) -> Result<()> {
+async fn main(store: &Store, game: Board) -> Result<()> {
     let (world, timmy) = init(store, &game).await?;
 
     watch(&world, timmy).await?;
@@ -86,7 +86,7 @@ async fn main(store: &Store, game: GameCtrl) -> Result<()> {
     Ok(())
 }
 
-async fn init(store: &Store, game: &GameCtrl) -> Result<(World, w::BotId)> {
+async fn init(store: &Store, game: &Board) -> Result<(World, w::BotId)> {
     game.set_help(Some(&*HELP_MSG)).await?;
     game.set_config(CONFIG.disabled()).await?;
     game.set_label(Some("building".into())).await?;
@@ -126,11 +126,11 @@ async fn init(store: &Store, game: &GameCtrl) -> Result<(World, w::BotId)> {
 
     // ---
 
-    utils::map::build(store, game, &world, async |mut rng, mut map| {
+    utils::draw(store, game, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
-        utils::map::draw_borders(&mut map, AREA).await;
-        utils::map::draw_maze(&mut rng, &mut map, AREA, TIMMY_POS).await;
+        utils::draw_borders(&mut map, AREA).await;
+        utils::draw_maze(&mut rng, &mut map, AREA, TIMMY_POS).await;
         draw_entrance(&mut map).await;
 
         Ok(map.commit())
