@@ -258,6 +258,10 @@ impl Actor {
                             None
                         };
 
+                        if let Some(id) = id {
+                            self.users.touch(&mut self.db, id)?;
+                        }
+
                         self.sessions.create(id)
                     },
                 );
