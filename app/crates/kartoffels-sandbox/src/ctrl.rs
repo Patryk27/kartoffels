@@ -19,7 +19,7 @@ static HELP: LazyLock<HelpMsg> = LazyLock::new(|| {
         .line("")
         .line(
             "i assume you already went through the tutorial - if not, feel \
-             free to go back to the main menu and press [`t`]",
+             free to go back to the main menu and press [`u`]",
         )
         .line("")
         .line("# rules")
