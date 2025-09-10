@@ -1,4 +1,4 @@
-use crate::{Session, SessionEntry, SessionId};
+use crate::{Session, SessionEntry, SessionId, UserId};
 use kartoffels_utils::Id;
 use parking_lot::Mutex;
 use std::collections::{HashMap, hash_map};
@@ -7,39 +7,41 @@ use tokio::sync::mpsc;
 use tracing::info;
 
 #[derive(Debug)]
-pub(crate) struct Sessions {
+pub struct Sessions {
     entries: HashMap<SessionId, Arc<Mutex<SessionEntry>>>,
     abandoned: (mpsc::Sender<SessionId>, mpsc::Receiver<SessionId>),
-    test_id: u64,
+    next_id: Option<u64>,
 }
 
 impl Sessions {
-    pub fn new() -> Self {
+    pub fn new(testing: bool) -> Self {
         Self {
             entries: Default::default(),
             abandoned: mpsc::channel(32),
-            test_id: 0,
+            next_id: testing.then_some(0),
         }
     }
 
-    pub fn create(&mut self, testing: bool) -> Session {
+    pub fn create(&mut self, user: Option<UserId>) -> Session {
         let (id, entry) = {
             loop {
-                let id = SessionId::new(if testing {
-                    Id::new({
-                        self.test_id += 1;
-                        self.test_id
-                    })
-                } else {
-                    rand::random()
-                });
+                let id = SessionId::new(
+                    self.next_id
+                        .as_mut()
+                        .map(|id| {
+                            *id += 1;
+                            Id::new(*id)
+                        })
+                        .unwrap_or_else(rand::random),
+                );
 
                 if let hash_map::Entry::Vacant(entry) = self.entries.entry(id) {
                     info!(?id, "session created");
 
                     let entry = entry
                         .insert(Arc::new(Mutex::new(SessionEntry::new(
-                            testing,
+                            self.next_id.is_some(),
+                            user,
                         ))))
                         .clone();
 
@@ -87,13 +89,13 @@ mod tests {
 
     #[tokio::test]
     async fn smoke() {
-        let mut target = Sessions::new();
+        let mut target = Sessions::new(true);
 
         // ---
 
-        let s1 = target.create(true);
-        let s2 = target.create(true);
-        let s3 = target.create(true);
+        let s1 = target.create(None);
+        let s2 = target.create(None);
+        let s3 = target.create(None);
 
         assert_eq!(id(1), s1.id());
         assert_eq!(id(2), s2.id());

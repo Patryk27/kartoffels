@@ -1,20 +1,28 @@
 #![feature(duration_constructors_lite)]
 #![feature(try_blocks)]
 
+mod config;
+mod migrations;
 mod session;
 mod sessions;
+mod user;
+mod users;
 mod world;
 mod worlds;
 
+pub use self::config::*;
 pub use self::session::*;
 use self::sessions::*;
+pub use self::user::*;
+use self::users::*;
 pub use self::world::*;
 use self::worlds::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
 use kartoffels_world::prelude::{Clock as WorldClock, Config as WorldConfig};
+use rusqlite::Connection;
 use std::ops::ControlFlow;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use tokio::sync::{mpsc, oneshot};
 use tokio::{select, task};
 use tracing::{Instrument, Span, debug, error, info};
@@ -22,40 +30,44 @@ use tracing::{Instrument, Span, debug, error, info};
 #[derive(Debug)]
 pub struct Store {
     tx: mpsc::Sender<(Span, Request)>,
-    dir: Option<PathBuf>,
     testing: bool,
 }
 
 impl Store {
     const ERR: &'static str = "store has crashed";
 
-    pub async fn open(dir: Option<&Path>, testing: bool) -> Result<Self> {
+    pub async fn open(file: Option<&Path>, testing: bool) -> Result<Self> {
         info!("opening");
 
-        let (tx, rx) = mpsc::channel(32);
-        let dir = dir.map(Path::to_owned);
+        let mut db = if let Some(file) = file {
+            Connection::open(file)?
+        } else {
+            Connection::open_in_memory()?
+        };
+
+        migrations::run(&mut db).context("Couldn't migrate database")?;
+
+        let (tx, rx) = mpsc::channel(128);
 
         task::spawn({
             let this = Actor {
-                testing,
-                sessions: Sessions::new(),
-                worlds: Worlds::new(),
+                db,
+                config: Config::new(),
+                users: Users::new(),
+                sessions: Sessions::new(testing),
+                worlds: Worlds::new(testing),
             };
 
             async move {
-                let result = this.start(rx).await;
+                info!("ready");
 
-                if let Err(err) = result {
+                if let Err(err) = this.start(rx).await {
                     error!("store died: {err:?}");
                 }
             }
         });
 
-        Ok(Self { tx, dir, testing })
-    }
-
-    pub fn dir(&self) -> &Path {
-        self.dir.as_deref().unwrap()
+        Ok(Self { tx, testing })
     }
 
     pub fn testing(&self) -> bool {
@@ -66,8 +78,51 @@ impl Store {
         self.send(|tx| Request::Ping { tx }).await
     }
 
-    pub async fn create_session(&self) -> Result<Session> {
-        self.send(|tx| Request::CreateSession { tx }).await
+    pub async fn get_config<T>(&self) -> Result<Option<T>>
+    where
+        T: Configurable,
+    {
+        let raw = self
+            .send(|tx| Request::GetConfig { tx, key: T::KEY })
+            .await??;
+
+        if let Some(raw) = raw {
+            serde_json::from_str(&raw).map(Some).with_context(|| {
+                format!("couldn't deserialize config `{}`", T::KEY)
+            })
+        } else {
+            Ok(None)
+        }
+    }
+
+    pub async fn get_config_or_insert<T>(
+        &self,
+        f: impl FnOnce() -> Result<T> + Send + 'static,
+    ) -> Result<T>
+    where
+        T: Configurable,
+    {
+        let raw = self
+            .send(|tx| Request::GetConfigOrInsert {
+                tx,
+                key: T::KEY,
+                or_insert: Box::new(|| {
+                    serde_json::to_string(&f()?)
+                        .context("couldn't serialize config")
+                }),
+            })
+            .await??;
+
+        serde_json::from_str(&raw).with_context(|| {
+            format!("couldn't deserialize config `{}`", T::KEY)
+        })
+    }
+
+    pub async fn authorize(
+        &self,
+        key: Option<UserPublicKey>,
+    ) -> Result<Session> {
+        self.send(|tx| Request::Authorize { tx, key }).await?
     }
 
     pub async fn get_session(&self, id: SessionId) -> Result<Session> {
@@ -139,7 +194,9 @@ impl Store {
 
 #[derive(Debug)]
 struct Actor {
-    testing: bool,
+    db: Connection,
+    config: Config,
+    users: Users,
     sessions: Sessions,
     worlds: Worlds,
 }
@@ -178,8 +235,32 @@ impl Actor {
                 _ = tx.send(());
             }
 
-            Request::CreateSession { tx } => {
-                _ = tx.send(self.sessions.create(self.testing));
+            Request::GetConfig { tx, key } => {
+                _ = tx.send(self.config.get(&mut self.db, key));
+            }
+
+            Request::GetConfigOrInsert { tx, key, or_insert } => {
+                _ = tx.send(self.config.get_or_insert(
+                    &mut self.db,
+                    key,
+                    or_insert,
+                ));
+            }
+
+            Request::Authorize { tx, key } => {
+                _ = tx.send(
+                    try {
+                        let id = if let Some(key) = key {
+                            info!(?key, "authorizing user");
+
+                            Some(self.users.get_or_insert(&mut self.db, &key)?)
+                        } else {
+                            None
+                        };
+
+                        self.sessions.create(id)
+                    },
+                );
             }
 
             Request::FindSessions { id, tx } => {
@@ -187,7 +268,7 @@ impl Actor {
             }
 
             Request::CreateWorld { config, tx } => {
-                _ = tx.send(self.worlds.create(self.testing, config).await);
+                _ = tx.send(self.worlds.create(config).await);
             }
 
             Request::FindWorlds { tx } => {
@@ -215,9 +296,24 @@ enum Request {
         tx: oneshot::Sender<()>,
     },
 
-    CreateSession {
+    GetConfig {
         #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<Session>,
+        tx: oneshot::Sender<Result<Option<String>>>,
+        key: &'static str,
+    },
+
+    GetConfigOrInsert {
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<Result<String>>,
+        key: &'static str,
+        #[derivative(Debug = "ignore")]
+        or_insert: Box<dyn FnOnce() -> Result<String> + Send>,
+    },
+
+    Authorize {
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<Result<Session>>,
+        key: Option<UserPublicKey>,
     },
 
     FindSessions {

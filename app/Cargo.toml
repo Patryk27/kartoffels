@@ -37,8 +37,9 @@ derivative = "2.2.0"
 flate2 = "1.0.35"
 futures = "0.3.30"
 futures-util = "0.3.30"
-glam = { version = "0.30.3", default-features = false }
+glam = { version = "0.30.3", default-features = false, features = ["std"] }
 indoc = "2.0.5"
+internal-russh-forked-ssh-key = { version = "*", features = ["serde"] }
 itertools = "0.14.0"
 kartoffel = { path = "./crates/kartoffel" }
 kartoffels-board = { path = "./crates/kartoffels-board" }
@@ -65,7 +66,7 @@ rand = { version = "0.8.5", default-features = false }
 rand_chacha = { version = "0.3.1", default-features = false }
 ratatui = { version = "0.30.0-alpha.3", default-features = false, features = ["crossterm", "layout-cache", "palette", "unstable-backend-writer", "unstable-rendered-line-info"] }
 reqwest = { version = "0.12.8", default-features = false }
-rusqlite = { version = "0.37.0", features = ["bundled"] }
+rusqlite = { version = "0.37.0", features = ["bundled", "chrono"] }
 russh = "0.52.0"
 serde = { version = "1.0.200", features = ["derive", "rc"] }
 serde_bytes = "0.11.14"
@@ -86,6 +87,7 @@ tower-http = { version = "0.6.4", features = ["auth", "cors", "trace", "validate
 tracing = "0.1.40"
 tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
 tungstenite = "0.26.2"
+uuid = { version = "1.16.0", features = ["v4"] }
 
 [workspace.lints.clippy]
 use_self = "warn"

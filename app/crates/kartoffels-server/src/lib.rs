@@ -1,18 +1,19 @@
 #![feature(map_try_insert)]
 #![feature(try_blocks)]
 
-mod common;
+mod config;
 mod session;
 
 pub mod admin;
 pub mod http;
 pub mod ssh;
 
+use self::config::*;
 use anyhow::{Context, Result, anyhow};
 use clap::Parser;
 use indoc::indoc;
 use kartoffels_store::Store;
-use russh::keys::PublicKey;
+use russh::keys::PrivateKey;
 use std::env;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -21,7 +22,7 @@ use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::{select, signal, time, try_join};
 use tokio_util::sync::CancellationToken;
-use tracing::{error, info, warn};
+use tracing::{error, info, instrument, warn};
 use tracing_subscriber::fmt;
 
 const LOGO: &str = indoc! {r#"
@@ -39,12 +40,6 @@ pub struct Cmd {
 
     #[clap(long)]
     admin: Option<SocketAddr>,
-
-    #[clap(long = "admin-key")]
-    admin_keys: Vec<PublicKey>,
-
-    #[clap(long)]
-    open_admin: bool,
 
     #[clap(long)]
     http: Option<SocketAddr>,
@@ -118,14 +113,19 @@ impl Cmd {
 
         let store = Arc::new(store);
         let shutdown = CancellationToken::new();
+        let key = self.key(&store).await?;
 
-        let admin = self.admin(store.clone(), shutdown.clone());
-        let http = self.http(store.clone(), shutdown.clone());
-        let ssh = self.ssh(store.clone(), shutdown.clone());
-        let watchdog = self.watchdog(&store, &shutdown);
-        let terminate = self.terminate(&store, &shutdown);
+        let result = {
+            let admin =
+                self.admin(store.clone(), shutdown.clone(), key.clone());
 
-        let result = try_join!(admin, http, ssh, watchdog, terminate);
+            let http = self.http(store.clone(), shutdown.clone());
+            let ssh = self.ssh(store.clone(), shutdown.clone(), key.clone());
+            let watchdog = self.watchdog(&store, &shutdown);
+            let terminate = self.terminate(&store, &shutdown);
+
+            try_join!(admin, http, ssh, watchdog, terminate)
+        };
 
         match result {
             Ok(_) => {
@@ -147,35 +147,27 @@ impl Cmd {
         }
     }
 
+    #[instrument(skip_all)]
+    async fn key(&self, store: &Store) -> Result<PrivateKey> {
+        store
+            .get_config_or_insert(ServerPrivateKey::new)
+            .await?
+            .parse()
+    }
+
     async fn admin(
         &self,
         store: Arc<Store>,
         shutdown: CancellationToken,
+        key: PrivateKey,
     ) -> Result<()> {
         let Some(addr) = self.admin else {
             return Ok(());
         };
 
-        let keys = if self.open_admin {
-            warn!(
-                "--open-admin is active, everyone will have access to the \
-                 admin panel",
-            );
-
-            None
-        } else {
-            let keys = self
-                .admin_keys
-                .iter()
-                .map(|key| key.key_data().to_owned())
-                .collect();
-
-            Some(keys)
-        };
-
         let socket = TcpListener::bind(addr).await?;
 
-        admin::start(keys, socket, store, shutdown).await
+        admin::start(socket, store, shutdown, key).await
     }
 
     async fn http(
@@ -196,6 +188,7 @@ impl Cmd {
         &self,
         store: Arc<Store>,
         shutdown: CancellationToken,
+        key: PrivateKey,
     ) -> Result<()> {
         let Some(addr) = self.ssh else {
             return Ok(());
@@ -203,7 +196,7 @@ impl Cmd {
 
         let socket = TcpListener::bind(addr).await?;
 
-        ssh::start(socket, store, shutdown).await
+        ssh::start(socket, store, shutdown, key).await
     }
 
     async fn watchdog(

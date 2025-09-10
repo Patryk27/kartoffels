@@ -62,7 +62,8 @@ async fn main(
 
     let frame = create_frame(socket, hello).context("couldn't create frame")?;
 
-    session::run(store, frame, shutdown).await?;
+    // TODO generate random public key in js and store it into local storage (?)
+    session::run(store, frame, shutdown, None).await?;
 
     Ok(())
 }

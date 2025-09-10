@@ -2,8 +2,9 @@ use crate::session;
 use anyhow::{Result, anyhow};
 use glam::UVec2;
 use kartoffels_iface::{Frame, FrameType, StdinEvent};
-use kartoffels_store::Store;
+use kartoffels_store::{Store, UserPublicKey};
 use russh::ChannelId;
+use russh::keys::PublicKey;
 use russh::server::{Handle as SessionHandle, Session};
 use std::sync::Arc;
 use tokio::sync::mpsc;
@@ -22,6 +23,7 @@ enum AppChannelState {
     AwaitingPty {
         store: Arc<Store>,
         shutdown: CancellationToken,
+        key: Option<PublicKey>,
     },
 
     Ready {
@@ -34,9 +36,15 @@ impl AppChannel {
         id: ChannelId,
         store: Arc<Store>,
         shutdown: CancellationToken,
+        key: Option<PublicKey>,
         span: &Span,
     ) -> Self {
-        let state = AppChannelState::AwaitingPty { store, shutdown };
+        let state = AppChannelState::AwaitingPty {
+            store,
+            shutdown,
+            key,
+        };
+
         let span = info_span!(parent: span, "chan", %id);
 
         info!(parent: &span, "channel opened");
@@ -63,7 +71,11 @@ impl AppChannel {
         size: UVec2,
         session: &mut Session,
     ) -> Result<()> {
-        let AppChannelState::AwaitingPty { store, shutdown } = &mut self.state
+        let AppChannelState::AwaitingPty {
+            store,
+            shutdown,
+            key,
+        } = &mut self.state
         else {
             return Err(anyhow!("pty has been already allocated"));
         };
@@ -72,11 +84,17 @@ impl AppChannel {
         let shutdown = shutdown.clone();
         let handle = session.handle();
 
+        let key = key
+            .take()
+            .map(|key| key.to_bytes().unwrap())
+            .map(UserPublicKey::from_bytes);
+
         let (term, stdin) =
-            Self::create_term(handle.clone(), id, size, self.span.clone())?;
+            Self::create_frame(handle.clone(), id, size, self.span.clone())?;
 
         task::spawn(
-            session::run(store, term, shutdown).instrument(self.span.clone()),
+            session::run(store, term, shutdown, key)
+                .instrument(self.span.clone()),
         );
 
         self.state = AppChannelState::Ready { stdin };
@@ -97,7 +115,7 @@ impl AppChannel {
         Ok(())
     }
 
-    fn create_term(
+    fn create_frame(
         handle: SessionHandle,
         id: ChannelId,
         size: UVec2,

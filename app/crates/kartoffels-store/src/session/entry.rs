@@ -1,17 +1,20 @@
 use super::SessionRole;
+use crate::UserId;
 use chrono::{DateTime, Utc};
 use tokio::sync::oneshot;
 
 #[derive(Debug)]
 pub struct SessionEntry {
+    user: Option<UserId>,
     role: SessionRole,
     upload: Option<oneshot::Sender<Vec<u8>>>,
     created_at: DateTime<Utc>,
 }
 
 impl SessionEntry {
-    pub fn new(testing: bool) -> Self {
+    pub fn new(testing: bool, user: Option<UserId>) -> Self {
         Self {
+            user,
             role: SessionRole::User,
             upload: None,
 
@@ -21,6 +24,10 @@ impl SessionEntry {
                 Utc::now()
             },
         }
+    }
+
+    pub fn user(&self) -> Option<UserId> {
+        self.user
     }
 
     pub fn role(&self) -> SessionRole {

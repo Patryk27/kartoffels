@@ -16,6 +16,7 @@ pub struct AppClient {
     store: Arc<Store>,
     shutdown: CancellationToken,
     clients: Arc<AtomicUsize>,
+    key: Option<PublicKey>,
     channels: HashMap<ChannelId, AppChannel>,
     span: Span,
 }
@@ -37,6 +38,7 @@ impl AppClient {
             span,
             store,
             clients,
+            key: None,
             shutdown,
             channels: Default::default(),
         }
@@ -67,9 +69,11 @@ impl Handler for AppClient {
     async fn auth_publickey(
         &mut self,
         user: &str,
-        _: &PublicKey,
+        key: &PublicKey,
     ) -> Result<Auth> {
         info!(?user, "auth_publickey()");
+
+        self.key = Some(key.to_owned());
 
         Ok(Auth::Accept)
     }
@@ -94,6 +98,7 @@ impl Handler for AppClient {
             channel.id(),
             self.store.clone(),
             self.shutdown.clone(),
+            self.key.clone(),
             &self.span,
         );
 

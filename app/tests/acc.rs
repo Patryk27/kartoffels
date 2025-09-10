@@ -15,6 +15,8 @@ use futures_util::{Sink, SinkExt, Stream, StreamExt};
 use kartoffels_store::{Session, SessionId, Store, World};
 use kartoffels_utils::Asserter;
 use russh::keys::ssh_key::PublicKey;
+use russh::keys::ssh_key::rand_core::OsRng;
+use russh::keys::{Algorithm, PrivateKey};
 use russh::{ChannelId, client as ssh};
 use std::io::{Cursor, Read};
 use std::mem;
@@ -44,6 +46,7 @@ struct TestContext {
     admin_server: JoinHandle<Result<()>>,
 
     http_addr: SocketAddr,
+
     http_server: JoinHandle<Result<()>>,
 
     term: Vt,
@@ -70,9 +73,11 @@ impl TestContext {
 
         let store = Arc::new(Store::open(None, true).await.unwrap());
         let shutdown = CancellationToken::new();
+        let key = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
 
         let (admin_addr, admin_server) =
-            Self::start_admin_server(store.clone(), shutdown.clone()).await;
+            Self::start_admin_server(store.clone(), shutdown.clone(), key)
+                .await;
 
         let (http_addr, http_server, stdin, stdout) =
             Self::start_http_server(cols, rows, store.clone(), shutdown).await;
@@ -92,12 +97,13 @@ impl TestContext {
     async fn start_admin_server(
         store: Arc<Store>,
         shutdown: CancellationToken,
+        key: PrivateKey,
     ) -> (SocketAddr, JoinHandle<Result<()>>) {
         let socket = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
         let addr = socket.local_addr().unwrap();
 
         let server = task::spawn(kartoffels_server::admin::start(
-            None, socket, store, shutdown,
+            socket, store, shutdown, key,
         ));
 
         (addr, server)

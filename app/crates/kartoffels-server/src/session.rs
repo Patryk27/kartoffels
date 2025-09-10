@@ -6,7 +6,7 @@ use self::bgmap::BgMap;
 use anyhow::Result;
 use futures_util::FutureExt;
 use kartoffels_iface::{Abort, Frame};
-use kartoffels_store::{Session, Store};
+use kartoffels_store::{Session, Store, UserPublicKey};
 use std::panic::AssertUnwindSafe;
 use std::pin::pin;
 use std::sync::Arc;
@@ -22,10 +22,11 @@ pub async fn run(
     store: Arc<Store>,
     mut frame: Frame,
     shutdown: CancellationToken,
+    key: Option<UserPublicKey>,
 ) -> Result<()> {
     _ = frame.init().await;
 
-    let sess = store.create_session().await?;
+    let sess = store.authorize(key).await?;
 
     let result = {
         let sess = main(&store, &sess, &mut frame);

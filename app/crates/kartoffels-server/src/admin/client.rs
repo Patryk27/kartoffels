@@ -1,5 +1,7 @@
+use crate::config::ServerAdminKeys;
+
+use super::Cmd;
 use super::cmds::CmdContext;
-use super::{Admins, Cmd};
 use anyhow::{Context, Error, Result, anyhow};
 use clap::Parser;
 use kartoffels_iface::ErrorExt;
@@ -13,20 +15,18 @@ use tracing::{Span, info, info_span, warn};
 
 #[derive(Debug)]
 pub struct AppClient {
-    admins: Arc<Admins>,
     store: Arc<Store>,
     auth: bool,
     span: Span,
 }
 
 impl AppClient {
-    pub fn new(admins: Arc<Admins>, store: Arc<Store>, addr: String) -> Self {
+    pub fn new(store: Arc<Store>, addr: String) -> Self {
         let span = info_span!("ssh", %addr);
 
         info!(parent: &span, "connection opened");
 
         Self {
-            admins,
             store,
             auth: false,
             span,
@@ -38,18 +38,10 @@ impl Handler for AppClient {
     type Error = Error;
 
     async fn auth_none(&mut self, _: &str) -> Result<Auth> {
-        if self.admins.is_none() {
-            info!("accepting none-auth");
+        warn!("rejecting none-auth");
+        warn!("someone foreign just tried to login to admin panel");
 
-            self.auth = true;
-
-            Ok(Auth::Accept)
-        } else {
-            warn!("rejecting none-auth");
-            warn!("someone foreign just tried to login to admin panel");
-
-            Ok(Auth::reject())
-        }
+        Ok(Auth::reject())
     }
 
     async fn auth_publickey(
@@ -58,12 +50,10 @@ impl Handler for AppClient {
         public_key: &PublicKey,
     ) -> Result<Auth> {
         let key = public_key.fingerprint(Default::default()).to_string();
+        let admins = self.store.get_config::<ServerAdminKeys>().await?;
 
-        if self
-            .admins
-            .as_ref()
-            .as_ref()
-            .is_none_or(|admins| admins.contains(public_key.key_data()))
+        if let Some(admins) = admins
+            && admins.contains(public_key)
         {
             info!(?key, "accepting key-auth");
 

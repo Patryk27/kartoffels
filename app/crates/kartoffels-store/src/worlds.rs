@@ -9,28 +9,24 @@ use tokio::task;
 use tracing::{Span, debug, info, info_span};
 
 #[derive(Debug)]
-pub(crate) struct Worlds {
+pub struct Worlds {
     entries: HashMap<WorldId, Arc<WorldEntry>>,
     abandoned: (mpsc::Sender<WorldId>, mpsc::Receiver<WorldId>),
-    test_id: u64,
+    next_id: Option<u64>,
 }
 
 impl Worlds {
     pub const MAX_WORLDS: usize = 128;
 
-    pub fn new() -> Self {
+    pub fn new(testing: bool) -> Self {
         Self {
             entries: Default::default(),
             abandoned: mpsc::channel(32),
-            test_id: 0,
+            next_id: testing.then_some(0),
         }
     }
 
-    pub async fn create(
-        &mut self,
-        testing: bool,
-        config: WorldConfig,
-    ) -> Result<World> {
+    pub async fn create(&mut self, config: WorldConfig) -> Result<World> {
         debug!(?config, "creating world");
 
         if self.entries.len() >= Self::MAX_WORLDS {
@@ -38,14 +34,15 @@ impl Worlds {
         }
 
         let (id, entry) = loop {
-            let id = WorldId::new(if testing {
-                Id::new({
-                    self.test_id += 1;
-                    self.test_id
-                })
-            } else {
-                rand::random()
-            });
+            let id = WorldId::new(
+                self.next_id
+                    .as_mut()
+                    .map(|id| {
+                        *id += 1;
+                        Id::new(*id)
+                    })
+                    .unwrap_or_else(rand::random),
+            );
 
             if let hash_map::Entry::Vacant(entry) = self.entries.entry(id) {
                 break (id, entry);
