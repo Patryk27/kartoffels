@@ -27,11 +27,6 @@ in
           default = "/var/lib/kartoffels";
         };
 
-        secret = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-        };
-
         debug = mkOption {
           type = types.bool;
           default = false;
@@ -123,7 +118,6 @@ in
         ${cfg.app.package}/bin/kartoffels serve \
             '${cfg.app.store}' \
             ${optionalString cfg.app.debug "--debug"} \
-            ${optionalString (cfg.app.secret != null) "--secret ${cfg.app.secret}"} \
             ${optionalString (cfg.app.http != null) "--http ${cfg.app.http}"} \
             ${optionalString (cfg.app.ssh != null) "--ssh ${cfg.app.ssh}"}
       '';
