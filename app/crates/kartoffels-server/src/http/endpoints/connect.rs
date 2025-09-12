@@ -109,6 +109,14 @@ fn create_stdin(mut stdin: SplitStream<WebSocket>) -> Stdin {
                         }
                     }
 
+                    Ok(Message::Text(msg)) => {
+                        let msg = StdinEvent::Input(msg.into());
+
+                        if tx.send(msg).await.is_err() {
+                            break;
+                        }
+                    }
+
                     Ok(_) => {
                         //
                     }
