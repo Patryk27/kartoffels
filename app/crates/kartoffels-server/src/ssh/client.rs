@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio_util::sync::CancellationToken;
-use tracing::{Span, info, info_span};
+use tracing::{Span, debug, info, info_span};
 
 #[derive(Debug)]
 pub struct AppClient {
@@ -55,7 +55,7 @@ impl Handler for AppClient {
     type Error = Error;
 
     async fn auth_none(&mut self, user: &str) -> Result<Auth> {
-        info!(?user, "auth_none()");
+        debug!(parent: &self.span, ?user, "auth_none()");
 
         Ok(Auth::Reject {
             proceed_with_methods: Some(MethodSet::from(
@@ -71,7 +71,7 @@ impl Handler for AppClient {
         user: &str,
         key: &PublicKey,
     ) -> Result<Auth> {
-        info!(?user, "auth_publickey()");
+        debug!(parent: &self.span, ?user, "auth_publickey()");
 
         self.key = Some(key.to_owned());
 
@@ -84,7 +84,7 @@ impl Handler for AppClient {
         _: &str,
         _: Option<Response<'a>>,
     ) -> Result<Auth> {
-        info!(?user, "auth_keyboard_interactive()");
+        debug!(parent: &self.span, ?user, "auth_keyboard_interactive()");
 
         Ok(Auth::Accept)
     }

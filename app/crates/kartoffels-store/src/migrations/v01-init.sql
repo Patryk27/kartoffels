@@ -28,31 +28,33 @@ create table bot (
 create index bot_owner on bot (owner);
 create unique index bot_hash_owner on bot (hash, owner);
 
-create table tournament (
+create table match (
     id string not null primary key,
-    kind string not null,
+    mode string not null,
+    theme string not null,
+    seed string not null,
     started_at datetime not null,
     finished_at datetime
 );
 
-create table tournament_score (
+create table match_queue (
     id string not null primary key,
-    tour_id string not null,
-    bot_id string not null,
-    score int not null,
-    foreign key (tour_id) references tournament (id),
-    foreign key (bot_id) references bot (id)
-);
-
-create unique index tournament_score_entry on tournament_score (tour_id, bot_id);
-
-create table tournament_queue (
-    id string not null primary key,
-    tour_id string not null,
+    match_id string not null,
     bot_id string not null,
     bot_src string not null,
-    foreign key (tour_id) references tournament (id),
+    foreign key (match_id) references match (id),
     foreign key (bot_id) references bot (id)
 );
 
-create unique index tournament_queue_entry on tournament_queue (tour_id, bot_id);
+create unique index match_queue_entry on match_queue (match_id, bot_id);
+
+create table match_score (
+    id string not null primary key,
+    match_id string not null,
+    bot_id string not null,
+    score int not null,
+    foreign key (match_id) references match (id),
+    foreign key (bot_id) references bot (id)
+);
+
+create unique index match_score_entry on match_score (match_id, bot_id);

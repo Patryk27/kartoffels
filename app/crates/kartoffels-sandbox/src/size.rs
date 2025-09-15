@@ -3,14 +3,14 @@ use crate::Ui;
 use termwiz::input::KeyCode;
 
 #[derive(Clone, Debug)]
-pub enum SandboxSize {
+pub enum Size {
     Tiny,
     Small,
     Medium,
     Large,
 }
 
-impl SandboxSize {
+impl Size {
     pub fn render_btn(ui: &mut Ui<Event>, this: &Self) {
         ui.btn(
             format!("size: {}", this.label()),

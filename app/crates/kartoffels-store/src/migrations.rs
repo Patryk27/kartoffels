@@ -20,9 +20,7 @@ pub fn run(db: &mut Connection) -> Result<()> {
         .optional()?;
 
     if has.is_none() {
-        info!(
-            "this seems to be a fresh database, creating the migrations table"
-        );
+        info!("initializing database");
 
         db.execute("create table migration (version int primary key)", ())?;
     }

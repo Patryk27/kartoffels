@@ -8,12 +8,12 @@ members = [
     "crates/kartoffels-cpu",
     "crates/kartoffels-cpu-tests",
     "crates/kartoffels-iface",
+    "crates/kartoffels-matches",
     "crates/kartoffels-prefabs",
     "crates/kartoffels-sandbox",
     "crates/kartoffels-server",
     "crates/kartoffels-store",
     "crates/kartoffels-toolbox",
-    "crates/kartoffels-tournaments",
     "crates/kartoffels-tutorial",
     "crates/kartoffels-utils",
     "crates/kartoffels-world",
@@ -37,7 +37,7 @@ derivative = "2.2.0"
 flate2 = "1.0.35"
 futures = "0.3.30"
 futures-util = "0.3.30"
-glam = { version = "0.30.3", default-features = false, features = ["std"] }
+glam = { version = "0.30.3", default-features = false }
 indoc = "2.0.5"
 internal-russh-forked-ssh-key = { version = "*", features = ["serde"] }
 itertools = "0.14.0"
@@ -47,12 +47,12 @@ kartoffels-challenges = { path = "./crates/kartoffels-challenges" }
 kartoffels-cpu = { path = "./crates/kartoffels-cpu" }
 kartoffels-cpu-tests = { path = "./crates/kartoffels-cpu-tests" }
 kartoffels-iface = { path = "./crates/kartoffels-iface" }
+kartoffels-matches = { path = "./crates/kartoffels-matches" }
 kartoffels-prefabs = { path = "./crates/kartoffels-prefabs" }
 kartoffels-sandbox = { path = "./crates/kartoffels-sandbox" }
 kartoffels-server = { path = "./crates/kartoffels-server" }
 kartoffels-store = { path = "./crates/kartoffels-store" }
 kartoffels-toolbox = { path = "./crates/kartoffels-toolbox" }
-kartoffels-tournaments = { path = "./crates/kartoffels-tournaments" }
 kartoffels-tutorial = { path = "./crates/kartoffels-tutorial" }
 kartoffels-utils = { path = "./crates/kartoffels-utils" }
 kartoffels-world = { path = "./crates/kartoffels-world" }

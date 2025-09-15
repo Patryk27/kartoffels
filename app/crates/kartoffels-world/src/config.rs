@@ -1,4 +1,4 @@
-use crate::{Clock, Policy, Theme};
+use crate::{Clock, Map, Policy};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -9,8 +9,8 @@ pub const REQUEST_STREAM_CAPACITY: usize = 128;
 pub struct Config {
     pub clock: Clock,
     pub events: bool,
+    pub map: Map,
     pub name: String,
     pub policy: Policy,
     pub seed: Option<<ChaCha8Rng as SeedableRng>::Seed>,
-    pub theme: Option<Theme>,
 }

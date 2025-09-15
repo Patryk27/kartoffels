@@ -1777,6 +1777,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartoffels-matches"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "kartoffels-iface",
+ "kartoffels-store",
+ "termwiz",
+ "tracing",
+]
+
+[[package]]
 name = "kartoffels-prefabs"
 version = "0.7.0"
 dependencies = [
@@ -1814,9 +1826,9 @@ dependencies = [
  "itertools 0.14.0",
  "kartoffels-challenges",
  "kartoffels-iface",
+ "kartoffels-matches",
  "kartoffels-sandbox",
  "kartoffels-store",
- "kartoffels-tournaments",
  "kartoffels-tutorial",
  "kartoffels-utils",
  "kartoffels-world",
@@ -1869,18 +1881,10 @@ dependencies = [
  "kartoffels-prefabs",
  "kartoffels-world",
  "rand 0.8.5",
+ "rand_chacha 0.3.1",
  "tokio",
  "tracing",
  "tracing-subscriber",
-]
-
-[[package]]
-name = "kartoffels-tournaments"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "kartoffels-iface",
- "kartoffels-store",
 ]
 
 [[package]]

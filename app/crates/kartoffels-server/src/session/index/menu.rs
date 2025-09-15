@@ -45,6 +45,15 @@ impl Menu {
             .padding(Padding::horizontal(1));
 
         ui.block(block, |ui| {
+            ui.btn("matches", KeyCode::Char('m'), |btn| {
+                btn.help("fight other bots, multiplayer-style")
+                    .throwing(Event::Matches)
+            });
+
+            if self.variant.is_tall() {
+                ui.space(1);
+            }
+
             ui.btn("challenges", KeyCode::Char('c'), |btn| {
                 btn.help("solve single-player exercises")
                     .throwing(Event::Challenges)
@@ -54,27 +63,18 @@ impl Menu {
                 ui.space(1);
             }
 
-            ui.btn("tournaments", KeyCode::Char('t'), |btn| {
-                btn.help("fight other bots, multiplayer-style")
-                    .throwing(Event::Tournaments)
-            });
-
-            if self.variant.is_tall() {
-                ui.space(1);
-            }
-
-            ui.btn("tutorial", KeyCode::Char('u'), |btn| {
-                btn.help("learn how to play the game, quick & cheap")
-                    .throwing(Event::Tutorial)
-            });
-
-            if self.variant.is_tall() {
-                ui.space(1);
-            }
-
             ui.btn("sandbox", KeyCode::Char('s'), |btn| {
                 btn.help("experiment on a private world")
                     .throwing(Event::Sandbox)
+            });
+
+            if self.variant.is_tall() {
+                ui.space(1);
+            }
+
+            ui.btn("tutorial", KeyCode::Char('t'), |btn| {
+                btn.help("learn how to play the game, quick & cheap")
+                    .throwing(Event::Tutorial)
             });
 
             if ui.ty.is_ssh() {

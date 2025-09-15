@@ -5,12 +5,15 @@ mod acc {
     mod meta;
 }
 
+use futures_util::FutureExt;
 use glam::{ivec2, uvec2};
 use indoc::indoc;
 use kartoffels_prefabs::*;
 use kartoffels_utils::*;
 use kartoffels_world::prelude::*;
 use pretty_assertions as pa;
+use rand::SeedableRng;
+use rand_chacha::ChaCha8Rng;
 use std::future::Future;
 use std::path::Path;
 use std::sync::Arc;
@@ -37,9 +40,17 @@ async fn smoke() {
 }
 
 fn config() -> Config {
+    let mut rng = ChaCha8Rng::from_seed(Default::default());
+
+    let map = Arena::new(12)
+        .build(&mut rng, MapBuilder::detached())
+        .now_or_never()
+        .unwrap();
+
     Config {
         clock: Clock::manual(),
         events: true,
+        map,
         name: "world".into(),
         policy: Policy {
             allow_breakpoints: true,
@@ -48,7 +59,6 @@ fn config() -> Config {
             max_queued_bots: 16,
         },
         seed: Some(Default::default()),
-        theme: Some(Theme::Arena(ArenaTheme::new(12))),
     }
 }
 

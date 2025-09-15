@@ -1,6 +1,5 @@
 use crate::{AbsDir, Map, MapBuilder, TileKind};
 use ahash::AHashSet;
-use anyhow::Result;
 use glam::{IVec2, UVec2, ivec2};
 use rand::seq::SliceRandom;
 use rand::{Rng, RngCore, SeedableRng};
@@ -10,11 +9,11 @@ use std::collections::VecDeque;
 use std::iter;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CaveTheme {
+pub struct Cave {
     size: UVec2,
 }
 
-impl CaveTheme {
+impl Cave {
     pub fn new(size: UVec2) -> Self {
         Self { size }
     }
@@ -23,7 +22,7 @@ impl CaveTheme {
         &self,
         rng: &mut impl RngCore,
         mut map: MapBuilder,
-    ) -> Result<Map> {
+    ) -> Map {
         let mut rng = {
             let mut idx = 0;
 
@@ -47,7 +46,7 @@ impl CaveTheme {
             }
         };
 
-        Ok(self.build_ex(&mut rng, map).await)
+        self.build_ex(&mut rng, map).await
     }
 
     async fn build_ex(
@@ -216,13 +215,12 @@ mod tests {
     fn build() {
         let mut rng = ChaCha8Rng::from_seed(Default::default());
 
-        let map = CaveTheme::new(uvec2(64, 32))
+        let map = Cave::new(uvec2(64, 32))
             .build(&mut rng, MapBuilder::detached())
             .now_or_never()
-            .unwrap()
             .unwrap();
 
-        Asserter::new("src/theme/cave/tests")
+        Asserter::new("src/themes/cave/tests")
             .assert("build.txt", map.to_string());
     }
 }

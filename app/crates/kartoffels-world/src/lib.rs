@@ -18,7 +18,7 @@ mod object;
 mod objects;
 mod policy;
 mod snapshots;
-mod theme;
+mod themes;
 mod utils;
 
 pub mod prelude {
@@ -37,7 +37,7 @@ pub mod prelude {
         DeadBotSnapshot, DeadBotsSnapshot, ObjectsSnapshot, QueuedBotSnapshot,
         QueuedBotsSnapshot, Snapshot, SnapshotStream,
     };
-    pub use crate::theme::{ArenaTheme, CaveTheme, Theme};
+    pub use crate::themes::{Arena, Cave};
     pub use crate::utils::AbsDir;
 }
 
@@ -53,10 +53,8 @@ pub(crate) use self::object::*;
 pub(crate) use self::objects::*;
 pub(crate) use self::policy::*;
 pub(crate) use self::snapshots::*;
-pub(crate) use self::theme::*;
 pub(crate) use self::utils::*;
 use ahash::AHashMap;
-use futures_util::FutureExt;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::any::{Any, TypeId};
@@ -66,22 +64,10 @@ use tokio::sync::{broadcast, mpsc, watch};
 use tracing::{Span, info};
 
 pub fn create(config: Config) -> Handle {
-    let mut rng = config
+    let rng = config
         .seed
         .map(ChaCha8Rng::from_seed)
         .unwrap_or_else(ChaCha8Rng::from_entropy);
-
-    let map = config
-        .theme
-        .as_ref()
-        .map(|theme| {
-            theme
-                .build(&mut rng, MapBuilder::detached())
-                .now_or_never()
-                .unwrap()
-                .unwrap()
-        })
-        .unwrap_or_default();
 
     let (tx, requests) = mpsc::channel(REQUEST_STREAM_CAPACITY);
 
@@ -104,7 +90,6 @@ pub fn create(config: Config) -> Handle {
         World::new(
             config.clock,
             events,
-            map,
             config.policy,
             requests,
             rng,
@@ -177,7 +162,6 @@ impl World {
     fn new(
         clock: Clock,
         events: Events,
-        map: Map,
         policy: Policy,
         requests: mpsc::Receiver<(Span, Request)>,
         rng: ChaCha8Rng,
@@ -190,7 +174,7 @@ impl World {
             clock,
             events,
             fuel: Default::default(),
-            map,
+            map: Default::default(),
             metronome,
             objects: Default::default(),
             paused: Default::default(),
@@ -266,7 +250,6 @@ impl Default for World {
         Self::new(
             Clock::default(),
             Events::default(),
-            Map::default(),
             Policy::default(),
             requests,
             ChaCha8Rng::from_seed(Default::default()),

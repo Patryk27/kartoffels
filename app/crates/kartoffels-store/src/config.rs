@@ -8,6 +8,7 @@ use tracing::{debug, instrument};
 pub struct Config;
 
 impl Config {
+    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self
     }
@@ -20,7 +21,7 @@ impl Config {
     ) -> Result<Option<String>> {
         debug!("get()");
 
-        db.query_one("select value from config where key = ?", &[key], |row| {
+        db.query_one("select value from config where key = ?", [key], |row| {
             row.get(0)
         })
         .optional()

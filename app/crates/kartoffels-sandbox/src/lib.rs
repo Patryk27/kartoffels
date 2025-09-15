@@ -1,9 +1,11 @@
 mod ctrl;
 mod size;
 mod theme;
+mod theme_def;
 
-use self::size::*;
-use self::theme::*;
+pub(self) use self::size::*;
+pub(self) use self::theme::*;
+pub(self) use self::theme_def::*;
 use anyhow::Result;
 use glam::uvec2;
 use kartoffels_iface::{Fade, Frame, Ui, UiWidget};
@@ -22,8 +24,8 @@ pub async fn run(
 
     // We keep those outside `main()`, because we want to preserve settings
     // when user goes back to the view, for convenience
-    let mut size = SandboxSize::Medium;
-    let mut theme = SandboxTheme::Cave;
+    let mut size = Size::Medium;
+    let mut theme = Theme::Cave;
 
     loop {
         debug!("run()");
@@ -48,9 +50,9 @@ async fn main(
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
-    size: &mut SandboxSize,
-    theme: &mut SandboxTheme,
-) -> Result<Option<w::Theme>> {
+    size: &mut Size,
+    theme: &mut Theme,
+) -> Result<Option<ThemeDef>> {
     let mut fade = Fade::new(store, fade_in);
 
     let mut view = View {
@@ -109,8 +111,8 @@ async fn main(
 
 #[derive(Debug)]
 struct View<'a> {
-    size: &'a mut SandboxSize,
-    theme: &'a mut SandboxTheme,
+    size: &'a mut Size,
+    theme: &'a mut Theme,
     focus: Option<Focus>,
 }
 
@@ -129,8 +131,8 @@ impl View<'_> {
     fn height(&self) -> u16 {
         match &self.focus {
             None => 4,
-            Some(Focus::SandboxSize) => SandboxSize::height() + 2,
-            Some(Focus::SandboxTheme) => SandboxTheme::height() + 2,
+            Some(Focus::SandboxSize) => Size::height() + 2,
+            Some(Focus::SandboxTheme) => Theme::height() + 2,
         }
     }
 
@@ -145,14 +147,14 @@ impl View<'_> {
     fn render_body(&self, ui: &mut Ui<Event>) {
         match &self.focus {
             None => {
-                SandboxSize::render_btn(ui, self.size);
-                SandboxTheme::render_btn(ui, self.theme);
+                Size::render_btn(ui, self.size);
+                Theme::render_btn(ui, self.theme);
             }
             Some(Focus::SandboxSize) => {
-                SandboxSize::render_form(ui);
+                Size::render_form(ui);
             }
             Some(Focus::SandboxTheme) => {
-                SandboxTheme::render_form(ui);
+                Theme::render_form(ui);
             }
         }
     }
@@ -171,28 +173,28 @@ impl View<'_> {
         });
     }
 
-    fn confirm(&self) -> w::Theme {
+    fn confirm(&self) -> ThemeDef {
         match self.theme {
-            SandboxTheme::Arena => {
+            Theme::Arena => {
                 let radius = match self.size {
-                    SandboxSize::Tiny => 4,
-                    SandboxSize::Small => 8,
-                    SandboxSize::Medium => 16,
-                    SandboxSize::Large => 24,
+                    Size::Tiny => 4,
+                    Size::Small => 8,
+                    Size::Medium => 16,
+                    Size::Large => 24,
                 };
 
-                w::Theme::Arena(w::ArenaTheme::new(radius))
+                ThemeDef::Arena(w::Arena::new(radius))
             }
 
-            SandboxTheme::Cave => {
+            Theme::Cave => {
                 let size = match self.size {
-                    SandboxSize::Tiny => uvec2(16, 8),
-                    SandboxSize::Small => uvec2(24, 16),
-                    SandboxSize::Medium => uvec2(64, 32),
-                    SandboxSize::Large => uvec2(128, 64),
+                    Size::Tiny => uvec2(16, 8),
+                    Size::Small => uvec2(24, 16),
+                    Size::Medium => uvec2(64, 32),
+                    Size::Large => uvec2(128, 64),
                 };
 
-                w::Theme::Cave(w::CaveTheme::new(size))
+                ThemeDef::Cave(w::Cave::new(size))
             }
         }
     }
@@ -203,8 +205,8 @@ enum Event {
     GoBack,
     Confirm,
     FocusOn(Option<Focus>),
-    SetSize(SandboxSize),
-    SetTheme(SandboxTheme),
+    SetSize(Size),
+    SetTheme(Theme),
 }
 
 #[derive(Debug, PartialEq, Eq)]

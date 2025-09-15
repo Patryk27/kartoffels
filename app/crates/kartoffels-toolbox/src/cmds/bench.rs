@@ -1,8 +1,9 @@
 use anyhow::{Context, Result};
 use clap::Parser;
-use glam::uvec2;
 use kartoffels_prefabs::ROBERTO;
 use kartoffels_world::prelude::*;
+use rand::SeedableRng;
+use rand_chacha::ChaCha8Rng;
 use std::time::Duration;
 use tokio::time;
 use tracing::info;
@@ -24,9 +25,17 @@ impl BenchCmd {
             .block_on(async {
                 info!("creating world");
 
+                let map = {
+                    let mut rng = ChaCha8Rng::from_seed(Default::default());
+                    let map = MapBuilder::detached();
+
+                    Arena::new(32).build(&mut rng, map).await
+                };
+
                 let world = kartoffels_world::create(Config {
                     clock: Clock::Unlimited,
                     events: false,
+                    map,
                     name: "bench".into(),
                     policy: Policy {
                         allow_breakpoints: false,
@@ -35,7 +44,6 @@ impl BenchCmd {
                         max_queued_bots: 256,
                     },
                     seed: Default::default(),
-                    theme: Some(Theme::Cave(CaveTheme::new(uvec2(64, 32)))),
                 });
 
                 info!("creating bots");

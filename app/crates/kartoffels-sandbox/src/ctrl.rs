@@ -1,3 +1,4 @@
+use crate::ThemeDef;
 use anyhow::Result;
 use kartoffels_board::{Board, Config, HelpMsg, HelpMsgEvent, utils};
 use kartoffels_iface::Msg;
@@ -46,7 +47,7 @@ const CONFIG: Config = Config {
     can_upload_bots: true,
 };
 
-pub async fn run(store: &Store, theme: w::Theme, game: Board) -> Result<()> {
+pub async fn run(store: &Store, theme: ThemeDef, game: Board) -> Result<()> {
     init(store, theme, &game).await?;
 
     game.set_config(CONFIG).await?;
@@ -55,7 +56,7 @@ pub async fn run(store: &Store, theme: w::Theme, game: Board) -> Result<()> {
     future::pending().await
 }
 
-async fn init(store: &Store, theme: w::Theme, game: &Board) -> Result<()> {
+async fn init(store: &Store, theme: ThemeDef, game: &Board) -> Result<()> {
     game.set_help(Some(&*HELP)).await?;
     game.set_config(CONFIG.disabled()).await?;
     game.set_label(Some("building".into())).await?;
@@ -75,7 +76,10 @@ async fn init(store: &Store, theme: w::Theme, game: &Board) -> Result<()> {
     game.visit(&world).await?;
 
     utils::draw(store, game, &world, |mut rng, map| async move {
-        theme.build(&mut rng, map).await
+        Ok(match theme {
+            ThemeDef::Arena(arena) => arena.build(&mut rng, map).await,
+            ThemeDef::Cave(cave) => cave.build(&mut rng, map).await,
+        })
     })
     .await?;
 

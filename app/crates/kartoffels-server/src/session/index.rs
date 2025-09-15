@@ -23,13 +23,13 @@ pub async fn run(
         debug!("run()");
 
         match main(store, frame, parent, fade_in).await? {
-            Event::Challenges => {
-                kartoffels_challenges::run(store, sess, frame, parent).await?;
+            Event::Matches => {
+                kartoffels_matches::run(store, sess, frame, parent).await?;
                 fade_in = false;
             }
 
-            Event::Tournaments => {
-                kartoffels_tournaments::run(store, sess, frame).await?;
+            Event::Challenges => {
+                kartoffels_challenges::run(store, sess, frame, parent).await?;
                 fade_in = false;
             }
 
@@ -117,8 +117,8 @@ async fn main(
 
 #[derive(Debug)]
 enum Event {
+    Matches,
     Challenges,
-    Tournaments,
     Tutorial,
     Sandbox,
     Quit,

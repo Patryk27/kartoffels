@@ -88,10 +88,9 @@ static STREAM: LazyLock<watch::Sender<Arc<w::Map>>> = LazyLock::new(|| {
 fn refresh(tx: watch::Sender<Arc<w::Map>>) {
     let mut rng = ChaCha8Rng::from_seed(Default::default());
 
-    let mut map = w::CaveTheme::new(BgMap::MAP_SIZE)
+    let mut map = w::Cave::new(BgMap::MAP_SIZE)
         .build(&mut rng, w::MapBuilder::detached())
         .now_or_never()
-        .unwrap()
         .unwrap();
 
     map.for_each_mut(|_, tile| {

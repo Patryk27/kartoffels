@@ -1,13 +1,16 @@
 [package]
-name = "kartoffels-tournaments"
+name = "kartoffels-matches"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+chrono.workspace = true
 kartoffels-iface.workspace = true
 kartoffels-store.workspace = true
+termwiz.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true

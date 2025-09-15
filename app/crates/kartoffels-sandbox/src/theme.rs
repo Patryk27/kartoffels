@@ -3,12 +3,12 @@ use crate::Ui;
 use termwiz::input::KeyCode;
 
 #[derive(Clone, Debug)]
-pub enum SandboxTheme {
+pub enum Theme {
     Arena,
     Cave,
 }
 
-impl SandboxTheme {
+impl Theme {
     pub fn render_btn(ui: &mut Ui<Event>, this: &Self) {
         ui.btn(
             format!("theme: {}", this.label()),
