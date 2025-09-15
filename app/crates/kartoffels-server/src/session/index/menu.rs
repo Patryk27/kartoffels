@@ -78,9 +78,7 @@ impl Menu {
             });
 
             if ui.ty.is_ssh() {
-                if self.variant.is_tall() {
-                    ui.space(1);
-                }
+                ui.space(1);
 
                 ui.btn("quit", KeyCode::Escape, |btn| {
                     btn.throwing(Event::Quit).centered()
