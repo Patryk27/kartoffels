@@ -4,6 +4,7 @@ use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use kartoffels_iface::{FrameType, FromMarkdown, Spinner, Ui, UiWidget, theme};
 use kartoffels_store::{Session, SessionUploadInterest};
+use ratatui::layout::Size;
 use ratatui::style::Stylize;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Wrap};
@@ -85,11 +86,15 @@ impl UploadBotModal {
 
         let width = cmp::min(ui.area.width - 10, 70);
         let body_height = body.line_count(width) as u16;
-        let height = body_height + 4;
+
+        let size = Size {
+            width,
+            height: body_height + 4,
+        };
 
         // ---
 
-        ui.imodal(width, height, "upload-bot", |ui| {
+        ui.imodal(size, "upload-bot", |ui| {
             ui.add(&body);
             ui.space(body_height + 1);
 

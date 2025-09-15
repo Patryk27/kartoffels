@@ -1,5 +1,6 @@
 use crate::Event;
 use kartoffels_iface::Ui;
+use ratatui::layout::Size;
 use ratatui::text::Line;
 use termwiz::input::KeyCode;
 
@@ -8,7 +9,12 @@ pub struct GoBackModal;
 
 impl GoBackModal {
     pub fn render(&mut self, ui: &mut Ui<Event>) {
-        ui.wmodal(37, 3, "exit", |ui| {
+        let size = Size {
+            width: 37,
+            height: 3,
+        };
+
+        ui.wmodal(size, "exit", |ui| {
             ui.line(
                 Line::raw("do you want to exit to the main menu?").centered(),
             );

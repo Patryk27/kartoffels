@@ -1,7 +1,7 @@
 use crate::Event as ParentEvent;
 use kartoffels_iface::{BotIdExt, Button, LineEdit, Ui, VRow, theme};
 use kartoffels_world::prelude as w;
-use ratatui::layout::{Constraint, Layout};
+use ratatui::layout::{Constraint, Layout, Size};
 use ratatui::style::{Style, Stylize};
 use ratatui::text::Span;
 use ratatui::widgets::{
@@ -20,11 +20,13 @@ pub struct BotsModal {
 
 impl BotsModal {
     pub fn render(&mut self, ui: &mut Ui<ParentEvent>, world: &w::Snapshot) {
-        let width = Table::COLS.iter().copied().sum::<u16>() + 1;
-        let height = ui.area.height - 2;
+        let area = Size {
+            width: Table::COLS.iter().copied().sum::<u16>() + 1,
+            height: ui.area.height - 2,
+        };
 
         let event = ui.catching(|ui| {
-            ui.imodal(width, height, "bots", |ui| {
+            ui.imodal(area, "bots", |ui| {
                 let [body_area, _, footer_area] = Layout::vertical([
                     Constraint::Fill(1),
                     Constraint::Length(1),

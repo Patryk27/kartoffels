@@ -1,18 +1,20 @@
-use crate::views::game::{Config, GameCtrl};
 use anyhow::Result;
 use glam::ivec2;
+use kartoffels_board::{Board, Config};
 use kartoffels_store::{Store, World};
-use kartoffels_world::prelude as w;
+use kartoffels_world::prelude::{self as w, MapBuilder};
+use rand_chacha::ChaCha8Rng;
+use rand_chacha::rand_core::SeedableRng;
 
 pub struct TutorialCtxt {
-    pub game: GameCtrl,
+    pub game: Board,
     pub world: World,
     pub events: w::EventStream,
     pub snapshots: w::SnapshotStream,
 }
 
 impl TutorialCtxt {
-    pub async fn new(store: &Store, game: GameCtrl) -> Result<Self> {
+    pub async fn new(store: &Store, game: Board) -> Result<Self> {
         game.set_config(Config {
             enabled: true,
             hero_mode: true,
@@ -28,16 +30,24 @@ impl TutorialCtxt {
         })
         .await?;
 
+        let map = {
+            let mut rng = ChaCha8Rng::from_seed(Default::default());
+
+            w::Arena::new(12)
+                .build(&mut rng, MapBuilder::detached())
+                .await
+        };
+
         let world = store
             .create_world(w::Config {
                 clock: w::Clock::Normal,
+                map,
                 policy: w::Policy {
                     allow_breakpoints: false,
                     auto_respawn: false,
                     max_alive_bots: 16,
                     max_queued_bots: 16,
                 },
-                theme: Some(w::Theme::Arena(w::ArenaTheme::new(12))),
                 ..store.world_config("tutorial")
             })
             .await?;

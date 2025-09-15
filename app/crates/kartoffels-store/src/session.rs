@@ -2,6 +2,8 @@ mod entry;
 mod id;
 mod role;
 
+use crate::UserId;
+
 pub use self::entry::*;
 pub use self::id::*;
 pub use self::role::*;
@@ -28,6 +30,10 @@ impl Session {
 
     pub fn id(&self) -> SessionId {
         self.id
+    }
+
+    pub fn user_id(&self) -> Option<UserId> {
+        self.with(|this| this.user())
     }
 
     pub fn with<T>(&self, f: impl FnOnce(&mut SessionEntry) -> T) -> T {

@@ -1,7 +1,7 @@
 use crate::{Event as ParentEvent, Modal};
 use kartoffels_iface::{Button, Ui, UiWidget, theme};
 use kartoffels_world::prelude as w;
-use ratatui::layout::{Constraint, Layout};
+use ratatui::layout::{Constraint, Layout, Size};
 use ratatui::style::Stylize;
 use ratatui::widgets::{Cell, Row, Table};
 use termwiz::input::KeyCode;
@@ -18,11 +18,14 @@ impl InspectBotModal {
 
     pub fn render(&mut self, ui: &mut Ui<ParentEvent>, world: &w::Snapshot) {
         let event = ui.catching(|ui| {
-            let width = ui.area.width - 8;
-            let height = ui.area.height - 4;
+            let area = Size {
+                width: ui.area.width - 8,
+                height: ui.area.height - 4,
+            };
+
             let title = format!("bots › {}", self.id);
 
-            ui.imodal(width, height, &title, |ui| {
+            ui.imodal(area, &title, |ui| {
                 let [body_area, _, footer_area] = Layout::vertical([
                     Constraint::Fill(1),
                     Constraint::Length(1),

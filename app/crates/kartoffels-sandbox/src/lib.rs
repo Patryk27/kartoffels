@@ -3,14 +3,15 @@ mod size;
 mod theme;
 mod theme_def;
 
-pub(self) use self::size::*;
-pub(self) use self::theme::*;
-pub(self) use self::theme_def::*;
+pub(crate) use self::size::*;
+pub(crate) use self::theme::*;
+pub(crate) use self::theme_def::*;
 use anyhow::Result;
 use glam::uvec2;
 use kartoffels_iface::{Fade, Frame, Ui, UiWidget};
 use kartoffels_store::{Session, Store};
 use kartoffels_world::prelude as w;
+use ratatui::layout::Size as RSize;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
@@ -118,21 +119,21 @@ struct View<'a> {
 
 impl View<'_> {
     fn render(&mut self, ui: &mut Ui<Event>) {
-        ui.imodal(self.width(), self.height(), self.title(), |ui| {
+        ui.imodal(self.size(), self.title(), |ui| {
             self.render_body(ui);
             self.render_footer(ui);
         });
     }
 
-    fn width(&self) -> u16 {
-        44
-    }
+    fn size(&self) -> RSize {
+        RSize {
+            width: 44,
 
-    fn height(&self) -> u16 {
-        match &self.focus {
-            None => 4,
-            Some(Focus::SandboxSize) => Size::height() + 2,
-            Some(Focus::SandboxTheme) => Theme::height() + 2,
+            height: match &self.focus {
+                None => 4,
+                Some(Focus::SandboxSize) => Size::height() + 2,
+                Some(Focus::SandboxTheme) => Theme::height() + 2,
+            },
         }
     }
 

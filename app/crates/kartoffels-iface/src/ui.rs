@@ -1,7 +1,7 @@
 use crate::{Button, Clear, FrameType, theme};
 use glam::UVec2;
 use ratatui::buffer::Buffer;
-use ratatui::layout::{Alignment, Constraint, Layout, Position, Rect};
+use ratatui::layout::{Alignment, Constraint, Layout, Position, Rect, Size};
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span, Text};
 use ratatui::widgets::{Block, Padding, Paragraph, Widget, Wrap};
@@ -139,8 +139,7 @@ impl<T> Ui<'_, T> {
 
     fn modal(
         &mut self,
-        width: u16,
-        height: u16,
+        size: Size,
         title: &str,
         border: Color,
         f: impl FnOnce(&mut Ui<T>),
@@ -148,14 +147,14 @@ impl<T> Ui<'_, T> {
         let area = {
             let [_, area, _] = Layout::horizontal([
                 Constraint::Fill(1),
-                Constraint::Length(width + 4),
+                Constraint::Length(size.width + 4),
                 Constraint::Fill(1),
             ])
             .areas(self.area);
 
             let [_, area, _] = Layout::vertical([
                 Constraint::Fill(1),
-                Constraint::Length(height + 2),
+                Constraint::Length(size.height + 2),
                 Constraint::Fill(2),
             ])
             .areas(area);
@@ -176,32 +175,29 @@ impl<T> Ui<'_, T> {
 
     pub fn emodal(
         &mut self,
-        width: u16,
-        height: u16,
+        size: Size,
         title: &str,
         f: impl FnOnce(&mut Ui<T>),
     ) {
-        self.modal(width, height, title, theme::RED, f);
+        self.modal(size, title, theme::RED, f);
     }
 
     pub fn wmodal(
         &mut self,
-        width: u16,
-        height: u16,
+        size: Size,
         title: &str,
         f: impl FnOnce(&mut Ui<T>),
     ) {
-        self.modal(width, height, title, theme::YELLOW, f);
+        self.modal(size, title, theme::YELLOW, f);
     }
 
     pub fn imodal(
         &mut self,
-        width: u16,
-        height: u16,
+        size: Size,
         title: &str,
         f: impl FnOnce(&mut Ui<T>),
     ) {
-        self.modal(width, height, title, theme::GREEN, f);
+        self.modal(size, title, theme::GREEN, f);
     }
 
     pub fn ltr<U>(&mut self, f: impl FnOnce(&mut Ui<T>) -> U) -> U {

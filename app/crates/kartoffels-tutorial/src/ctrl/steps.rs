@@ -16,10 +16,10 @@ pub mod step15;
 
 mod prelude {
     pub(super) use super::super::TutorialCtxt;
-    pub(super) use crate::views::game::{HelpMsg, HelpMsgEvent};
-    pub(super) use crate::{Msg, MsgBtn, MsgLine, theme};
     pub(super) use anyhow::Result;
     pub(super) use glam::*;
+    pub(super) use kartoffels_board::{HelpMsg, HelpMsgEvent, HelpMsgExt};
+    pub(super) use kartoffels_iface::{Msg, MsgBtn, MsgLine, theme};
     pub(super) use kartoffels_prefabs::DUMMY;
     pub(super) use kartoffels_world::prelude as w;
     pub(super) use ratatui::style::Stylize;
@@ -29,5 +29,5 @@ mod prelude {
     pub(super) use std::sync::LazyLock;
     pub(super) use std::time::Duration;
     pub(super) use tokio::time;
-    pub(super) use tracing::info;
+    pub(super) use tracing::debug;
 }

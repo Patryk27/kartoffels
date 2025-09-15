@@ -3,11 +3,11 @@ mod steps;
 
 use self::step::*;
 use self::steps::*;
-use crate::views::game::GameCtrl;
 use anyhow::Result;
+use kartoffels_board::Board;
 use kartoffels_store::Store;
 
-pub async fn run(store: &Store, game: GameCtrl) -> Result<bool> {
+pub async fn run(store: &Store, game: Board) -> Result<bool> {
     let mut ctxt = TutorialCtxt::new(store, game).await?;
     let mut step = 1;
 

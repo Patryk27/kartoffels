@@ -2,6 +2,7 @@ use crate::Event;
 use anyhow::anyhow;
 use kartoffels_iface::{LineEdit, Ui};
 use kartoffels_world::prelude as w;
+use ratatui::layout::Size;
 use termwiz::input::{InputEvent, KeyCode};
 
 #[derive(Debug, Default)]
@@ -11,7 +12,12 @@ pub struct JoinBotModal {
 
 impl JoinBotModal {
     pub fn render(&mut self, ui: &mut Ui<Event>, world: &w::Snapshot) {
-        ui.imodal(26, 4, "join-bot", |ui| {
+        let size = Size {
+            width: 26,
+            height: 4,
+        };
+
+        ui.imodal(size, "join-bot", |ui| {
             ui.line("enter bot id:");
             ui.add(&mut self.id);
             ui.space(1);

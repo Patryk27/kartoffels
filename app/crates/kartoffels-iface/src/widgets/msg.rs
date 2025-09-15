@@ -1,5 +1,5 @@
 use crate::{Button, FrameType, FromMarkdown, Ui, UiWidget};
-use ratatui::layout::Alignment;
+use ratatui::layout::{Alignment, Size};
 use ratatui::style::{Style, Styled};
 use ratatui::text::{Line, Span, Text};
 use ratatui::widgets::Paragraph;
@@ -48,12 +48,16 @@ where
             &self.body_web
         };
 
-        let width = cmp::min(60, ui.area.width - 4);
-        let height = body.line_count(width) as u16 + 2;
+        let size = {
+            let width = cmp::min(60, ui.area.width - 4);
+            let height = body.line_count(width) as u16 + 2;
 
-        ui.imodal(width, height, self.title, |ui| {
+            Size { width, height }
+        };
+
+        ui.imodal(size, self.title, |ui| {
             ui.add(body);
-            ui.space(height - 1);
+            ui.space(size.height - 1);
 
             ui.row(|ui| {
                 let left_btns =

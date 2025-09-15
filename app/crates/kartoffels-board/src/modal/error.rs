@@ -1,7 +1,7 @@
 use crate::Event;
 use anyhow::Error;
 use kartoffels_iface::{ErrorExt, Ui};
-use ratatui::layout::{Constraint, Layout};
+use ratatui::layout::{Constraint, Layout, Size};
 use ratatui::widgets::Paragraph;
 use termwiz::input::KeyCode;
 
@@ -20,10 +20,14 @@ impl ErrorModal {
     }
 
     pub fn render(&self, ui: &mut Ui<Event>) {
-        let width = 60;
-        let height = self.error.line_count(width) as u16 + 2;
+        let size = {
+            let width = 60;
+            let height = self.error.line_count(width) as u16 + 2;
 
-        ui.emodal(width, height, "ouch", |ui| {
+            Size { width, height }
+        };
+
+        ui.emodal(size, "ouch", |ui| {
             let [text_area, _, footer_area] = Layout::vertical([
                 Constraint::Fill(1),
                 Constraint::Length(1),

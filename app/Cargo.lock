@@ -1784,6 +1784,7 @@ dependencies = [
  "chrono",
  "kartoffels-iface",
  "kartoffels-store",
+ "ratatui",
  "termwiz",
  "tracing",
 ]
@@ -1806,6 +1807,7 @@ dependencies = [
  "kartoffels-iface",
  "kartoffels-store",
  "kartoffels-world",
+ "ratatui",
  "termwiz",
  "tracing",
 ]
@@ -1892,8 +1894,17 @@ name = "kartoffels-tutorial"
 version = "0.7.0"
 dependencies = [
  "anyhow",
+ "glam",
+ "kartoffels-board",
  "kartoffels-iface",
+ "kartoffels-prefabs",
  "kartoffels-store",
+ "kartoffels-world",
+ "rand_chacha 0.3.1",
+ "ratatui",
+ "termwiz",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-pub static CHALLENGE: Challenge = Challenge {
+pub const CHALLENGE: Challenge = Challenge {
     name: "diamond-heist",
     desc: "are you brave enough to steal a diamond, mr james bot?",
     key: KeyCode::Char('d'),

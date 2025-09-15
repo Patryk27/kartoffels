@@ -18,6 +18,11 @@ static TEXT: LazyLock<Text<'static>> = LazyLock::new(|| {
         Line::md("   oo        oo ").fg(theme::YELLOW),
         Line::md(""),
         Line::md("... and your job is to implement a firmware for it!"),
+        Line::md(""),
+        Line::md("armed with *64 khz cpu* and *128 kib ram*, you can fight"),
+        Line::md("against other players or focus on individual exercises"),
+        Line::md(""),
+        Line::md("in any case - good luck and godspeed, ~pwy"),
     ])
     .centered()
 });

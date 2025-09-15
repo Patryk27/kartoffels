@@ -1,54 +1,85 @@
+#![allow(dead_code)] // TODO
+
 use anyhow::Result;
 use chrono::{DateTime, Utc};
-use kartoffels_iface::{Frame, UiWidget};
+use kartoffels_iface::{Frame, Ui, UiWidget};
 use kartoffels_store::{Session, Store};
+use ratatui::layout::Size;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub async fn run(
     store: &Store,
-    _sess: &Session,
+    sess: &Session,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
     loop {
         debug!("run()");
 
-        main(store, frame, parent).await?;
+        match main(store, sess, frame, parent).await? {
+            Event::GoBack => {
+                return Ok(());
+            }
+
+            Event::Join => todo!(),
+        }
     }
 }
 
 async fn main(
-    _store: &Store,
+    store: &Store,
+    sess: &Session,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
-) -> Result<()> {
+) -> Result<Event> {
+    let mut view = View::new(store, sess).await?;
+
     loop {
-        let _event: Option<()> = frame
+        let event = frame
             .render(|ui| {
                 ui.catching(|ui| {
                     parent.render(ui);
                 });
 
-                // view.render(ui);
-                // fade.render(ui);
+                view.render(ui);
             })
             .await?;
 
-        // if let Some(event @ Event::Play(_)) = event {
-        //     fade.out(event);
-        //     continue;
-        // }
-
-        // if let Some(event) = fade.poll().or(event) {
-        //     return Ok(event);
-        // }
+        if let Some(event) = event {
+            return Ok(event);
+        }
     }
 }
 
 #[derive(Clone, Debug)]
+enum Event {
+    GoBack,
+    Join,
+}
+
+#[derive(Clone, Debug)]
 struct View {
+    size: Size,
     matches: Vec<Match>,
+}
+
+impl View {
+    async fn new(_store: &Store, _sess: &Session) -> Result<Self> {
+        Ok(Self {
+            size: Size {
+                width: 16,
+                height: 8,
+            },
+            matches: Vec::new(),
+        })
+    }
+
+    fn render(&mut self, ui: &mut Ui<Event>) {
+        ui.imodal(self.size, "matches", |ui| {
+            ui.btn("back", KeyCode::Escape, |btn| btn.throwing(Event::GoBack));
+        });
+    }
 }
 
 #[derive(Clone, Debug)]

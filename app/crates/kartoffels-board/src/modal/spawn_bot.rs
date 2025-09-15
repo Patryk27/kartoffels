@@ -7,6 +7,7 @@ pub use self::bot_position::*;
 pub use self::bot_source::*;
 use super::{Event as ParentEvent, UploadBotRequest};
 use kartoffels_iface::Ui;
+use ratatui::layout::Size;
 use termwiz::input::KeyCode;
 
 #[derive(Debug)]
@@ -29,7 +30,7 @@ impl SpawnBotModal {
 
     pub fn render(&mut self, ui: &mut Ui<ParentEvent>) {
         let event = ui.catching(|ui| {
-            ui.imodal(self.width(), self.height(), self.title(), |ui| {
+            ui.imodal(self.size(), self.title(), |ui| {
                 self.render_body(ui);
                 self.render_footer(ui);
             });
@@ -40,12 +41,8 @@ impl SpawnBotModal {
         }
     }
 
-    fn width(&self) -> u16 {
-        50
-    }
-
-    fn height(&self) -> u16 {
-        let body = match &self.focus {
+    fn size(&self) -> Size {
+        let height = match &self.focus {
             None => {
                 if let BotPosition::Random = &self.bot_position {
                     3
@@ -59,7 +56,10 @@ impl SpawnBotModal {
             Some(Focus::BotCount) => BotCount::height(),
         };
 
-        body + 2
+        Size {
+            width: 50,
+            height: height + 2,
+        }
     }
 
     fn title(&self) -> &'static str {

@@ -11,6 +11,7 @@ kartoffels-board.workspace = true
 kartoffels-iface.workspace = true
 kartoffels-store.workspace = true
 kartoffels-world.workspace = true
+ratatui.workspace = true
 termwiz.workspace = true
 tracing.workspace = true
 

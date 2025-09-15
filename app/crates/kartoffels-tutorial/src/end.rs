@@ -1,5 +1,5 @@
-use crate::{Clear, Fade, Frame, Msg, MsgBtn, MsgLine, theme};
 use anyhow::Result;
+use kartoffels_iface::{Clear, Fade, Frame, Msg, MsgBtn, MsgLine, theme};
 use kartoffels_store::Store;
 use ratatui::style::Stylize;
 use std::sync::LazyLock;

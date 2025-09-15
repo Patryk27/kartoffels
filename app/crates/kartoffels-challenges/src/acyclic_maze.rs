@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-pub static CHALLENGE: Challenge = Challenge {
+pub const CHALLENGE: Challenge = Challenge {
     name: "acyclic-maze",
     desc: "will you help a friend in need?",
     key: KeyCode::Char('a'),

@@ -46,7 +46,7 @@ impl Menu {
 
         ui.block(block, |ui| {
             ui.btn("matches", KeyCode::Char('m'), |btn| {
-                btn.help("fight other bots, multiplayer-style")
+                btn.help("fight against other players (multi-player)")
                     .throwing(Event::Matches)
             });
 
@@ -55,17 +55,8 @@ impl Menu {
             }
 
             ui.btn("challenges", KeyCode::Char('c'), |btn| {
-                btn.help("solve single-player exercises")
+                btn.help("solve individual exercises (single-player)")
                     .throwing(Event::Challenges)
-            });
-
-            if self.variant.is_tall() {
-                ui.space(1);
-            }
-
-            ui.btn("sandbox", KeyCode::Char('s'), |btn| {
-                btn.help("experiment on a private world")
-                    .throwing(Event::Sandbox)
             });
 
             if self.variant.is_tall() {
@@ -77,8 +68,19 @@ impl Menu {
                     .throwing(Event::Tutorial)
             });
 
-            if ui.ty.is_ssh() {
+            if self.variant.is_tall() {
                 ui.space(1);
+            }
+
+            ui.btn("sandbox", KeyCode::Char('s'), |btn| {
+                btn.help("experiment on a private world")
+                    .throwing(Event::Sandbox)
+            });
+
+            if ui.ty.is_ssh() {
+                if self.variant.is_tall() {
+                    ui.space(1);
+                }
 
                 ui.btn("quit", KeyCode::Escape, |btn| {
                     btn.throwing(Event::Quit).centered()

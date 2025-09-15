@@ -13,7 +13,7 @@ use termwiz::input::KeyCode;
 use tokio::time;
 use tracing::debug;
 
-pub static CHALLENGE: Challenge = Challenge {
+pub const CHALLENGE: Challenge = Challenge {
     name: "personal-roomba",
     desc: "who let the flags out?",
     key: KeyCode::Char('p'),

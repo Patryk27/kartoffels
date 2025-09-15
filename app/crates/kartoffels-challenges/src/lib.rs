@@ -2,17 +2,12 @@ mod acyclic_maze;
 mod diamond_heist;
 mod personal_roomba;
 
-static CHALLENGES: &[&Challenge] = &[
-    &acyclic_maze::CHALLENGE,
-    &diamond_heist::CHALLENGE,
-    &personal_roomba::CHALLENGE,
-];
-
 use anyhow::Result;
 use futures::future::BoxFuture;
 use kartoffels_board::{Board, Config};
 use kartoffels_iface::{Fade, Frame, Ui, UiWidget};
 use kartoffels_store::{Session, Store};
+use ratatui::layout::Size;
 use ratatui::widgets::{Paragraph, Wrap};
 use termwiz::input::KeyCode;
 use tracing::debug;
@@ -30,6 +25,12 @@ const CONFIG: Config = Config {
     can_spawn_bots: false,
     can_upload_bots: true,
 };
+
+const CHALLENGES: &[Challenge] = &[
+    acyclic_maze::CHALLENGE,
+    diamond_heist::CHALLENGE,
+    personal_roomba::CHALLENGE,
+];
 
 #[derive(Debug)]
 struct Challenge {
@@ -74,7 +75,7 @@ async fn main(
     fade_in: bool,
 ) -> Result<Event> {
     let mut fade = Fade::new(store, fade_in);
-    let mut view = View;
+    let mut view = View::new();
 
     loop {
         let event = frame
@@ -100,14 +101,37 @@ async fn main(
 }
 
 #[derive(Debug)]
-struct View;
+struct View {
+    size: Size,
+}
 
 impl View {
-    fn render(&mut self, ui: &mut Ui<Event>) {
-        let width = self.width();
-        let height = self.height(width);
+    fn new() -> Self {
+        let width = CHALLENGES.iter().map(|chl| chl.desc.len()).max().unwrap()
+            as u16
+            + 4;
 
-        ui.imodal(width, height, "challenges", |ui| {
+        let mut height = 2;
+
+        for (idx, chl) in CHALLENGES.iter().enumerate() {
+            if idx > 0 {
+                height += 1;
+            }
+
+            height += Paragraph::new(chl.desc)
+                .wrap(Wrap::default())
+                .line_count(width - 4) as u16;
+
+            height += 1;
+        }
+
+        Self {
+            size: Size { width, height },
+        }
+    }
+
+    fn render(&mut self, ui: &mut Ui<Event>) {
+        ui.imodal(self.size, "challenges", |ui| {
             for chl in CHALLENGES {
                 ui.btn(chl.name, chl.key, |btn| {
                     btn.help(chl.desc).throwing(Event::Play(chl))
@@ -118,28 +142,6 @@ impl View {
 
             ui.btn("exit", KeyCode::Escape, |btn| btn.throwing(Event::GoBack));
         });
-    }
-
-    fn width(&self) -> u16 {
-        CHALLENGES.iter().map(|chl| chl.desc.len()).max().unwrap() as u16 + 4
-    }
-
-    fn height(&self, width: u16) -> u16 {
-        let mut height = 2;
-
-        for (idx, chl) in CHALLENGES.iter().enumerate() {
-            if idx > 0 {
-                height += 1;
-            }
-
-            height += Paragraph::new(chl.desc)
-                .wrap(Wrap::default())
-                .line_count(width - 4);
-
-            height += 1;
-        }
-
-        height as u16
     }
 }
 
