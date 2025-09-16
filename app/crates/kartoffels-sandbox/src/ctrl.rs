@@ -47,19 +47,19 @@ const CONFIG: Config = Config {
     can_upload_bots: true,
 };
 
-pub async fn run(store: &Store, theme: ThemeDef, game: Board) -> Result<()> {
-    init(store, theme, &game).await?;
+pub async fn run(store: &Store, theme: ThemeDef, board: Board) -> Result<()> {
+    init(store, theme, &board).await?;
 
-    game.set_config(CONFIG).await?;
-    game.set_label(None).await?;
+    board.set_config(CONFIG).await?;
+    board.set_label(None).await?;
 
     future::pending().await
 }
 
-async fn init(store: &Store, theme: ThemeDef, game: &Board) -> Result<()> {
-    game.set_help(Some(&*HELP)).await?;
-    game.set_config(CONFIG.disabled()).await?;
-    game.set_label(Some("building".into())).await?;
+async fn init(store: &Store, theme: ThemeDef, board: &Board) -> Result<()> {
+    board.set_help(Some(&*HELP)).await?;
+    board.set_config(CONFIG.disabled()).await?;
+    board.set_label(Some("building".into())).await?;
 
     let world = store
         .create_world(w::Config {
@@ -73,9 +73,9 @@ async fn init(store: &Store, theme: ThemeDef, game: &Board) -> Result<()> {
         })
         .await?;
 
-    game.visit(&world).await?;
+    board.visit(&world).await?;
 
-    utils::draw(store, game, &world, |mut rng, map| async move {
+    utils::draw(store, board, &world, |mut rng, map| async move {
         Ok(match theme {
             ThemeDef::Arena(arena) => arena.build(&mut rng, map).await,
             ThemeDef::Cave(cave) => cave.build(&mut rng, map).await,

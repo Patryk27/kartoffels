@@ -18,8 +18,8 @@ static MSG: LazyLock<Msg> = LazyLock::new(|| {
 pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
     debug!("run()");
 
-    ctxt.game.msg(&MSG).await?;
-    ctxt.game.resume().await?;
+    ctxt.board.msg(&MSG).await?;
+    ctxt.board.resume().await?;
 
     time::sleep(Duration::from_secs(6)).await;
 

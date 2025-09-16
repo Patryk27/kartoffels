@@ -60,36 +60,36 @@ const SIZE: UVec2 = uvec2(AREA.x + ENTRANCE_LEN, AREA.y);
 const TIMMY_POS: IVec2 = ivec2(1, 1);
 const SPAWN_POS: IVec2 = ivec2(35 + (ENTRANCE_LEN as i32), 17);
 
-fn run(store: &Store, game: Board) -> BoxFuture<'_, Result<()>> {
+fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = game.msg_ex(&START_MSG).await?;
+        let msg = board.msg_ex(&START_MSG).await?;
 
         if *msg.answer() {
             msg.close().await?;
-            main(store, game).await
+            main(store, board).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(store: &Store, game: Board) -> Result<()> {
-    let (world, timmy) = init(store, &game).await?;
+async fn main(store: &Store, board: Board) -> Result<()> {
+    let (world, timmy) = init(store, &board).await?;
 
     watch(&world, timmy).await?;
 
-    game.sync(world.version()).await?;
-    game.msg_ex(&CONGRATS_MSG).await?;
+    board.sync(world.version()).await?;
+    board.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
 }
 
-async fn init(store: &Store, game: &Board) -> Result<(World, w::BotId)> {
-    game.set_help(Some(&*HELP_MSG)).await?;
-    game.set_config(CONFIG.disabled()).await?;
-    game.set_label(Some("building".into())).await?;
+async fn init(store: &Store, board: &Board) -> Result<(World, w::BotId)> {
+    board.set_help(Some(&*HELP_MSG)).await?;
+    board.set_config(CONFIG.disabled()).await?;
+    board.set_label(Some("building".into())).await?;
 
     let world = store
         .create_world(w::Config {
@@ -122,11 +122,11 @@ async fn init(store: &Store, game: &Board) -> Result<(World, w::BotId)> {
         )
         .await?;
 
-    game.visit(&world).await?;
+    board.visit(&world).await?;
 
     // ---
 
-    utils::draw(store, game, &world, async |mut rng, mut map| {
+    utils::draw(store, board, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_borders(&mut map, AREA).await;
@@ -139,9 +139,9 @@ async fn init(store: &Store, game: &Board) -> Result<(World, w::BotId)> {
 
     // ---
 
-    game.sync(world.version()).await?;
-    game.set_config(CONFIG).await?;
-    game.set_label(None).await?;
+    board.sync(world.version()).await?;
+    board.set_config(CONFIG).await?;
+    board.set_label(None).await?;
 
     Ok((world, timmy))
 }

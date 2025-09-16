@@ -24,5 +24,5 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
 
     ctxt.delete_bots().await?;
     ctxt.sync().await?;
-    ctxt.game.msg(&MSG).await
+    ctxt.board.msg(&MSG).await
 }

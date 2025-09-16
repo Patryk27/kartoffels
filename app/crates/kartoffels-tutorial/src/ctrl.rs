@@ -7,8 +7,8 @@ use anyhow::Result;
 use kartoffels_board::Board;
 use kartoffels_store::Store;
 
-pub async fn run(store: &Store, game: Board) -> Result<bool> {
-    let mut ctxt = TutorialCtxt::new(store, game).await?;
+pub async fn run(store: &Store, board: Board) -> Result<bool> {
+    let mut ctxt = TutorialCtxt::new(store, board).await?;
     let mut step = 1;
 
     loop {

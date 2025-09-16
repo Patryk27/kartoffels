@@ -79,47 +79,47 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
         .build()
 });
 
-fn run(store: &Store, game: Board) -> BoxFuture<'_, Result<()>> {
+fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = game.msg_ex(&START_MSG).await?;
+        let msg = board.msg_ex(&START_MSG).await?;
 
         if *msg.answer() {
             msg.close().await?;
-            main(store, game).await
+            main(store, board).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(store: &Store, game: Board) -> Result<()> {
+async fn main(store: &Store, board: Board) -> Result<()> {
     let mut world;
     let mut finish;
 
     loop {
-        (world, finish) = init(store, &game).await?;
+        (world, finish) = init(store, &board).await?;
 
-        match watch(&game, &world, finish).await? {
+        match watch(&board, &world, finish).await? {
             ControlFlow::Continue(_) => {
-                game.wait_for_restart().await?;
+                board.wait_for_restart().await?;
             }
 
             ControlFlow::Break(_) => break,
         }
     }
 
-    game.sync(world.version()).await?;
-    game.msg_ex(&CONGRATS_MSG).await?;
+    board.sync(world.version()).await?;
+    board.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
 }
 
-async fn init(store: &Store, game: &Board) -> Result<(World, IVec2)> {
-    game.set_help(Some(&*HELP_MSG)).await?;
-    game.set_config(CONFIG).await?;
-    game.set_label(Some("building".into())).await?;
+async fn init(store: &Store, board: &Board) -> Result<(World, IVec2)> {
+    board.set_help(Some(&*HELP_MSG)).await?;
+    board.set_config(CONFIG).await?;
+    board.set_label(Some("building".into())).await?;
 
     let world = store
         .create_world(w::Config {
@@ -133,7 +133,7 @@ async fn init(store: &Store, game: &Board) -> Result<(World, IVec2)> {
         })
         .await?;
 
-    game.visit(&world).await?;
+    board.visit(&world).await?;
 
     // ---
 
@@ -159,7 +159,7 @@ async fn init(store: &Store, game: &Board) -> Result<(World, IVec2)> {
         .create_object(w::Object::new(w::ObjectKind::GEM), anchors.get('b'))
         .await?;
 
-    utils::draw(store, game, &world, async |mut rng, mut mapb| {
+    utils::draw(store, board, &world, async |mut rng, mut mapb| {
         mapb.reveal(&mut rng, map).await;
 
         Ok(mapb.commit())
@@ -194,14 +194,14 @@ async fn init(store: &Store, game: &Board) -> Result<(World, IVec2)> {
 }
 
 async fn watch(
-    game: &Board,
+    board: &Board,
     world: &w::Handle,
     finish: IVec2,
 ) -> Result<ControlFlow<()>> {
     let mut events = world.events()?;
 
-    game.sync(world.version()).await?;
-    game.set_label(None).await?;
+    board.sync(world.version()).await?;
+    board.set_label(None).await?;
     events.sync(world.version()).await?;
 
     let player = events.next_born_bot().await?;
@@ -210,9 +210,9 @@ async fn watch(
         match events.next().await?.event {
             w::Event::BotDied { id } => {
                 if id == player {
-                    game.msg(&PLAYER_DIED_MSG).await?;
+                    board.msg(&PLAYER_DIED_MSG).await?;
                 } else {
-                    game.msg(&GUARD_KILLED_MSG).await?;
+                    board.msg(&GUARD_KILLED_MSG).await?;
                 }
 
                 return Ok(ControlFlow::Continue(()));

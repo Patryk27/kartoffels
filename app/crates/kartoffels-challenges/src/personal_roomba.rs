@@ -61,41 +61,41 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
 
 const SIZE: UVec2 = uvec2(41, 21);
 
-fn run(store: &Store, game: Board) -> BoxFuture<'_, Result<()>> {
+fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = game.msg_ex(&START_MSG).await?;
+        let msg = board.msg_ex(&START_MSG).await?;
 
         if *msg.answer() {
             msg.close().await?;
-            main(store, game).await
+            main(store, board).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(store: &Store, game: Board) -> Result<()> {
-    let (world, mut flags) = init(store, &game).await?;
+async fn main(store: &Store, board: Board) -> Result<()> {
+    let (world, mut flags) = init(store, &board).await?;
 
-    while let ControlFlow::Continue(_) = watch(&game, &world).await? {
-        flags = reset(store, &game, &world, Some(flags)).await?;
+    while let ControlFlow::Continue(_) = watch(&board, &world).await? {
+        flags = reset(store, &board, &world, Some(flags)).await?;
     }
 
-    game.sync(world.version()).await?;
-    game.msg_ex(&CONGRATS_MSG).await?;
+    board.sync(world.version()).await?;
+    board.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
 }
 
 async fn init(
     store: &Store,
-    game: &Board,
+    board: &Board,
 ) -> Result<(World, Vec<w::ObjectId>)> {
-    game.set_help(Some(&*HELP_MSG)).await?;
-    game.set_config(CONFIG.disabled()).await?;
-    game.set_label(Some("building".into())).await?;
+    board.set_help(Some(&*HELP_MSG)).await?;
+    board.set_config(CONFIG.disabled()).await?;
+    board.set_label(Some("building".into())).await?;
 
     let world = store
         .create_world(w::Config {
@@ -109,11 +109,11 @@ async fn init(
         })
         .await?;
 
-    game.visit(&world).await?;
+    board.visit(&world).await?;
 
     // ---
 
-    utils::draw(store, game, &world, async |mut rng, mut map| {
+    utils::draw(store, board, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_maze(&mut rng, &mut map, SIZE, SIZE.as_ivec2() / 2).await;
@@ -123,25 +123,25 @@ async fn init(
     })
     .await?;
 
-    let flags = reset(store, game, &world, None).await?;
+    let flags = reset(store, board, &world, None).await?;
 
     // ---
 
-    game.sync(world.version()).await?;
-    game.set_config(CONFIG).await?;
-    game.set_label(None).await?;
+    board.sync(world.version()).await?;
+    board.set_config(CONFIG).await?;
+    board.set_label(None).await?;
 
     Ok((world, flags))
 }
 
 async fn reset(
     store: &Store,
-    game: &Board,
+    board: &Board,
     world: &w::Handle,
     flags: Option<Vec<w::ObjectId>>,
 ) -> Result<Vec<w::ObjectId>> {
     if let Some(flags) = flags {
-        game.set_label(Some("building".into())).await?;
+        board.set_label(Some("building".into())).await?;
 
         for flag in flags {
             world.delete_object(flag).await?;
@@ -167,12 +167,15 @@ async fn reset(
     Ok(flags)
 }
 
-async fn watch(game: &Board, world: &w::Handle) -> Result<ControlFlow<(), ()>> {
+async fn watch(
+    board: &Board,
+    world: &w::Handle,
+) -> Result<ControlFlow<(), ()>> {
     let mut events = world.events()?;
     let mut flags = 4;
 
-    game.sync(world.version()).await?;
-    game.set_label(None).await?;
+    board.sync(world.version()).await?;
+    board.set_label(None).await?;
 
     loop {
         match events.next().await?.event {

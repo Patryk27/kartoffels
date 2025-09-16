@@ -55,23 +55,23 @@ static MSG_RETRY: LazyLock<Msg> = LazyLock::new(|| {
 pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
     debug!("run()");
 
-    ctxt.game.msg(&MSG).await?;
-    ctxt.game.set_help(Some(&HELP)).await?;
+    ctxt.board.msg(&MSG).await?;
+    ctxt.board.set_help(Some(&HELP)).await?;
 
     loop {
         let dummies = setup_map(ctxt).await?;
         let player = ctxt.events.next_born_bot().await?;
 
-        ctxt.game.set_label(Some("watching".into())).await?;
+        ctxt.board.set_label(Some("watching".into())).await?;
 
         let result = wait(ctxt, dummies, player).await?;
 
         ctxt.sync().await?;
-        ctxt.game.set_label(None).await?;
+        ctxt.board.set_label(None).await?;
 
         match result {
             ControlFlow::Continue(_) => {
-                ctxt.game.msg(&MSG_RETRY).await?;
+                ctxt.board.msg(&MSG_RETRY).await?;
             }
             ControlFlow::Break(_) => {
                 break;
@@ -79,7 +79,7 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
         }
     }
 
-    ctxt.game.set_help(None).await?;
+    ctxt.board.set_help(None).await?;
 
     Ok(())
 }
