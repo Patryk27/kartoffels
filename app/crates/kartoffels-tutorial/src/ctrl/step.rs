@@ -39,20 +39,17 @@ impl TutorialCtxt {
         };
 
         let world = store
-            .create_world(
-                "tutorial",
-                w::Config {
-                    clock: w::Clock::Normal,
-                    map,
-                    policy: w::Policy {
-                        allow_breakpoints: false,
-                        auto_respawn: false,
-                        max_alive_bots: 16,
-                        max_queued_bots: 16,
-                    },
-                    ..store.world_config()
+            .create_world(w::Config {
+                clock: w::Clock::Normal,
+                map,
+                policy: w::Policy {
+                    allow_breakpoints: false,
+                    auto_respawn: false,
+                    max_alive_bots: 16,
+                    max_queued_bots: 16,
                 },
-            )
+                ..store.world_config()
+            })
             .await?;
 
         world.set_spawn(ivec2(12, 12), None).await?;

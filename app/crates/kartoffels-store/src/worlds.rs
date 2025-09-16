@@ -26,11 +26,7 @@ impl Worlds {
         }
     }
 
-    pub async fn create(
-        &mut self,
-        name: String,
-        config: WorldConfig,
-    ) -> Result<World> {
+    pub async fn create(&mut self, config: WorldConfig) -> Result<World> {
         debug!(?config, "creating world");
 
         if self.entries.len() >= Self::MAX_WORLDS {
@@ -66,7 +62,6 @@ impl Worlds {
         };
 
         let entry = entry.insert(Arc::new(WorldEntry {
-            name,
             handle: handle.clone(),
         }));
 

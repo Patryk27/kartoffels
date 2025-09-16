@@ -98,18 +98,15 @@ async fn init(
     game.set_label(Some("building".into())).await?;
 
     let world = store
-        .create_world(
-            "challenge:personal-roomba",
-            w::Config {
-                policy: w::Policy {
-                    allow_breakpoints: true,
-                    auto_respawn: false,
-                    max_alive_bots: 1,
-                    max_queued_bots: 1,
-                },
-                ..store.world_config()
+        .create_world(w::Config {
+            policy: w::Policy {
+                allow_breakpoints: true,
+                auto_respawn: false,
+                max_alive_bots: 1,
+                max_queued_bots: 1,
             },
-        )
+            ..store.world_config()
+        })
         .await?;
 
     game.visit(&world).await?;

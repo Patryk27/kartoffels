@@ -141,17 +141,8 @@ impl Store {
             .await
     }
 
-    pub async fn create_world(
-        &self,
-        name: &str,
-        config: WorldConfig,
-    ) -> Result<World> {
-        self.send(|tx| Request::CreateWorld {
-            tx,
-            name: name.into(),
-            config,
-        })
-        .await?
+    pub async fn create_world(&self, config: WorldConfig) -> Result<World> {
+        self.send(|tx| Request::CreateWorld { tx, config }).await?
     }
 
     pub async fn find_worlds(&self) -> Result<Vec<World>> {
@@ -278,8 +269,8 @@ impl Actor {
                 _ = tx.send(self.sessions.find(id));
             }
 
-            Request::CreateWorld { tx, name, config } => {
-                _ = tx.send(self.worlds.create(name, config).await);
+            Request::CreateWorld { tx, config } => {
+                _ = tx.send(self.worlds.create(config).await);
             }
 
             Request::FindWorlds { tx } => {
@@ -336,7 +327,6 @@ enum Request {
     CreateWorld {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<World>>,
-        name: String,
         config: WorldConfig,
     },
 
