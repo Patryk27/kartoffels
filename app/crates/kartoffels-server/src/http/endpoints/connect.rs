@@ -13,7 +13,6 @@ use kartoffels_store::Store;
 use serde::Deserialize;
 use std::io::Write;
 use std::net::SocketAddr;
-use std::sync::Arc;
 use tokio::sync::mpsc;
 use tokio::task;
 use tokio_util::sync::CancellationToken;
@@ -22,7 +21,7 @@ use tracing::{Instrument, info, info_span};
 pub async fn handle(
     socket: WebSocketUpgrade,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    State((store, shutdown)): State<(Arc<Store>, CancellationToken)>,
+    State((store, shutdown)): State<(Store, CancellationToken)>,
 ) -> impl IntoResponse {
     let span = info_span!("http", %addr);
 
@@ -52,7 +51,7 @@ pub async fn handle(
 }
 
 async fn main(
-    store: Arc<Store>,
+    store: Store,
     shutdown: CancellationToken,
     mut socket: WebSocket,
 ) -> Result<()> {

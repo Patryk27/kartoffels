@@ -27,7 +27,7 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::{select, task};
 use tracing::{Instrument, Span, debug, error, info};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Store {
     tx: mpsc::Sender<(Span, Request)>,
     testing: bool,
@@ -36,8 +36,8 @@ pub struct Store {
 impl Store {
     const ERR: &'static str = "store has crashed";
 
-    pub async fn open(file: Option<&Path>, testing: bool) -> Result<Self> {
-        info!("opening");
+    pub async fn new(file: Option<&Path>, testing: bool) -> Result<Self> {
+        info!("creating");
 
         let mut db = if let Some(file) = file {
             Connection::open(file)?
@@ -137,31 +137,49 @@ impl Store {
         &self,
         id: impl Into<Option<SessionId>>,
     ) -> Result<Vec<Session>> {
-        self.send(|tx| Request::FindSessions { id: id.into(), tx })
+        self.send(|tx| Request::FindSessions { tx, id: id.into() })
             .await
     }
 
-    pub async fn create_world(&self, config: WorldConfig) -> Result<World> {
-        self.send(|tx| Request::CreateWorld { config, tx }).await?
+    pub async fn create_world(
+        &self,
+        name: &str,
+        config: WorldConfig,
+    ) -> Result<World> {
+        self.send(|tx| Request::CreateWorld {
+            tx,
+            name: name.into(),
+            config,
+        })
+        .await?
+    }
+
+    pub async fn find_world(&self, name: &str) -> Result<Option<World>> {
+        let worlds = self
+            .send(|tx| Request::FindWorlds {
+                name: Some(name.into()),
+                tx,
+            })
+            .await?;
+
+        Ok(worlds.into_iter().next())
     }
 
     pub async fn find_worlds(&self) -> Result<Vec<World>> {
-        self.send(|tx| Request::FindWorlds { tx }).await
+        self.send(|tx| Request::FindWorlds { name: None, tx }).await
     }
 
-    pub fn world_config(&self, name: &str) -> WorldConfig {
-        if self.testing() {
+    pub fn world_config(&self) -> WorldConfig {
+        if self.testing {
             WorldConfig {
                 clock: WorldClock::manual(),
                 events: true,
-                name: name.into(),
                 seed: Some(Default::default()),
                 ..Default::default()
             }
         } else {
             WorldConfig {
                 events: true,
-                name: name.into(),
                 ..Default::default()
             }
         }
@@ -271,12 +289,12 @@ impl Actor {
                 _ = tx.send(self.sessions.find(id));
             }
 
-            Request::CreateWorld { config, tx } => {
-                _ = tx.send(self.worlds.create(config).await);
+            Request::CreateWorld { tx, name, config } => {
+                _ = tx.send(self.worlds.create(name, config).await);
             }
 
-            Request::FindWorlds { tx } => {
-                _ = tx.send(self.worlds.find().await);
+            Request::FindWorlds { tx, name } => {
+                _ = tx.send(self.worlds.find(name).await);
             }
 
             Request::Close { tx } => {
@@ -321,20 +339,22 @@ enum Request {
     },
 
     FindSessions {
-        id: Option<SessionId>,
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Vec<Session>>,
+        id: Option<SessionId>,
     },
 
     CreateWorld {
-        config: WorldConfig,
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<World>>,
+        name: String,
+        config: WorldConfig,
     },
 
     FindWorlds {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Vec<World>>,
+        name: Option<String>,
     },
 
     Close {

@@ -6,7 +6,6 @@ use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, post};
 use kartoffels_store::Store;
 use std::net::SocketAddr;
-use std::sync::Arc;
 use tokio::net::TcpListener;
 use tokio_util::sync::CancellationToken;
 use tower_http::cors::{self, CorsLayer};
@@ -15,7 +14,7 @@ use tracing::info;
 
 pub async fn start(
     socket: TcpListener,
-    store: Arc<Store>,
+    store: Store,
     shutdown: CancellationToken,
 ) -> Result<()> {
     info!(addr = ?socket.local_addr()?, "starting");

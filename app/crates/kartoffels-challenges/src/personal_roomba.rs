@@ -98,15 +98,18 @@ async fn init(
     game.set_label(Some("building".into())).await?;
 
     let world = store
-        .create_world(w::Config {
-            policy: w::Policy {
-                allow_breakpoints: true,
-                auto_respawn: false,
-                max_alive_bots: 1,
-                max_queued_bots: 1,
+        .create_world(
+            "challenge:personal-roomba",
+            w::Config {
+                policy: w::Policy {
+                    allow_breakpoints: true,
+                    auto_respawn: false,
+                    max_alive_bots: 1,
+                    max_queued_bots: 1,
+                },
+                ..store.world_config()
             },
-            ..store.world_config("challenge:personal-roomba")
-        })
+        )
         .await?;
 
     game.visit(&world).await?;
@@ -181,6 +184,10 @@ async fn watch(game: &Board, world: &w::Handle) -> Result<ControlFlow<(), ()>> {
             }
 
             w::Event::ObjectPicked { .. } => {
+                // TODO what if the bot drops the flag it has and picks it up
+                //      again?
+                //
+                //      this shouldn't trigger the decrement
                 flags -= 1;
 
                 if flags == 0 {

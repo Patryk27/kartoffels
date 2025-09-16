@@ -6,7 +6,6 @@ use kartoffels_store::{Store, UserPublicKey};
 use russh::ChannelId;
 use russh::keys::PublicKey;
 use russh::server::{Handle as SessionHandle, Session};
-use std::sync::Arc;
 use tokio::sync::mpsc;
 use tokio::task;
 use tokio_util::sync::CancellationToken;
@@ -21,7 +20,7 @@ pub struct AppChannel {
 #[derive(Debug)]
 enum AppChannelState {
     AwaitingPty {
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
         key: Option<PublicKey>,
     },
@@ -34,7 +33,7 @@ enum AppChannelState {
 impl AppChannel {
     pub fn new(
         id: ChannelId,
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
         key: Option<PublicKey>,
         span: &Span,

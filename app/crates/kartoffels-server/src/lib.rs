@@ -17,7 +17,6 @@ use russh::keys::PrivateKey;
 use std::env;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::{select, signal, time, try_join};
@@ -105,13 +104,12 @@ impl Cmd {
         session::init();
 
         let store =
-            Store::open(Some(&self.store), false)
+            Store::new(Some(&self.store), false)
                 .await
                 .with_context(|| {
                     format!("couldn't open store at `{}`", self.store.display())
                 })?;
 
-        let store = Arc::new(store);
         let shutdown = CancellationToken::new();
         let key = self.key(&store).await?;
 
@@ -157,7 +155,7 @@ impl Cmd {
 
     async fn admin(
         &self,
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
         key: PrivateKey,
     ) -> Result<()> {
@@ -172,7 +170,7 @@ impl Cmd {
 
     async fn http(
         &self,
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
     ) -> Result<()> {
         let Some(addr) = self.http else {
@@ -186,7 +184,7 @@ impl Cmd {
 
     async fn ssh(
         &self,
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
         key: PrivateKey,
     ) -> Result<()> {

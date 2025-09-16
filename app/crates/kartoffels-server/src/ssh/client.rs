@@ -13,7 +13,7 @@ use tracing::{Span, debug, info, info_span};
 
 #[derive(Debug)]
 pub struct AppClient {
-    store: Arc<Store>,
+    store: Store,
     shutdown: CancellationToken,
     clients: Arc<AtomicUsize>,
     key: Option<PublicKey>,
@@ -23,7 +23,7 @@ pub struct AppClient {
 
 impl AppClient {
     pub fn new(
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
         clients: Arc<AtomicUsize>,
         addr: String,

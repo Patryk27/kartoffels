@@ -62,15 +62,18 @@ async fn init(store: &Store, theme: ThemeDef, game: &Board) -> Result<()> {
     game.set_label(Some("building".into())).await?;
 
     let world = store
-        .create_world(w::Config {
-            policy: w::Policy {
-                allow_breakpoints: true,
-                auto_respawn: true,
-                max_alive_bots: MAX_BOTS,
-                max_queued_bots: MAX_BOTS as u16,
+        .create_world(
+            "sandbox",
+            w::Config {
+                policy: w::Policy {
+                    allow_breakpoints: true,
+                    auto_respawn: true,
+                    max_alive_bots: MAX_BOTS,
+                    max_queued_bots: MAX_BOTS as u16,
+                },
+                ..store.world_config()
             },
-            ..store.world_config("sandbox")
-        })
+        )
         .await?;
 
     game.visit(&world).await?;

@@ -20,7 +20,7 @@ use tracing::info;
 
 pub async fn start(
     socket: TcpListener,
-    store: Arc<Store>,
+    store: Store,
     shutdown: CancellationToken,
     key: PrivateKey,
 ) -> Result<()> {

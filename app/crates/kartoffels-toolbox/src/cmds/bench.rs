@@ -36,7 +36,6 @@ impl BenchCmd {
                     clock: Clock::Unlimited,
                     events: false,
                     map,
-                    name: "bench".into(),
                     policy: Policy {
                         allow_breakpoints: false,
                         auto_respawn: true,

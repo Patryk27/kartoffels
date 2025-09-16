@@ -40,15 +40,11 @@ type Stdin = Box<dyn Sink<WsMessage, Error = WsError> + Unpin>;
 type Stdout = Box<dyn Stream<Item = Result<WsMessage, WsError>> + Unpin>;
 
 struct TestContext {
-    store: Arc<Store>,
-
+    store: Store,
     admin_addr: SocketAddr,
     admin_server: JoinHandle<Result<()>>,
-
     http_addr: SocketAddr,
-
     http_server: JoinHandle<Result<()>>,
-
     term: Vt,
     stdin: Stdin,
     stdout: Stdout,
@@ -71,7 +67,7 @@ impl TestContext {
             .with_test_writer()
             .try_init();
 
-        let store = Arc::new(Store::open(None, true).await.unwrap());
+        let store = Store::new(None, true).await.unwrap();
         let shutdown = CancellationToken::new();
         let key = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
 
@@ -95,7 +91,7 @@ impl TestContext {
     }
 
     async fn start_admin_server(
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
         key: PrivateKey,
     ) -> (SocketAddr, JoinHandle<Result<()>>) {
@@ -112,7 +108,7 @@ impl TestContext {
     async fn start_http_server(
         cols: usize,
         rows: usize,
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
     ) -> (SocketAddr, JoinHandle<Result<()>>, Stdin, Stdout) {
         let socket = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();

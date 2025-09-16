@@ -8,14 +8,14 @@ use tokio_util::sync::CancellationToken;
 
 #[derive(Debug)]
 pub struct AppServer {
-    store: Arc<Store>,
+    store: Store,
     shutdown: CancellationToken,
     clients: Arc<AtomicUsize>,
 }
 
 impl AppServer {
     pub fn new(
-        store: Arc<Store>,
+        store: Store,
         shutdown: CancellationToken,
         clients: Arc<AtomicUsize>,
     ) -> Self {

@@ -1,3 +1,9 @@
+mod r#match;
+mod match_mode;
+mod match_theme;
+
+pub(crate) use self::match_mode::*;
+pub(crate) use self::match_theme::*;
 use anyhow::Result;
 use chrono::{DateTime, Utc};
 use kartoffels_iface::{Frame, Ui, UiWidget};
@@ -84,13 +90,13 @@ enum Event {
 #[derive(Clone, Debug)]
 struct View {
     size: Size,
-    matches: Vec<Match>,
+    matches: Vec<MatchWidget>,
     focus: Option<Focus>,
 }
 
 impl View {
     async fn new(_store: &Store, _sess: &Session) -> Result<Self> {
-        let matches = Match::all();
+        let matches = MatchWidget::all();
 
         let mut size = matches
             .iter()
@@ -128,7 +134,7 @@ enum Focus {
 }
 
 #[derive(Clone, Debug)]
-struct Match {
+struct MatchWidget {
     mode: MatchMode,
     theme: MatchTheme,
     best_bot: Option<MatchBot>,
@@ -136,13 +142,13 @@ struct Match {
     next_round: DateTime<Utc>,
 }
 
-impl Match {
+impl MatchWidget {
     fn all() -> Vec<Self> {
         let mut matches = Vec::new();
 
         for mode in MatchMode::all() {
             for theme in MatchTheme::all() {
-                matches.push(Match {
+                matches.push(MatchWidget {
                     mode,
                     theme,
                     best_bot: None,
@@ -208,58 +214,6 @@ impl Match {
                 btn.help(format!("next round in ..."))
             });
         });
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum MatchMode {
-    Deathmatch,
-    LastBotStanding,
-}
-
-impl MatchMode {
-    fn all() -> impl Iterator<Item = Self> {
-        [Self::Deathmatch, Self::LastBotStanding].into_iter()
-    }
-
-    fn label(&self) -> &'static str {
-        match self {
-            MatchMode::Deathmatch => "deathmatch",
-            MatchMode::LastBotStanding => "last-bot-standing",
-        }
-    }
-
-    fn key(&self) -> KeyCode {
-        KeyCode::Char(match self {
-            Self::Deathmatch => 'd',
-            Self::LastBotStanding => 'l',
-        })
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum MatchTheme {
-    Arena,
-    Cave,
-}
-
-impl MatchTheme {
-    fn all() -> impl Iterator<Item = Self> {
-        [Self::Arena, Self::Cave].into_iter()
-    }
-
-    fn label(&self) -> &'static str {
-        match self {
-            MatchTheme::Arena => "arena",
-            MatchTheme::Cave => "cave",
-        }
-    }
-
-    fn key(&self) -> KeyCode {
-        KeyCode::Char(match self {
-            Self::Arena => 'a',
-            Self::Cave => 'c',
-        })
     }
 }
 

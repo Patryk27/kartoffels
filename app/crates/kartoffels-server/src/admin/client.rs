@@ -1,7 +1,6 @@
-use crate::config::ServerAdminKeys;
-
 use super::Cmd;
 use super::cmds::CmdContext;
+use crate::config::ServerAdminKeys;
 use anyhow::{Context, Error, Result, anyhow};
 use clap::Parser;
 use kartoffels_iface::ErrorExt;
@@ -10,18 +9,17 @@ use russh::keys::PublicKey;
 use russh::server::{Auth, Handler, Msg, Session};
 use russh::{Channel, ChannelId, CryptoVec, Pty};
 use std::iter;
-use std::sync::Arc;
 use tracing::{Span, info, info_span, warn};
 
 #[derive(Debug)]
 pub struct AppClient {
-    store: Arc<Store>,
+    store: Store,
     auth: bool,
     span: Span,
 }
 
 impl AppClient {
-    pub fn new(store: Arc<Store>, addr: String) -> Self {
+    pub fn new(store: Store, addr: String) -> Self {
         let span = info_span!("ssh", %addr);
 
         info!(parent: &span, "connection opened");

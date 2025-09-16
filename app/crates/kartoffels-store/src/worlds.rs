@@ -26,7 +26,11 @@ impl Worlds {
         }
     }
 
-    pub async fn create(&mut self, config: WorldConfig) -> Result<World> {
+    pub async fn create(
+        &mut self,
+        name: String,
+        config: WorldConfig,
+    ) -> Result<World> {
         debug!(?config, "creating world");
 
         if self.entries.len() >= Self::MAX_WORLDS {
@@ -62,6 +66,7 @@ impl Worlds {
         };
 
         let entry = entry.insert(Arc::new(WorldEntry {
+            name,
             handle: handle.clone(),
         }));
 
@@ -74,9 +79,12 @@ impl Worlds {
         Ok(world)
     }
 
-    pub async fn find(&self) -> Vec<World> {
+    pub async fn find(&self, name: Option<String>) -> Vec<World> {
         self.entries
             .iter()
+            .filter(|(_, entry)| {
+                name.as_ref().is_none_or(|name| *name == entry.name)
+            })
             .map(|(id, entry)| World::new(*id, entry.clone()))
             .collect()
     }

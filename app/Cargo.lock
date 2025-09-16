@@ -1782,10 +1782,13 @@ version = "0.7.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "derivative",
  "kartoffels-iface",
  "kartoffels-store",
+ "kartoffels-world",
  "ratatui",
  "termwiz",
+ "tokio",
  "tracing",
 ]
 

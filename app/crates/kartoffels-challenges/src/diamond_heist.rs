@@ -122,15 +122,18 @@ async fn init(store: &Store, game: &Board) -> Result<(World, IVec2)> {
     game.set_label(Some("building".into())).await?;
 
     let world = store
-        .create_world(w::Config {
-            policy: w::Policy {
-                allow_breakpoints: true,
-                auto_respawn: false,
-                max_alive_bots: 16,
-                max_queued_bots: 16,
+        .create_world(
+            "challenge:diamond-heist",
+            w::Config {
+                policy: w::Policy {
+                    allow_breakpoints: true,
+                    auto_respawn: false,
+                    max_alive_bots: 16,
+                    max_queued_bots: 16,
+                },
+                ..store.world_config()
             },
-            ..store.world_config("challenge:diamond-heist")
-        })
+        )
         .await?;
 
     game.visit(&world).await?;

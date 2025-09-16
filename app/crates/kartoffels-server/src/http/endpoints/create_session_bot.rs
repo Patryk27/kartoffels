@@ -3,11 +3,10 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use kartoffels_store::{SessionId, Store};
-use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
 
 pub async fn handle(
-    State((store, _)): State<(Arc<Store>, CancellationToken)>,
+    State((store, _)): State<(Store, CancellationToken)>,
     Path(id): Path<SessionId>,
     body: Bytes,
 ) -> impl IntoResponse {

@@ -2,15 +2,14 @@ use super::AppClient;
 use kartoffels_store::Store;
 use russh::server::Server;
 use std::net::SocketAddr;
-use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct AppServer {
-    store: Arc<Store>,
+    store: Store,
 }
 
 impl AppServer {
-    pub fn new(store: Arc<Store>) -> Self {
+    pub fn new(store: Store) -> Self {
         Self { store }
     }
 }

@@ -51,7 +51,6 @@ fn config() -> Config {
         clock: Clock::manual(),
         events: true,
         map,
-        name: "world".into(),
         policy: Policy {
             allow_breakpoints: true,
             auto_respawn: true,

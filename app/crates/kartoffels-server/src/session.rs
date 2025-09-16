@@ -9,7 +9,6 @@ use kartoffels_iface::{Abort, Frame};
 use kartoffels_store::{Session, Store, UserPublicKey};
 use std::panic::AssertUnwindSafe;
 use std::pin::pin;
-use std::sync::Arc;
 use tokio::select;
 use tokio_util::sync::CancellationToken;
 use tracing::info;
@@ -19,7 +18,7 @@ pub fn init() {
 }
 
 pub async fn run(
-    store: Arc<Store>,
+    store: Store,
     mut frame: Frame,
     shutdown: CancellationToken,
     key: Option<UserPublicKey>,
