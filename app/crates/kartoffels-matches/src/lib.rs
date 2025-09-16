@@ -2,15 +2,25 @@ mod r#match;
 mod match_mode;
 mod match_theme;
 
+pub(crate) use self::r#match::*;
 pub(crate) use self::match_mode::*;
 pub(crate) use self::match_theme::*;
 use anyhow::Result;
 use chrono::{DateTime, Utc};
 use kartoffels_iface::{Frame, Ui, UiWidget};
 use kartoffels_store::{Session, Store};
+use r#match::Match;
 use ratatui::layout::Size;
 use termwiz::input::KeyCode;
 use tracing::debug;
+
+pub async fn init(store: &Store) {
+    for mode in MatchMode::all() {
+        for theme in MatchTheme::all() {
+            Match::new(mode, theme, store);
+        }
+    }
+}
 
 pub async fn run(
     store: &Store,

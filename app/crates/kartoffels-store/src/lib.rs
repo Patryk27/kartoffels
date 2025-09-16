@@ -62,7 +62,7 @@ impl Store {
                 info!("ready");
 
                 if let Err(err) = this.start(rx).await {
-                    error!("store died: {err:?}");
+                    error!("store crashed: {err:?}");
                 }
             }
         });

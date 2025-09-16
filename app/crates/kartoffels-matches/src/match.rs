@@ -1,5 +1,5 @@
 use crate::{MatchMode, MatchTheme};
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
 use kartoffels_store::Store;
 use kartoffels_world::prelude as w;
@@ -14,6 +14,8 @@ pub struct Match {
 }
 
 impl Match {
+    const ERR: &'static str = "match has crashed";
+
     #[instrument]
     pub fn new(mode: MatchMode, theme: MatchTheme, store: &Store) -> Self {
         info!("creating");
@@ -36,12 +38,36 @@ impl Match {
         task::spawn({
             async move {
                 if let Err(err) = main(mode, theme, rx).await {
-                    error!(?mode, ?theme, "match ctrl died: {err:?}");
+                    error!(?mode, ?theme, "match crashed: {err:?}");
                 }
             }
         });
 
         Self { tx, world }
+    }
+
+    pub async fn ping(&self) -> Result<()> {
+        self.send(|tx| Request::Ping { tx }).await
+    }
+
+    async fn send<T>(
+        &self,
+        req: impl FnOnce(oneshot::Sender<T>) -> Request,
+    ) -> Result<T> {
+        let (tx, rx) = oneshot::channel();
+
+        self.send_ex(req(tx)).await?;
+
+        rx.await.context(Self::ERR)
+    }
+
+    async fn send_ex(&self, req: Request) -> Result<()> {
+        self.tx
+            .send((Span::current(), req))
+            .await
+            .map_err(|_| anyhow!("{}", Self::ERR))?;
+
+        Ok(())
     }
 }
 
@@ -54,7 +80,7 @@ async fn main(
     loop {
         select! {
             request = rx.recv() => {
-                let (_span, _request) = request.context("match ctrl abandoned")?;
+                let (_span, _request) = request.context("match abandoned")?;
 
                 todo!();
             }
