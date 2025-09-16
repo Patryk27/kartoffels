@@ -79,12 +79,9 @@ impl Worlds {
         Ok(world)
     }
 
-    pub async fn find(&self, name: Option<String>) -> Vec<World> {
+    pub async fn find(&self) -> Vec<World> {
         self.entries
             .iter()
-            .filter(|(_, entry)| {
-                name.as_ref().is_none_or(|name| *name == entry.name)
-            })
             .map(|(id, entry)| World::new(*id, entry.clone()))
             .collect()
     }

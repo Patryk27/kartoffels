@@ -154,19 +154,8 @@ impl Store {
         .await?
     }
 
-    pub async fn find_world(&self, name: &str) -> Result<Option<World>> {
-        let worlds = self
-            .send(|tx| Request::FindWorlds {
-                name: Some(name.into()),
-                tx,
-            })
-            .await?;
-
-        Ok(worlds.into_iter().next())
-    }
-
     pub async fn find_worlds(&self) -> Result<Vec<World>> {
-        self.send(|tx| Request::FindWorlds { name: None, tx }).await
+        self.send(|tx| Request::FindWorlds { tx }).await
     }
 
     pub fn world_config(&self) -> WorldConfig {
@@ -293,8 +282,8 @@ impl Actor {
                 _ = tx.send(self.worlds.create(name, config).await);
             }
 
-            Request::FindWorlds { tx, name } => {
-                _ = tx.send(self.worlds.find(name).await);
+            Request::FindWorlds { tx } => {
+                _ = tx.send(self.worlds.find().await);
             }
 
             Request::Close { tx } => {
@@ -354,7 +343,6 @@ enum Request {
     FindWorlds {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Vec<World>>,
-        name: Option<String>,
     },
 
     Close {
