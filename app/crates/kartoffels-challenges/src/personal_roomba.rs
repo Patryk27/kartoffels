@@ -137,7 +137,7 @@ async fn init(
 async fn reset(
     store: &Store,
     board: &Board,
-    world: &w::Handle,
+    world: &w::World,
     flags: Option<Vec<w::ObjectId>>,
 ) -> Result<Vec<w::ObjectId>> {
     if let Some(flags) = flags {
@@ -167,10 +167,7 @@ async fn reset(
     Ok(flags)
 }
 
-async fn watch(
-    board: &Board,
-    world: &w::Handle,
-) -> Result<ControlFlow<(), ()>> {
+async fn watch(board: &Board, world: &w::World) -> Result<ControlFlow<(), ()>> {
     let mut events = world.events()?;
     let mut flags = 4;
 

@@ -1,16 +1,15 @@
-use crate::{World, WorldEntry, WorldId};
+use crate::{World, WorldId};
 use anyhow::{Result, anyhow};
 use kartoffels_utils::Id;
-use kartoffels_world::prelude::Config as WorldConfig;
+use kartoffels_world::prelude as w;
 use std::collections::{HashMap, hash_map};
-use std::sync::Arc;
 use tokio::sync::mpsc;
 use tokio::task;
 use tracing::{Span, debug, info, info_span};
 
 #[derive(Debug)]
 pub struct Worlds {
-    entries: HashMap<WorldId, Arc<WorldEntry>>,
+    entries: HashMap<WorldId, w::World>,
     abandoned: (mpsc::Sender<WorldId>, mpsc::Receiver<WorldId>),
     next_id: Option<u64>,
 }
@@ -26,7 +25,7 @@ impl Worlds {
         }
     }
 
-    pub async fn create(&mut self, config: WorldConfig) -> Result<World> {
+    pub async fn create(&mut self, config: w::Config) -> Result<World> {
         debug!(?config, "creating world");
 
         if self.entries.len() >= Self::MAX_WORLDS {
@@ -61,9 +60,7 @@ impl Worlds {
             .await?
         };
 
-        let entry = entry.insert(Arc::new(WorldEntry {
-            handle: handle.clone(),
-        }));
+        let entry = entry.insert(handle.clone());
 
         info!(?id, "world created");
 
@@ -86,7 +83,7 @@ impl Worlds {
             && let Some(entry) = self.entries.remove(&id)
         {
             task::spawn(async move {
-                _ = entry.handle.shutdown().await;
+                _ = entry.shutdown().await;
 
                 info!(?id, "world collected");
             });

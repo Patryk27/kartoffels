@@ -19,7 +19,7 @@ pub use self::world::*;
 use self::worlds::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
-use kartoffels_world::prelude::{Clock as WorldClock, Config as WorldConfig};
+use kartoffels_world::prelude as w;
 use rusqlite::Connection;
 use std::ops::ControlFlow;
 use std::path::Path;
@@ -141,7 +141,7 @@ impl Store {
             .await
     }
 
-    pub async fn create_world(&self, config: WorldConfig) -> Result<World> {
+    pub async fn create_world(&self, config: w::Config) -> Result<World> {
         self.send(|tx| Request::CreateWorld { tx, config }).await?
     }
 
@@ -149,16 +149,16 @@ impl Store {
         self.send(|tx| Request::FindWorlds { tx }).await
     }
 
-    pub fn world_config(&self) -> WorldConfig {
+    pub fn world_config(&self) -> w::Config {
         if self.testing {
-            WorldConfig {
-                clock: WorldClock::manual(),
+            w::Config {
+                clock: w::Clock::manual(),
                 events: true,
                 seed: Some(Default::default()),
                 ..Default::default()
             }
         } else {
-            WorldConfig {
+            w::Config {
                 events: true,
                 ..Default::default()
             }
@@ -327,7 +327,7 @@ enum Request {
     CreateWorld {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<World>>,
-        config: WorldConfig,
+        config: w::Config,
     },
 
     FindWorlds {

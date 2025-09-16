@@ -195,7 +195,7 @@ async fn init(store: &Store, board: &Board) -> Result<(World, IVec2)> {
 
 async fn watch(
     board: &Board,
-    world: &w::Handle,
+    world: &w::World,
     finish: IVec2,
 ) -> Result<ControlFlow<()>> {
     let mut events = world.events()?;

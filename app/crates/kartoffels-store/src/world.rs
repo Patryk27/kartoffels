@@ -1,9 +1,7 @@
-mod entry;
 mod id;
 
-pub use self::entry::*;
 pub use self::id::*;
-use kartoffels_world::prelude::Handle as WorldHandle;
+use kartoffels_world::prelude as w;
 use std::ops::Deref;
 use std::sync::Arc;
 use tokio::sync::mpsc;
@@ -12,12 +10,12 @@ use tokio::task;
 #[derive(Clone, Debug)]
 pub struct World {
     id: WorldId,
-    entry: Arc<WorldEntry>,
+    entry: w::World,
     on_abandoned: Option<Arc<mpsc::Sender<WorldId>>>,
 }
 
 impl World {
-    pub(crate) fn new(id: WorldId, entry: Arc<WorldEntry>) -> Self {
+    pub(crate) fn new(id: WorldId, entry: w::World) -> Self {
         Self {
             id,
             entry,
@@ -36,10 +34,10 @@ impl World {
 }
 
 impl Deref for World {
-    type Target = WorldHandle;
+    type Target = w::World;
 
     fn deref(&self) -> &Self::Target {
-        &self.entry.handle
+        &self.entry
     }
 }
 

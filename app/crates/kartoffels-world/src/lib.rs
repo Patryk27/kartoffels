@@ -28,7 +28,7 @@ pub mod prelude {
         Config, EVENT_STREAM_CAPACITY, REQUEST_STREAM_CAPACITY,
     };
     pub use crate::events::{Event, EventEnvelope, EventStream};
-    pub use crate::handle::{CreateBotRequest, Handle, Request};
+    pub use crate::handle::{CreateBotRequest, Handle as World};
     pub use crate::map::{Map, MapBuilder, Tile, TileKind};
     pub use crate::object::{Object, ObjectId, ObjectKind};
     pub use crate::policy::Policy;

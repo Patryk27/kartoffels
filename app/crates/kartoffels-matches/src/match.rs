@@ -10,7 +10,7 @@ use tracing::{Span, error, info, instrument};
 #[derive(Clone, Debug)]
 pub struct Match {
     tx: mpsc::Sender<(Span, Request)>,
-    world: w::Handle,
+    world: w::World,
 }
 
 impl Match {

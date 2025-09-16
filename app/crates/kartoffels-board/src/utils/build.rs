@@ -11,7 +11,7 @@ use tracing::debug;
 pub async fn draw(
     store: &Store,
     ctrl: &Board,
-    world: &w::Handle,
+    world: &w::World,
     draw: impl AsyncFnOnce(ChaCha8Rng, w::MapBuilder) -> Result<w::Map>,
 ) -> Result<()> {
     let rng = {

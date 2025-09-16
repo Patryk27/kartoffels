@@ -176,7 +176,7 @@ async fn draw_entrance(map: &mut w::MapBuilder) {
     .await;
 }
 
-async fn watch(world: &w::Handle, timmy: w::BotId) -> Result<()> {
+async fn watch(world: &w::World, timmy: w::BotId) -> Result<()> {
     let mut events = world.events()?;
 
     loop {

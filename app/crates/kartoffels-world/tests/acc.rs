@@ -65,7 +65,7 @@ fn asserter(test: &str) -> Asserter {
     Asserter::new(Path::new("tests").join("acc").join(test))
 }
 
-trait HandleExt {
+trait WorldExt {
     fn snapshot(&self) -> impl Future<Output = Arc<Snapshot>>;
 
     fn assert(
@@ -81,7 +81,7 @@ trait HandleExt {
     ) -> impl Future<Output = ()>;
 }
 
-impl HandleExt for Handle {
+impl WorldExt for World {
     async fn snapshot(&self) -> Arc<Snapshot> {
         self.snapshots().next().await.unwrap()
     }
