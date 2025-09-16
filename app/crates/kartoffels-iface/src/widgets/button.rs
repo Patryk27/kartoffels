@@ -88,7 +88,7 @@ impl<'a, T> Button<'a, T> {
         self.options.len() == 1
     }
 
-    fn layout(&self, ui: &Ui<T>) -> Rect {
+    fn area(&self, ui: &Ui<T>) -> Rect {
         let width = self.width();
 
         let x = match self.align.unwrap_or_else(|| ui.dir.into()) {
@@ -199,7 +199,7 @@ impl<T> UiWidget<T> for &mut Button<'_, T> {
     type Response = ButtonResponse;
 
     fn render(self, ui: &mut Ui<T>) -> Self::Response {
-        let area = self.layout(ui);
+        let area = self.area(ui);
         let resp = self.response(ui, area);
         let (key_style, label_style) = self.style(ui, &resp);
 
@@ -277,6 +277,7 @@ fn key_name(key: KeyCode) -> Cow<'static, str> {
         KeyCode::Escape => Cow::Borrowed("esc"),
         KeyCode::UpArrow => Cow::Borrowed("↑"),
         KeyCode::DownArrow => Cow::Borrowed("↓"),
+        KeyCode::Meta => Cow::Borrowed(" "),
         key => unimplemented!("{:?}", key),
     }
 }
@@ -290,6 +291,7 @@ fn key_name_len(key: KeyCode) -> u16 {
         KeyCode::Escape => 3,
         KeyCode::UpArrow => 1,
         KeyCode::DownArrow => 1,
+        KeyCode::Meta => 1,
         key => unimplemented!("{:?}", key),
     }
 }

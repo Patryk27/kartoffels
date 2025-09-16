@@ -15,7 +15,7 @@ impl Size {
         ui.btn(
             format!("size: {}", this.label()),
             KeyCode::Char('s'),
-            |btn| btn.throwing(Event::FocusOn(Some(Focus::SandboxSize))),
+            |btn| btn.throwing(Event::FocusOn(Some(Focus::Size))),
         );
     }
 

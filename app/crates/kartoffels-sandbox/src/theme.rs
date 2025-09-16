@@ -13,7 +13,7 @@ impl Theme {
         ui.btn(
             format!("theme: {}", this.label()),
             KeyCode::Char('t'),
-            |btn| btn.throwing(Event::FocusOn(Some(Focus::SandboxTheme))),
+            |btn| btn.throwing(Event::FocusOn(Some(Focus::Theme))),
         );
     }
 

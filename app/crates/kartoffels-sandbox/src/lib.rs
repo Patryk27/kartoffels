@@ -131,8 +131,8 @@ impl View<'_> {
 
             height: match &self.focus {
                 None => 4,
-                Some(Focus::SandboxSize) => Size::height() + 2,
-                Some(Focus::SandboxTheme) => Theme::height() + 2,
+                Some(Focus::Size) => Size::height() + 2,
+                Some(Focus::Theme) => Theme::height() + 2,
             },
         }
     }
@@ -140,8 +140,8 @@ impl View<'_> {
     fn title(&self) -> &'static str {
         match &self.focus {
             None => "sandbox",
-            Some(Focus::SandboxSize) => "sandbox › choose-size",
-            Some(Focus::SandboxTheme) => "sandbox › choose-theme",
+            Some(Focus::Size) => "sandbox › choose-size",
+            Some(Focus::Theme) => "sandbox › choose-theme",
         }
     }
 
@@ -151,10 +151,10 @@ impl View<'_> {
                 Size::render_btn(ui, self.size);
                 Theme::render_btn(ui, self.theme);
             }
-            Some(Focus::SandboxSize) => {
+            Some(Focus::Size) => {
                 Size::render_form(ui);
             }
-            Some(Focus::SandboxTheme) => {
+            Some(Focus::Theme) => {
                 Theme::render_form(ui);
             }
         }
@@ -212,6 +212,6 @@ enum Event {
 
 #[derive(Debug, PartialEq, Eq)]
 enum Focus {
-    SandboxSize,
-    SandboxTheme,
+    Size,
+    Theme,
 }

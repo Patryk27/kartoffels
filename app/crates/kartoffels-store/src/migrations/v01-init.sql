@@ -39,14 +39,14 @@ create table match (
 
 create table match_queue (
     id string not null primary key,
-    match_id string not null,
+    match_mode string not null,
+    match_theme string not null,
     bot_id string not null,
     bot_src string not null,
-    foreign key (match_id) references match (id),
     foreign key (bot_id) references bot (id)
 );
 
-create unique index match_queue_entry on match_queue (match_id, bot_id);
+create unique index match_queue_entry on match_queue (match_mode, match_theme, bot_id);
 
 create table match_score (
     id string not null primary key,
