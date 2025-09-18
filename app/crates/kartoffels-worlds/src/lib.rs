@@ -47,7 +47,7 @@ impl Worlds {
         }
     }
 
-    #[instrument(skip(self))]
+    #[instrument(skip(self, config))]
     pub async fn create(&self, config: w::Config) -> Result<World> {
         let mut state = self.state.lock().await;
 
@@ -91,8 +91,16 @@ impl Worlds {
             move |id| {
                 if let Some(state) = state.upgrade() {
                     task::spawn(async move {
+                        let _ = state
+                            .lock()
+                            .await
+                            .worlds
+                            .remove(&id)
+                            .unwrap()
+                            .shutdown()
+                            .await;
+
                         debug!(?id, "world released");
-                        state.lock().await.worlds.remove(&id);
                     });
                 }
             }
