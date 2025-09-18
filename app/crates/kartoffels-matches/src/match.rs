@@ -9,6 +9,8 @@ use tracing::{Span, error, info, instrument};
 #[derive(Clone, Debug)]
 pub struct Match {
     tx: mpsc::Sender<(Span, Request)>,
+    mode: MatchMode,
+    theme: MatchTheme,
     world: w::World,
 }
 
@@ -16,7 +18,7 @@ impl Match {
     const ERR: &str = "match has crashed";
 
     #[instrument]
-    pub fn new(store: &Store, mode: MatchMode, theme: MatchTheme) -> Self {
+    pub fn new(mode: MatchMode, theme: MatchTheme) -> Self {
         info!("creating");
 
         let (tx, rx) = mpsc::channel(128);
@@ -42,7 +44,15 @@ impl Match {
             }
         });
 
-        Self { tx, world }
+        Self { tx, mode, theme, world }
+    }
+
+    pub fn mode(&self) -> MatchMode {
+        self.mode
+    }
+
+    pub fn theme(&self) -> MatchTheme {
+        self.theme
     }
 
     pub async fn ping(&self) -> Result<()> {

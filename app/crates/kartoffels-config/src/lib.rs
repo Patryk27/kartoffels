@@ -8,11 +8,16 @@ use tracing::{debug, instrument};
 #[derive(Clone, Debug)]
 pub struct Config {
     db: Database,
+    testing: bool,
 }
 
 impl Config {
-    pub fn new(db: Database) -> Self {
-        Self { db }
+    pub fn new(db: Database, testing: bool) -> Self {
+        Self { db, testing }
+    }
+
+    pub fn testing(&self) -> bool {
+        self.testing
     }
 
     #[instrument(skip(self))]

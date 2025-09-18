@@ -37,20 +37,25 @@ impl Sessions {
             }
         };
 
-        let tx = self.tx.clone();
+        Session::new(id, entry).on_drop({
+            let tx = self.tx.clone();
 
-        Session::new(id, entry).on_drop(|id| {
-            if let Some(tx) = tx.upgrade() {
-                task::spawn(async move {
-                    _ = tx
-                        .send((Span::none(), Request::CollectSession { id }))
-                        .await;
-                });
+            move |id| {
+                if let Some(tx) = tx.upgrade() {
+                    task::spawn(async move {
+                        _ = tx
+                            .send((
+                                Span::none(),
+                                Request::ReleaseSession { id },
+                            ))
+                            .await;
+                    });
+                }
             }
         })
     }
 
-    pub fn find(&self, id: impl Into<Option<SessionId>>) -> Vec<Session> {
+    pub fn find(&self, id: Option<SessionId>) -> Vec<Session> {
         if let Some(id) = id.into() {
             self.entries
                 .get(&id)

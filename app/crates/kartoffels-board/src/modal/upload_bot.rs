@@ -30,10 +30,10 @@ impl UploadBotModal {
         }
     }
 
-    pub fn render(&mut self, ui: &mut Ui<Event>, sess: &Session) {
+    pub fn render(&mut self, ui: &mut Ui<Event>, session: &Session) {
         match ui.ty {
             FrameType::Ssh => {
-                self.render_ssh(ui, sess);
+                self.render_ssh(ui, session);
             }
 
             FrameType::Web => {
@@ -44,7 +44,7 @@ impl UploadBotModal {
         }
 
         if self.interest.is_none() {
-            self.interest = Some(sess.with(|sess| sess.request_upload()));
+            self.interest = Some(session.with(|sess| sess.request_upload()));
         }
 
         if let Some(upload) = &mut self.interest
@@ -60,7 +60,7 @@ impl UploadBotModal {
         }
     }
 
-    fn render_ssh(&mut self, ui: &mut Ui<Event>, sess: &Session) {
+    fn render_ssh(&mut self, ui: &mut Ui<Event>, session: &Session) {
         if ui.key(KeyCode::Char('v'), Modifiers::CTRL) {
             self.alert = Some(Instant::now());
         }
@@ -80,7 +80,7 @@ impl UploadBotModal {
                 "alternatively, if your terminal doesn't support bracketed \
                  paste, use:",
             ),
-            Line::md(&format!("    ./build --upload {}", sess.id())),
+            Line::md(&format!("    ./build --upload {}", session.id())),
         ])
         .wrap(Wrap::default());
 
@@ -137,7 +137,7 @@ impl UploadBotModal {
                     .pressed
                 {
                     ui.throw(Event::Copy {
-                        payload: sess.id().to_string(),
+                        payload: session.id().to_string(),
                     });
                 }
             });

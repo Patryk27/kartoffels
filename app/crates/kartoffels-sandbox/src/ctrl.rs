@@ -1,9 +1,10 @@
 use crate::ThemeDef;
 use anyhow::Result;
-use kartoffels_board::{Board, Config, HelpMsg, HelpMsgEvent, utils};
+use kartoffels_board::{Board, BoardConfig, HelpMsg, HelpMsgEvent, utils};
+use kartoffels_config::Config;
 use kartoffels_iface::Msg;
-use kartoffels_store::Store;
 use kartoffels_world::prelude as w;
+use kartoffels_worlds::Worlds;
 use std::future;
 use std::sync::LazyLock;
 
@@ -33,7 +34,7 @@ static HELP: LazyLock<HelpMsg> = LazyLock::new(|| {
         .build()
 });
 
-const CONFIG: Config = Config {
+const CONFIG: BoardConfig = BoardConfig {
     enabled: true,
     hero_mode: false,
     sync_pause: true,
@@ -47,8 +48,13 @@ const CONFIG: Config = Config {
     can_upload_bots: true,
 };
 
-pub async fn run(store: &Store, theme: ThemeDef, board: Board) -> Result<()> {
-    init(store, theme, &board).await?;
+pub async fn run(
+    config: &Config,
+    worlds: &Worlds,
+    theme: ThemeDef,
+    board: Board,
+) -> Result<()> {
+    init(config, worlds, theme, &board).await?;
 
     board.set_config(CONFIG).await?;
     board.set_label(None).await?;
@@ -56,26 +62,31 @@ pub async fn run(store: &Store, theme: ThemeDef, board: Board) -> Result<()> {
     future::pending().await
 }
 
-async fn init(store: &Store, theme: ThemeDef, board: &Board) -> Result<()> {
+async fn init(
+    config: &Config,
+    worlds: &Worlds,
+    theme: ThemeDef,
+    board: &Board,
+) -> Result<()> {
     board.set_help(Some(&*HELP)).await?;
     board.set_config(CONFIG.disabled()).await?;
     board.set_label(Some("building".into())).await?;
 
-    let world = store
-        .create_world(w::Config {
+    let world = worlds
+        .create(w::Config {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: true,
                 max_alive_bots: MAX_BOTS,
                 max_queued_bots: MAX_BOTS as u16,
             },
-            ..store.world_config()
+            ..worlds.config()
         })
         .await?;
 
     board.visit(&world).await?;
 
-    utils::draw(store, board, &world, |mut rng, map| async move {
+    utils::draw(config, board, &world, |mut rng, map| async move {
         Ok(match theme {
             ThemeDef::Arena(arena) => arena.build(&mut rng, map).await,
             ThemeDef::Cave(cave) => cave.build(&mut rng, map).await,

@@ -8,16 +8,19 @@ pub(crate) use self::theme::*;
 pub(crate) use self::theme_def::*;
 use anyhow::Result;
 use glam::uvec2;
+use kartoffels_auth::Session;
+use kartoffels_config::Config;
 use kartoffels_iface::{Fade, Frame, Ui, UiWidget};
-use kartoffels_store::{Session, Store};
 use kartoffels_world::prelude as w;
+use kartoffels_worlds::Worlds;
 use ratatui::layout::Size as RSize;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub async fn run(
-    store: &Store,
-    sess: &Session,
+    config: &Config,
+    worlds: &Worlds,
+    session: &Session,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
@@ -32,10 +35,10 @@ pub async fn run(
         debug!("run()");
 
         if let Some(theme) =
-            main(store, frame, parent, fade_in, &mut size, &mut theme).await?
+            main(config, frame, parent, fade_in, &mut size, &mut theme).await?
         {
-            kartoffels_board::run(store, sess, frame, |game| {
-                ctrl::run(store, theme, game)
+            kartoffels_board::run(config, session, frame, |game| {
+                ctrl::run(config, worlds, theme, game)
             })
             .await?;
 
@@ -47,14 +50,14 @@ pub async fn run(
 }
 
 async fn main(
-    store: &Store,
+    config: &Config,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
     size: &mut Size,
     theme: &mut Theme,
 ) -> Result<Option<ThemeDef>> {
-    let mut fade = Fade::new(store, fade_in);
+    let mut fade = Fade::new(config, fade_in);
 
     let mut view = View {
         size,

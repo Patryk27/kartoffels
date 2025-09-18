@@ -12,7 +12,6 @@ use self::config::*;
 use anyhow::{Context, Result, anyhow};
 use clap::Parser;
 use indoc::indoc;
-use kartoffels_store::Store;
 use russh::keys::PrivateKey;
 use std::env;
 use std::net::SocketAddr;

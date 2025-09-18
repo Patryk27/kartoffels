@@ -13,10 +13,10 @@ impl ListSessionsCmd {
 
         table.add_row(row!["id", "role", "created-at"]);
 
-        for sess in ctxt.store.find_sessions(None).await? {
-            let id = sess.id();
+        for session in ctxt.store.find_sessions(None).await? {
+            let id = session.id();
 
-            sess.with(|sess| {
+            session.with(|sess| {
                 table.add_row(row![id, sess.role(), sess.created_at()]);
             });
         }

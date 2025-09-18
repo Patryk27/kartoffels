@@ -2,24 +2,27 @@ mod ctrl;
 mod end;
 
 use anyhow::Result;
+use kartoffels_config::Config;
 use kartoffels_iface::Frame;
-use kartoffels_store::{Session, Store};
+use kartoffels_auth::{Session};
+use kartoffels_worlds::Worlds;
 use tracing::debug;
 
 pub async fn run(
-    store: &Store,
-    sess: &Session,
+    config: &Config,
+    worlds: &Worlds,
+    session: &Session,
     frame: &mut Frame,
 ) -> Result<()> {
     debug!("run()");
 
-    let finished = kartoffels_board::run(store, sess, frame, |ctrl| {
-        ctrl::run(store, ctrl)
+    let finished = kartoffels_board::run(config, session, frame, |ctrl| {
+        ctrl::run(worlds, ctrl)
     })
     .await?;
 
     if finished.unwrap_or(false) {
-        end::run(store, frame).await?;
+        end::run(config, frame).await?;
     }
 
     Ok(())

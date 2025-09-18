@@ -1,5 +1,5 @@
 use super::{Modal, View};
-use crate::{Config, HelpMsgRef};
+use crate::{BoardConfig, HelpMsgRef};
 use anyhow::{Result, anyhow};
 use kartoffels_iface::{Frame, Msg, Ui, theme};
 use kartoffels_worlds::World;
@@ -47,7 +47,7 @@ impl Board {
         Ok(())
     }
 
-    pub async fn set_config(&self, config: Config) -> Result<()> {
+    pub async fn set_config(&self, config: BoardConfig) -> Result<()> {
         self.send(CtrlRequest::SetConfig(config)).await?;
 
         Ok(())
@@ -183,7 +183,7 @@ pub(super) enum CtrlRequest {
     Visit(World),
     Pause,
     Resume,
-    SetConfig(Config),
+    SetConfig(BoardConfig),
     SetModal(Option<Box<dyn FnMut(&mut Ui<()>) + Send>>),
     SetHelp(Option<HelpMsgRef>),
     SetLabel(Option<String>),

@@ -3,10 +3,11 @@ use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{IVec2, UVec2, ivec2, uvec2};
 use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_config::Config;
 use kartoffels_iface::{Msg, MsgBtn, MsgLine};
 use kartoffels_prefabs::DUMMY;
-use kartoffels_store::{Store, World};
 use kartoffels_world::prelude as w;
+use kartoffels_worlds::{World, Worlds};
 use ratatui::style::Stylize;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
@@ -60,7 +61,11 @@ const SIZE: UVec2 = uvec2(AREA.x + ENTRANCE_LEN, AREA.y);
 const TIMMY_POS: IVec2 = ivec2(1, 1);
 const SPAWN_POS: IVec2 = ivec2(35 + (ENTRANCE_LEN as i32), 17);
 
-fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
+fn run<'a>(
+    config: &'a Config,
+    worlds: &'a Worlds,
+    board: Board,
+) -> BoxFuture<'a, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -68,15 +73,15 @@ fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
 
         if *msg.answer() {
             msg.close().await?;
-            main(store, board).await
+            main(config, worlds, board).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(store: &Store, board: Board) -> Result<()> {
-    let (world, timmy) = init(store, &board).await?;
+async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
+    let (world, timmy) = init(config, worlds, &board).await?;
 
     watch(&world, timmy).await?;
 
@@ -86,20 +91,24 @@ async fn main(store: &Store, board: Board) -> Result<()> {
     Ok(())
 }
 
-async fn init(store: &Store, board: &Board) -> Result<(World, w::BotId)> {
+async fn init(
+    config: &Config,
+    worlds: &Worlds,
+    board: &Board,
+) -> Result<(World, w::BotId)> {
     board.set_help(Some(&*HELP_MSG)).await?;
     board.set_config(CONFIG.disabled()).await?;
     board.set_label(Some("building".into())).await?;
 
-    let world = store
-        .create_world(w::Config {
+    let world = worlds
+        .create(w::Config {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: false,
                 max_alive_bots: 2,
                 max_queued_bots: 1,
             },
-            ..store.world_config()
+            ..worlds.config()
         })
         .await?;
 
@@ -126,7 +135,7 @@ async fn init(store: &Store, board: &Board) -> Result<(World, w::BotId)> {
 
     // ---
 
-    utils::draw(store, board, &world, async |mut rng, mut map| {
+    utils::draw(config, board, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_borders(&mut map, AREA).await;

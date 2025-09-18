@@ -17,7 +17,7 @@ pub use self::spawn_bot::*;
 pub use self::upload_bot::*;
 use super::Event;
 use kartoffels_iface::{Backdrop, Ui};
-use kartoffels_store::Session;
+use kartoffels_auth::Session;
 use kartoffels_world::prelude as w;
 use termwiz::input::{KeyCode, Modifiers};
 
@@ -39,7 +39,7 @@ impl Modal {
     pub fn render(
         &mut self,
         ui: &mut Ui<Event>,
-        sess: &Session,
+        session: &Session,
         world: &w::Snapshot,
     ) {
         Backdrop::render(ui);
@@ -64,7 +64,7 @@ impl Modal {
                 this.render(ui);
             }
             Self::UploadBot(this) => {
-                this.render(ui, sess);
+                this.render(ui, session);
             }
 
             Self::Help(this) => {

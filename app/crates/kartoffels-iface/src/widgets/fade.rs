@@ -1,21 +1,22 @@
 use crate::{Ui, UiWidget};
+use kartoffels_config::Config;
 use ratatui::style::Color;
 use std::task::Poll;
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
 pub struct Fade<T> {
-    stage: Option<FadeStage<T>>,
     testing: bool,
+    stage: Option<FadeStage<T>>,
 }
 
 impl<T> Fade<T> {
-    pub fn new(testing: bool, fade_in: bool) -> Self {
+    pub fn new(config: &Config, fade_in: bool) -> Self {
         Self {
+            testing: config.testing(),
             stage: fade_in.then(|| FadeStage::FadingIn {
                 fade: FadeBackdrop::new(FadeDir::In),
             }),
-            testing,
         }
     }
 

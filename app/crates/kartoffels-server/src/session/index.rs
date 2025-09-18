@@ -6,14 +6,19 @@ use self::footer::*;
 use self::header::*;
 use self::menu::*;
 use anyhow::Result;
+use kartoffels_auth::Session;
+use kartoffels_config::Config;
 use kartoffels_iface::{Fade, Frame, UiWidget};
-use kartoffels_store::{Session, Store};
+use kartoffels_matches::Matches;
+use kartoffels_worlds::Worlds;
 use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
 
 pub async fn run(
-    store: &Store,
-    sess: &Session,
+    config: &Config,
+    matches: &Matches,
+    worlds: &Worlds,
+    session: &Session,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
@@ -22,24 +27,32 @@ pub async fn run(
     loop {
         debug!("run()");
 
-        match main(store, frame, parent, fade_in).await? {
+        match main(config, frame, parent, fade_in).await? {
             Event::Matches => {
-                kartoffels_matches::run(store, sess, frame, parent).await?;
+                kartoffels_matches::run(matches, frame, parent).await?;
+
                 fade_in = false;
             }
 
             Event::Challenges => {
-                kartoffels_challenges::run(store, sess, frame, parent).await?;
+                kartoffels_challenges::run(
+                    config, worlds, session, frame, parent,
+                )
+                .await?;
+
                 fade_in = false;
             }
 
             Event::Sandbox => {
-                kartoffels_sandbox::run(store, sess, frame, parent).await?;
+                kartoffels_sandbox::run(config, worlds, session, frame, parent)
+                    .await?;
                 fade_in = false;
             }
 
             Event::Tutorial => {
-                kartoffels_tutorial::run(store, sess, frame).await?;
+                kartoffels_tutorial::run(config, worlds, session, frame)
+                    .await?;
+
                 fade_in = true;
             }
 
@@ -51,12 +64,12 @@ pub async fn run(
 }
 
 async fn main(
-    store: &Store,
+    config: &Config,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
 ) -> Result<Event> {
-    let mut fade = Fade::new(store, fade_in);
+    let mut fade = Fade::new(config, fade_in);
 
     loop {
         let event = frame
@@ -98,7 +111,7 @@ async fn main(
                     menu.render(ui);
                 });
 
-                Footer::render(store, ui);
+                Footer::render(config, ui);
 
                 fade.render(ui);
             })

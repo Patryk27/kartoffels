@@ -22,9 +22,11 @@ use self::side::*;
 use anyhow::Result;
 use futures_util::FutureExt;
 use glam::{IVec2, UVec2};
+use kartoffels_auth::Session;
+use kartoffels_config::Config;
 use kartoffels_iface::{Clear, Fade, Frame, Ui, theme};
-use kartoffels_store::{Session, Store, World};
 use kartoffels_world::prelude as w;
+use kartoffels_worlds::World;
 use ratatui::layout::{Constraint, Layout};
 use std::ops::ControlFlow;
 use std::sync::Arc;
@@ -34,15 +36,15 @@ use tokio::sync::oneshot;
 use tracing::{debug, trace};
 
 pub async fn run<T>(
-    store: &Store,
-    sess: &Session,
+    config: &Config,
+    session: &Session,
     frame: &mut Frame,
     ctrl: impl AsyncFnOnce(Board) -> Result<T>,
 ) -> Result<Option<T>> {
     debug!("run()");
 
     let (tx, rx) = Board::new();
-    let mut view = Box::pin(main(store, sess, frame, rx));
+    let mut view = Box::pin(main(config, session, frame, rx));
     let ctrl = Box::pin(ctrl(tx));
 
     select! {
@@ -65,19 +67,19 @@ pub async fn run<T>(
 }
 
 async fn main(
-    store: &Store,
-    sess: &Session,
+    config: &Config,
+    session: &Session,
     frame: &mut Frame,
     mut ctrl: CtrlRx,
 ) -> Result<()> {
-    let mut fade = Fade::new(store, true);
+    let mut fade = Fade::new(config, true);
     let mut view = View::default();
 
     loop {
         let event = frame
             .render(|ui| {
-                view.tick(store);
-                view.render(ui, sess, store);
+                view.tick(config);
+                view.render(ui, session, config);
                 fade.render(ui);
             })
             .await?;
@@ -105,7 +107,7 @@ async fn main(
 struct View {
     bot: Option<JoinedBot>,
     camera: Camera,
-    config: Config,
+    config: BoardConfig,
     events: Option<w::EventStream>,
     help: Option<HelpMsgRef>,
     label: Option<(String, Instant)>,
@@ -120,20 +122,20 @@ struct View {
 }
 
 impl View {
-    fn tick(&mut self, store: &Store) {
+    fn tick(&mut self, config: &Config) {
         // If we're following a bot, adjust the camera to the bot's current
         // position - unless we're under test, in which case we don't want to
         // move the camera since that makes tests less reproducible.
         if let Some(bot) = &self.bot
             && bot.follow
             && let Some(bot) = self.snapshot.bots.alive.get(bot.id)
-            && !store.testing()
+            && !config.testing()
         {
             self.camera.look_at(bot.pos);
         }
     }
 
-    fn render(&mut self, ui: &mut Ui<Event>, sess: &Session, store: &Store) {
+    fn render(&mut self, ui: &mut Ui<Event>, session: &Session, config: &Config) {
         let [main_area, bottom_area] =
             Layout::vertical([Constraint::Fill(1), Constraint::Length(1)])
                 .areas(ui.area);
@@ -201,11 +203,11 @@ impl View {
                 });
             }
 
-            Overlay::render(ui, store, self);
+            Overlay::render(ui, config, self);
         });
 
         if let Some(modal) = &mut self.modal {
-            modal.render(ui, sess, &self.snapshot);
+            modal.render(ui, session, &self.snapshot);
         }
     }
 

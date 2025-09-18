@@ -1,6 +1,6 @@
 use anyhow::Result;
+use kartoffels_config::Config;
 use kartoffels_iface::{Clear, Fade, Frame, Msg, MsgBtn, MsgLine, theme};
-use kartoffels_store::Store;
 use ratatui::style::Stylize;
 use std::sync::LazyLock;
 
@@ -25,8 +25,8 @@ static MSG: LazyLock<Msg> = LazyLock::new(|| {
         .build()
 });
 
-pub async fn run(store: &Store, frame: &mut Frame) -> Result<()> {
-    let mut fade = Fade::new(store, true);
+pub async fn run(config: &Config, frame: &mut Frame) -> Result<()> {
+    let mut fade = Fade::new(config, true);
 
     loop {
         let event = frame

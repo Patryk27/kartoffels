@@ -7,7 +7,6 @@ use self::client::*;
 use self::server::*;
 use anyhow::Result;
 use itertools::Either;
-use kartoffels_store::Store;
 use russh::keys::PrivateKey;
 use russh::server::{Config, Server as _};
 use russh::{Preferred, SshId, compression};

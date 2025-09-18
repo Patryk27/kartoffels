@@ -1,5 +1,6 @@
+// TODO figure out a better name (conflicts with kartoffels_config)
 #[derive(Debug)]
-pub struct Config {
+pub struct BoardConfig {
     /// Whether the interface is enabled or not - when `false`, user can't do
     /// anything except using the `go back` button and interacting with modals.
     pub enabled: bool,
@@ -24,14 +25,14 @@ pub struct Config {
     pub can_upload_bots: bool,
 }
 
-impl Config {
+impl BoardConfig {
     pub fn disabled(mut self) -> Self {
         self.enabled = false;
         self
     }
 }
 
-impl Default for Config {
+impl Default for BoardConfig {
     fn default() -> Self {
         Self {
             enabled: true,

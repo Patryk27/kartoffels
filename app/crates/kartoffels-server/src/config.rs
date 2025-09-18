@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use kartoffels_store::Configurable;
+use kartoffels_config::Configurable;
 use rand::rngs::OsRng;
 use russh::keys::{Algorithm, PrivateKey, PublicKey};
 use serde::{Deserialize, Serialize};

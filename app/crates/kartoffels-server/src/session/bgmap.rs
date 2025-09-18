@@ -1,7 +1,7 @@
 use futures::FutureExt;
 use glam::{IVec2, UVec2, ivec2, uvec2};
+use kartoffels_config::Config;
 use kartoffels_iface::{Frame, Ui, UiWidget, theme};
-use kartoffels_store::Store;
 use kartoffels_world::prelude as w;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -19,8 +19,8 @@ pub struct BgMap {
 impl BgMap {
     const MAP_SIZE: UVec2 = uvec2(256, 256);
 
-    pub fn new(store: &Store, frame: &Frame) -> Self {
-        let stream = if store.testing() {
+    pub fn new(config: &Config, frame: &Frame) -> Self {
+        let stream = if config.testing() {
             watch::channel(Default::default()).1
         } else {
             STREAM.subscribe()

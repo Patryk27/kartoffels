@@ -3,7 +3,6 @@ mod session;
 use self::session::*;
 use anyhow::Result;
 use clap::Parser;
-use kartoffels_store::Store;
 use russh::server::Session;
 use russh::{ChannelId, CryptoVec};
 use std::fmt;
@@ -26,12 +25,12 @@ impl Cmd {
 pub struct CmdContext<'a> {
     pub store: &'a Store,
     pub chan: ChannelId,
-    pub sess: &'a mut Session,
+    pub session: &'a mut Session,
 }
 
 impl fmt::Write for CmdContext<'_> {
     fn write_str(&mut self, s: &str) -> fmt::Result {
-        self.sess
+        self.session
             .data(self.chan, CryptoVec::from(s.as_bytes()))
             .map_err(|_| fmt::Error)
     }

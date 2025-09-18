@@ -1,4 +1,4 @@
-use crate::session;
+use crate::session::{self, SessionContext};
 use anyhow::{Context, Result};
 use axum::extract::ws::{Message, WebSocket};
 use axum::extract::{ConnectInfo, State, WebSocketUpgrade};
@@ -9,7 +9,6 @@ use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
 use glam::uvec2;
 use kartoffels_iface::{Frame, FrameType, Stdin, StdinEvent, Stdout};
-use kartoffels_store::Store;
 use serde::Deserialize;
 use std::io::Write;
 use std::net::SocketAddr;
@@ -21,7 +20,7 @@ use tracing::{Instrument, info, info_span};
 pub async fn handle(
     socket: WebSocketUpgrade,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    State((store, shutdown)): State<(Store, CancellationToken)>,
+    State((ctxt, shutdown)): State<(SessionContext, CancellationToken)>,
 ) -> impl IntoResponse {
     let span = info_span!("http", %addr);
 
@@ -37,7 +36,7 @@ pub async fn handle(
         async move {
             info!("connection opened");
 
-            match main(store, shutdown, socket).await {
+            match main(ctxt, shutdown, socket).await {
                 Ok(()) => {
                     info!("connection closed");
                 }

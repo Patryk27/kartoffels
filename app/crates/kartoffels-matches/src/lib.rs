@@ -1,3 +1,5 @@
+#![allow(dead_code)] // TODO
+
 mod r#match;
 mod match_mode;
 mod match_theme;
@@ -8,38 +10,41 @@ pub(crate) use self::match_theme::*;
 use anyhow::Result;
 use chrono::{DateTime, Utc};
 use kartoffels_iface::{Frame, Ui, UiWidget};
-use r#match::Match;
 use ratatui::layout::Size;
+use std::sync::Arc;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Matches {
-    matches: Vec<Match>,
+    entries: Arc<Vec<Match>>,
 }
 
-pub async fn init(store: &Store) -> Matches {
-    let mut matches = Vec::new();
+impl Matches {
+    pub fn new() -> Self {
+        let mut entries = Vec::new();
 
-    for mode in MatchMode::all() {
-        for theme in MatchTheme::all() {
-            matches.push(Match::new(store, mode, theme));
+        for mode in MatchMode::all() {
+            for theme in MatchTheme::all() {
+                entries.push(Match::new(mode, theme));
+            }
+        }
+
+        Matches {
+            entries: Arc::new(entries),
         }
     }
-
-    Matches { matches }
 }
 
 pub async fn run(
-    store: &Store,
-    sess: &Session,
+    matches: &Matches,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
     loop {
         debug!("run()");
 
-        match main(store, sess, frame, parent).await? {
+        match main(matches, frame, parent).await? {
             Event::GoBack => {
                 return Ok(());
             }
@@ -56,12 +61,11 @@ pub async fn run(
 }
 
 async fn main(
-    store: &Store,
-    sess: &Session,
+    matches: &Matches,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<Event> {
-    let mut view = View::new(store, sess).await?;
+    let mut view = View::new(matches).await?;
 
     loop {
         let event = frame
@@ -113,8 +117,8 @@ struct View {
 }
 
 impl View {
-    async fn new(_store: &Store, _sess: &Session) -> Result<Self> {
-        let matches = MatchWidget::all();
+    async fn new(matches: &Matches) -> Result<Self> {
+        let matches = MatchWidget::new(matches);
 
         let mut size = matches
             .iter()
@@ -161,22 +165,18 @@ struct MatchWidget {
 }
 
 impl MatchWidget {
-    fn all() -> Vec<Self> {
-        let mut matches = Vec::new();
-
-        for mode in MatchMode::all() {
-            for theme in MatchTheme::all() {
-                matches.push(MatchWidget {
-                    mode,
-                    theme,
-                    best_bot: None,
-                    user_bot: None,
-                    next_round: Utc::now(),
-                });
-            }
-        }
-
+    fn new(matches: &Matches) -> Vec<Self> {
         matches
+            .entries
+            .iter()
+            .map(|mat| Self {
+                mode: mat.mode(),
+                theme: mat.theme(),
+                best_bot: None,
+                user_bot: None,
+                next_round: Utc::now(),
+            })
+            .collect()
     }
 
     fn size(&self) -> Size {

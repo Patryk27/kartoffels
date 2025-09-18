@@ -3,6 +3,7 @@ mod world;
 pub use self::world::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
+use kartoffels_config::Config;
 use kartoffels_utils::Id;
 use kartoffels_world::prelude as w;
 use std::collections::{HashMap, hash_map};
@@ -19,12 +20,12 @@ pub struct Worlds {
 impl Worlds {
     const ERR: &str = "world manager has crashed";
 
-    pub fn new(testing: bool, max_worlds: usize) -> Self {
+    pub fn new(config: &Config, max_worlds: usize) -> Self {
         let (tx, rx) = mpsc::channel(128);
 
         let this = Actor {
             tx: tx.downgrade(),
-            testing,
+            testing: config.testing(),
             max_worlds,
             next_id: Id::new(1),
             worlds: Default::default(),
@@ -36,7 +37,10 @@ impl Worlds {
             }
         });
 
-        Self { tx, testing }
+        Self {
+            tx,
+            testing: config.testing(),
+        }
     }
 
     pub fn config(&self) -> w::Config {
@@ -154,9 +158,7 @@ impl Actor {
 
         info!(?id, "world created");
 
-        let mut world = World::new(id, entry.clone());
-
-        world = world.on_drop({
+        let world = World::new(id, entry.clone()).on_drop({
             let tx = self.tx.clone();
 
             move |id| {

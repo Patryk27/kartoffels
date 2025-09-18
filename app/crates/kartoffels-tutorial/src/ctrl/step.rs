@@ -1,8 +1,8 @@
 use anyhow::Result;
 use glam::ivec2;
-use kartoffels_board::{Board, Config};
-use kartoffels_store::{Store, World};
+use kartoffels_board::{Board, BoardConfig};
 use kartoffels_world::prelude::{self as w, MapBuilder};
+use kartoffels_worlds::{World, Worlds};
 use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::SeedableRng;
 
@@ -14,9 +14,9 @@ pub struct TutorialCtxt {
 }
 
 impl TutorialCtxt {
-    pub async fn new(store: &Store, board: Board) -> Result<Self> {
+    pub async fn new(worlds: &Worlds, board: Board) -> Result<Self> {
         board
-            .set_config(Config {
+            .set_config(BoardConfig {
                 enabled: true,
                 hero_mode: true,
                 sync_pause: true,
@@ -39,8 +39,8 @@ impl TutorialCtxt {
                 .await
         };
 
-        let world = store
-            .create_world(w::Config {
+        let world = worlds
+            .create(w::Config {
                 clock: w::Clock::Normal,
                 map,
                 policy: w::Policy {
@@ -49,7 +49,7 @@ impl TutorialCtxt {
                     max_alive_bots: 16,
                     max_queued_bots: 16,
                 },
-                ..store.world_config()
+                ..worlds.config()
             })
             .await?;
 

@@ -5,10 +5,10 @@ use self::step::*;
 use self::steps::*;
 use anyhow::Result;
 use kartoffels_board::Board;
-use kartoffels_store::Store;
+use kartoffels_worlds::Worlds;
 
-pub async fn run(store: &Store, board: Board) -> Result<bool> {
-    let mut ctxt = TutorialCtxt::new(store, board).await?;
+pub async fn run(worlds: &Worlds, board: Board) -> Result<bool> {
+    let mut ctxt = TutorialCtxt::new(worlds, board).await?;
     let mut step = 1;
 
     loop {

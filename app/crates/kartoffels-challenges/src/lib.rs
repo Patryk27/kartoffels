@@ -4,15 +4,17 @@ mod personal_roomba;
 
 use anyhow::Result;
 use futures::future::BoxFuture;
-use kartoffels_board::{Board, Config};
+use kartoffels_auth::Session;
+use kartoffels_board::{Board, BoardConfig};
+use kartoffels_config::Config;
 use kartoffels_iface::{Fade, Frame, Ui, UiWidget};
-use kartoffels_store::{Session, Store};
+use kartoffels_worlds::Worlds;
 use ratatui::layout::Size;
 use ratatui::widgets::{Paragraph, Wrap};
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-const CONFIG: Config = Config {
+const CONFIG: BoardConfig = BoardConfig {
     enabled: true,
     hero_mode: true,
     sync_pause: true,
@@ -37,12 +39,13 @@ struct Challenge {
     name: &'static str,
     desc: &'static str,
     key: KeyCode,
-    run: fn(&Store, Board) -> BoxFuture<Result<()>>,
+    run: for<'a> fn(&'a Config, &'a Worlds, Board) -> BoxFuture<'a, Result<()>>,
 }
 
 pub async fn run(
-    store: &Store,
-    sess: &Session,
+    config: &Config,
+    worlds: &Worlds,
+    session: &Session,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
@@ -51,10 +54,10 @@ pub async fn run(
     loop {
         debug!("run()");
 
-        match main(store, frame, parent, fade_in).await? {
+        match main(config, frame, parent, fade_in).await? {
             Event::Play(challenge) => {
-                kartoffels_board::run(store, sess, frame, |game| {
-                    (challenge.run)(store, game)
+                kartoffels_board::run(config, session, frame, |game| {
+                    (challenge.run)(config, worlds, game)
                 })
                 .await?;
 
@@ -69,12 +72,12 @@ pub async fn run(
 }
 
 async fn main(
-    store: &Store,
+    config: &Config,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
 ) -> Result<Event> {
-    let mut fade = Fade::new(store, fade_in);
+    let mut fade = Fade::new(config, fade_in);
     let mut view = View::new();
 
     loop {

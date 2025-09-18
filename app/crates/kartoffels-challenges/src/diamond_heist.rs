@@ -4,10 +4,11 @@ use futures::future::BoxFuture;
 use glam::IVec2;
 use indoc::indoc;
 use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_config::Config;
 use kartoffels_iface::{Msg, MsgBtn, MsgLine};
 use kartoffels_prefabs::CHL_DIAMOND_HEIST_GUARD;
-use kartoffels_store::{Store, World};
 use kartoffels_world::prelude as w;
+use kartoffels_worlds::{World, Worlds};
 use ratatui::style::Stylize;
 use std::ops::ControlFlow;
 use std::sync::LazyLock;
@@ -79,7 +80,11 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
         .build()
 });
 
-fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
+fn run<'a>(
+    config: &'a Config,
+    worlds: &'a Worlds,
+    board: Board,
+) -> BoxFuture<'a, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -87,19 +92,19 @@ fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
 
         if *msg.answer() {
             msg.close().await?;
-            main(store, board).await
+            main(config, worlds, board).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(store: &Store, board: Board) -> Result<()> {
+async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
     let mut world;
     let mut finish;
 
     loop {
-        (world, finish) = init(store, &board).await?;
+        (world, finish) = init(config, worlds, &board).await?;
 
         match watch(&board, &world, finish).await? {
             ControlFlow::Continue(_) => {
@@ -116,20 +121,24 @@ async fn main(store: &Store, board: Board) -> Result<()> {
     Ok(())
 }
 
-async fn init(store: &Store, board: &Board) -> Result<(World, IVec2)> {
+async fn init(
+    config: &Config,
+    worlds: &Worlds,
+    board: &Board,
+) -> Result<(World, IVec2)> {
     board.set_help(Some(&*HELP_MSG)).await?;
     board.set_config(CONFIG).await?;
     board.set_label(Some("building".into())).await?;
 
-    let world = store
-        .create_world(w::Config {
+    let world = worlds
+        .create(w::Config {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: false,
                 max_alive_bots: 16,
                 max_queued_bots: 16,
             },
-            ..store.world_config()
+            ..worlds.config()
         })
         .await?;
 
@@ -159,7 +168,7 @@ async fn init(store: &Store, board: &Board) -> Result<(World, IVec2)> {
         .create_object(w::Object::new(w::ObjectKind::GEM), anchors.get('b'))
         .await?;
 
-    utils::draw(store, board, &world, async |mut rng, mut mapb| {
+    utils::draw(config, board, &world, async |mut rng, mut mapb| {
         mapb.reveal(&mut rng, map).await;
 
         Ok(mapb.commit())

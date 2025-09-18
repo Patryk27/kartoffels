@@ -1,5 +1,4 @@
 use super::AppClient;
-use kartoffels_store::Store;
 use russh::server::Server;
 use std::net::SocketAddr;
 use std::sync::Arc;

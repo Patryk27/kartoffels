@@ -5,8 +5,11 @@ mod index;
 use self::bgmap::BgMap;
 use anyhow::Result;
 use futures_util::FutureExt;
+use kartoffels_auth::{Auth, Session, UserPublicKey};
+use kartoffels_config::Config;
 use kartoffels_iface::{Abort, Frame};
-use kartoffels_store::{Session, Store, UserPublicKey};
+use kartoffels_matches::Matches;
+use kartoffels_worlds::Worlds;
 use std::panic::AssertUnwindSafe;
 use std::pin::pin;
 use tokio::select;
@@ -17,23 +20,33 @@ pub fn init() {
     BgMap::init();
 }
 
+#[derive(Clone, Debug)]
+pub struct SessionContext {
+    pub auth: Auth,
+    pub config: Config,
+    pub matches: Matches,
+    pub worlds: Worlds,
+}
+
 pub async fn run(
-    store: Store,
+    ctxt: SessionContext,
     mut frame: Frame,
     shutdown: CancellationToken,
     key: Option<UserPublicKey>,
 ) -> Result<()> {
     _ = frame.init().await;
 
-    let sess = store.authorize(key).await?;
+    let session = ctxt.auth.login(key).await?;
 
     let result = {
-        let sess = main(&store, &sess, &mut frame);
-        let sess = AssertUnwindSafe(sess).catch_unwind();
-        let sess = pin!(sess);
+        let session =
+            main(&ctxt.config, &ctxt.matches, &ctxt.worlds, &session, &mut frame);
+
+        let session = AssertUnwindSafe(session).catch_unwind();
+        let session = pin!(session);
 
         select! {
-            result = sess => Some(result),
+            result = session => Some(result),
             _ = shutdown.cancelled() => None,
         }
     };
@@ -67,11 +80,17 @@ pub async fn run(
     Ok(())
 }
 
-async fn main(store: &Store, sess: &Session, frame: &mut Frame) -> Result<()> {
-    let bg = BgMap::new(store, frame);
+async fn main(
+    config: &Config,
+    matches: &Matches,
+    worlds: &Worlds,
+    session: &Session,
+    frame: &mut Frame,
+) -> Result<()> {
+    let bg = BgMap::new(config, frame);
 
     loop {
-        match index::run(store, sess, frame, &bg).await {
+        match index::run(config, matches, worlds, session, frame, &bg).await {
             Ok(_) => {
                 return Ok(());
             }

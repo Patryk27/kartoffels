@@ -1,7 +1,7 @@
 use crate::Board;
 use anyhow::{Error, Result};
+use kartoffels_config::Config;
 use kartoffels_iface::theme;
-use kartoffels_store::Store;
 use kartoffels_world::prelude as w;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -9,13 +9,13 @@ use tokio::{time, try_join};
 use tracing::debug;
 
 pub async fn draw(
-    store: &Store,
+    config: &Config,
     ctrl: &Board,
     world: &w::World,
     draw: impl AsyncFnOnce(ChaCha8Rng, w::MapBuilder) -> Result<w::Map>,
 ) -> Result<()> {
     let rng = {
-        let seed = if store.testing() {
+        let seed = if config.testing() {
             Default::default()
         } else {
             rand::random()
@@ -29,8 +29,9 @@ pub async fn draw(
     let (map, mut rx) = w::MapBuilder::new();
     let map = (draw)(rng, map);
 
-    if store.testing() {
+    if config.testing() {
         drop(rx);
+
         world.set_map(map.await?).await?;
 
         return Ok(());

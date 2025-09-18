@@ -1,10 +1,10 @@
 use super::Cmd;
 use super::cmds::CmdContext;
 use crate::config::ServerAdminKeys;
+use crate::session::SessionContext;
 use anyhow::{Context, Error, Result, anyhow};
 use clap::Parser;
 use kartoffels_iface::ErrorExt;
-use kartoffels_store::Store;
 use russh::keys::PublicKey;
 use russh::server::{Auth, Handler, Msg, Session};
 use russh::{Channel, ChannelId, CryptoVec, Pty};
@@ -13,19 +13,19 @@ use tracing::{Span, info, info_span, warn};
 
 #[derive(Debug)]
 pub struct AppClient {
-    store: Store,
+    ctxt: SessionContext,
     auth: bool,
     span: Span,
 }
 
 impl AppClient {
-    pub fn new(store: Store, addr: String) -> Self {
+    pub fn new(ctxt: SessionContext, addr: String) -> Self {
         let span = info_span!("ssh", %addr);
 
         info!(parent: &span, "connection opened");
 
         Self {
-            store,
+            ctxt,
             auth: false,
             span,
         }
@@ -111,7 +111,7 @@ impl Handler for AppClient {
         &mut self,
         chan: ChannelId,
         data: &[u8],
-        sess: &mut Session,
+        session: &mut Session,
     ) -> Result<()> {
         assert!(self.auth);
 
@@ -138,25 +138,25 @@ impl Handler for AppClient {
             cmd.run(&mut CmdContext {
                 store: &self.store,
                 chan,
-                sess,
+                session,
             })
             .await?
         };
 
         match result {
             Ok(_) => {
-                sess.exit_status_request(chan, 0)?;
-                sess.close(chan)?;
+                session.exit_status_request(chan, 0)?;
+                session.close(chan)?;
             }
 
             Err(err) => {
-                sess.data(
+                session.data(
                     chan,
                     CryptoVec::from(err.to_fmt_string().to_lowercase()),
                 )?;
 
-                sess.exit_status_request(chan, exit_code as u32)?;
-                sess.close(chan)?;
+                session.exit_status_request(chan, exit_code as u32)?;
+                session.close(chan)?;
             }
         }
 

@@ -1,7 +1,6 @@
 use super::AppChannel;
 use anyhow::{Context, Error, Result, anyhow};
 use glam::uvec2;
-use kartoffels_store::Store;
 use russh::keys::PublicKey;
 use russh::server::{Auth, Handler, Msg, Response, Session};
 use russh::{Channel, ChannelId, MethodKind, MethodSet, Pty};

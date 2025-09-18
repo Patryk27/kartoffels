@@ -3,9 +3,10 @@ use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{UVec2, ivec2, uvec2};
 use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_config::Config;
 use kartoffels_iface::{Msg, MsgBtn, MsgLine, theme};
-use kartoffels_store::{Store, World};
 use kartoffels_world::prelude as w;
+use kartoffels_worlds::{World, Worlds};
 use ratatui::style::Stylize;
 use std::ops::ControlFlow;
 use std::sync::LazyLock;
@@ -61,7 +62,11 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
 
 const SIZE: UVec2 = uvec2(41, 21);
 
-fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
+fn run<'a>(
+    config: &'a Config,
+    worlds: &'a Worlds,
+    board: Board,
+) -> BoxFuture<'a, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -69,18 +74,18 @@ fn run(store: &Store, board: Board) -> BoxFuture<'_, Result<()>> {
 
         if *msg.answer() {
             msg.close().await?;
-            main(store, board).await
+            main(config, worlds, board).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(store: &Store, board: Board) -> Result<()> {
-    let (world, mut flags) = init(store, &board).await?;
+async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
+    let (world, mut flags) = init(config, worlds, &board).await?;
 
     while let ControlFlow::Continue(_) = watch(&board, &world).await? {
-        flags = reset(store, &board, &world, Some(flags)).await?;
+        flags = reset(config, &board, &world, Some(flags)).await?;
     }
 
     board.sync(world.version()).await?;
@@ -90,22 +95,23 @@ async fn main(store: &Store, board: Board) -> Result<()> {
 }
 
 async fn init(
-    store: &Store,
+    config: &Config,
+    worlds: &Worlds,
     board: &Board,
 ) -> Result<(World, Vec<w::ObjectId>)> {
     board.set_help(Some(&*HELP_MSG)).await?;
     board.set_config(CONFIG.disabled()).await?;
     board.set_label(Some("building".into())).await?;
 
-    let world = store
-        .create_world(w::Config {
+    let world = worlds
+        .create(w::Config {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: false,
                 max_alive_bots: 1,
                 max_queued_bots: 1,
             },
-            ..store.world_config()
+            ..worlds.config()
         })
         .await?;
 
@@ -113,7 +119,7 @@ async fn init(
 
     // ---
 
-    utils::draw(store, board, &world, async |mut rng, mut map| {
+    utils::draw(config, board, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_maze(&mut rng, &mut map, SIZE, SIZE.as_ivec2() / 2).await;
@@ -123,7 +129,7 @@ async fn init(
     })
     .await?;
 
-    let flags = reset(store, board, &world, None).await?;
+    let flags = reset(config, board, &world, None).await?;
 
     // ---
 
@@ -135,7 +141,7 @@ async fn init(
 }
 
 async fn reset(
-    store: &Store,
+    config: &Config,
     board: &Board,
     world: &w::World,
     flags: Option<Vec<w::ObjectId>>,
@@ -152,7 +158,7 @@ async fn reset(
 
     for x in [0, SIZE.x as i32 - 1] {
         for y in [0, SIZE.y as i32 - 1] {
-            if !store.testing() {
+            if !config.testing() {
                 time::sleep(theme::FRAME_TIME * 15).await;
             }
 

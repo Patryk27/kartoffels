@@ -1,7 +1,7 @@
 use super::CmdContext;
 use anyhow::Result;
 use clap::Parser;
-use kartoffels_store::{SessionId, SessionRole};
+use kartoffels_auth::{SessionId, SessionRole};
 use kartoffels_utils::Id;
 use std::fmt::Write;
 

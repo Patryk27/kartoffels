@@ -1,5 +1,5 @@
+use kartoffels_config::Config;
 use kartoffels_iface::{Ui, theme};
-use kartoffels_store::Store;
 use ratatui::layout::Rect;
 use ratatui::style::Stylize;
 use ratatui::text::Span;
@@ -15,8 +15,8 @@ static TEXT: LazyLock<String> = LazyLock::new(|| {
 pub struct Footer;
 
 impl Footer {
-    pub fn render<T>(store: &Store, ui: &mut Ui<T>) {
-        let text = if store.testing() { "localhost" } else { &*TEXT };
+    pub fn render<T>(config: &Config, ui: &mut Ui<T>) {
+        let text = if config.testing() { "localhost" } else { &*TEXT };
 
         let area = Rect {
             x: ui.area.width - text.len() as u16,

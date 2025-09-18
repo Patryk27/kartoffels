@@ -287,8 +287,8 @@ impl TestContext {
         self.stdin.send(WsMessage::Binary(payload)).await.unwrap();
     }
 
-    pub async fn upload_bot_http(&mut self, sess: SessionId, src: &[u8]) {
-        let url = format!("http://{}/sessions/{sess}/bots", self.http_addr);
+    pub async fn upload_bot_http(&mut self, session: SessionId, src: &[u8]) {
+        let url = format!("http://{}/sessions/{session}/bots", self.http_addr);
 
         reqwest::Client::new()
             .post(url)

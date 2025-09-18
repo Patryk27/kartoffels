@@ -7,10 +7,13 @@ authors.workspace = true
 [dependencies]
 anyhow.workspace = true
 glam.workspace = true
+kartoffels-auth.workspace = true
 kartoffels-board.workspace = true
+kartoffels-config.workspace = true
 kartoffels-iface.workspace = true
 kartoffels-prefabs.workspace = true
 kartoffels-world.workspace = true
+kartoffels-worlds.workspace = true
 rand_chacha.workspace = true
 ratatui.workspace = true
 termwiz.workspace = true

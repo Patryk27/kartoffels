@@ -41,11 +41,8 @@ impl Auth {
     }
 
     #[instrument(skip(self))]
-    pub async fn authorize(
-        &self,
-        key: Option<UserPublicKey>,
-    ) -> Result<Session> {
-        self.send(|tx| Request::Authorize { tx, key }).await?
+    pub async fn login(&self, key: Option<UserPublicKey>) -> Result<Session> {
+        self.send(|tx| Request::Login { tx, key }).await?
     }
 
     #[instrument(skip(self))]
@@ -103,11 +100,11 @@ impl Actor {
 
             async {
                 match request {
-                    Request::Authorize { tx, key } => {
-                        _ = tx.send(self.authorize(key).await);
+                    Request::Login { tx, key } => {
+                        _ = tx.send(self.login(key).await);
                     }
-                    Request::FindSessions { .. } => {
-                        todo!();
+                    Request::FindSessions { tx, id } => {
+                        _ = tx.send(self.find_sessions(id));
                     }
                     Request::ReleaseSession { id } => {
                         self.release_session(id);
@@ -119,11 +116,8 @@ impl Actor {
         }
     }
 
-    async fn authorize(
-        &mut self,
-        key: Option<UserPublicKey>,
-    ) -> Result<Session> {
-        info!(?key, "authorizing user");
+    async fn login(&mut self, key: Option<UserPublicKey>) -> Result<Session> {
+        info!(?key, "logging-in");
 
         let id = if let Some(key) = key {
             Some(self.users.get_or_insert(&key)?)
@@ -138,6 +132,10 @@ impl Actor {
         Ok(self.sessions.create(id))
     }
 
+    fn find_sessions(&self, id: Option<SessionId>) -> Vec<Session> {
+        self.sessions.find(id)
+    }
+
     fn release_session(&mut self, id: SessionId) {
         debug!(?id, "session released");
 
@@ -148,7 +146,7 @@ impl Actor {
 #[derive(Derivative)]
 #[derivative(Debug)]
 enum Request {
-    Authorize {
+    Login {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<Session>>,
         key: Option<UserPublicKey>,
