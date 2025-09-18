@@ -1,10 +1,8 @@
-use derivative::Derivative;
 use kartoffels_utils::Id;
 use serde::Deserialize;
 use std::fmt;
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Derivative, Deserialize)]
-#[derivative(Debug = "transparent")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
 pub struct SessionId(Id);
 
 impl SessionId {

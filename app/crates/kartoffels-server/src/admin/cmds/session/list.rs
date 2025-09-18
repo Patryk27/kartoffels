@@ -13,7 +13,7 @@ impl ListSessionsCmd {
 
         table.add_row(row!["id", "user-id", "user-role", "created-at"]);
 
-        for session in ctxt.system.auth.find_sessions(None).await? {
+        for session in ctxt.system.auth.find_sessions(None).await {
             let id = session.id();
 
             session.with(|sess| {

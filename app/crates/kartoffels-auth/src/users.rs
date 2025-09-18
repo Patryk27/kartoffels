@@ -21,7 +21,7 @@ impl Users {
         &self,
         key: &UserPublicKey,
     ) -> Result<(UserId, UserRole)> {
-        debug!("get_or_insert()");
+        debug!("looking for user");
 
         self.db.with(|db| {
             let user: Option<(UserId, UserRole)> = db
@@ -54,7 +54,7 @@ impl Users {
 
     #[instrument(skip(self))]
     pub fn touch(&self, id: UserId) -> Result<()> {
-        debug!("touch()");
+        debug!("updating user's visited-at");
 
         self.db.with(|db| {
             db.execute(

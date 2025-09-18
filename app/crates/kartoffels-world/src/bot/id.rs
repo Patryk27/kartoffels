@@ -1,5 +1,4 @@
 use anyhow::Error;
-use derivative::Derivative;
 use kartoffels_utils::Id;
 use rand::Rng;
 use rand::distributions::Standard;
@@ -9,9 +8,8 @@ use std::fmt;
 use std::str::FromStr;
 
 #[derive(
-    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Derivative,
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize,
 )]
-#[derivative(Debug = "transparent")]
 pub struct BotId(Id);
 
 impl BotId {

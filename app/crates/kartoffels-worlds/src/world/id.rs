@@ -1,9 +1,7 @@
-use derivative::Derivative;
 use kartoffels_utils::Id;
 use std::fmt;
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Derivative)]
-#[derivative(Debug = "transparent")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct WorldId(Id);
 
 impl WorldId {

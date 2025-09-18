@@ -58,7 +58,7 @@ impl Config {
 
     #[instrument(skip(db))]
     fn get_raw(db: &mut Connection, key: &str) -> Result<Option<String>> {
-        debug!("get_raw()");
+        debug!("reading config");
 
         db.query_one("select value from config where key = ?", [key], |row| {
             row.get(0)
@@ -69,7 +69,7 @@ impl Config {
 
     #[instrument(skip(db, value))]
     fn set_raw(db: &mut Connection, key: &str, value: &str) -> Result<()> {
-        debug!("set_raw()");
+        debug!("writing config");
 
         db.execute(
             "insert into config (key, value) values (?, ?)",

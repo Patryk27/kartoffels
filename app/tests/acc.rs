@@ -301,14 +301,7 @@ impl TestContext {
     }
 
     pub async fn world(&self) -> World {
-        self.system
-            .worlds
-            .list()
-            .await
-            .unwrap()
-            .into_iter()
-            .next()
-            .unwrap()
+        self.system.worlds.list().await.into_iter().next().unwrap()
     }
 
     pub async fn session(&self) -> Session {
@@ -316,7 +309,6 @@ impl TestContext {
             .auth
             .find_sessions(None)
             .await
-            .unwrap()
             .into_iter()
             .next()
             .unwrap()

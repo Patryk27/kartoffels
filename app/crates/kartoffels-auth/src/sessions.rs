@@ -1,26 +1,22 @@
-use crate::{Request, Session, SessionEntry, SessionId, UserId, UserRole};
+use crate::{Session, SessionEntry, SessionId, State, UserId, UserRole};
 use parking_lot::Mutex;
 use std::collections::{HashMap, hash_map};
-use std::sync::Arc;
-use tokio::sync::mpsc;
+use std::sync::{Arc, Weak};
+use tokio::sync::Mutex as TokioMutex;
 use tokio::task;
-use tracing::{Span, info};
+use tracing::{debug, info};
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Sessions {
-    tx: mpsc::WeakSender<(Span, Request)>,
     entries: HashMap<SessionId, Arc<Mutex<SessionEntry>>>,
 }
 
 impl Sessions {
-    pub fn new(tx: mpsc::WeakSender<(Span, Request)>) -> Self {
-        Self {
-            tx,
-            entries: Default::default(),
-        }
-    }
-
-    pub fn create(&mut self, user: Option<(UserId, UserRole)>) -> Session {
+    pub fn create(
+        &mut self,
+        user: Option<(UserId, UserRole)>,
+        state: Weak<TokioMutex<State>>,
+    ) -> Session {
         let (id, entry) = {
             loop {
                 let id = SessionId::new(rand::random());
@@ -38,17 +34,11 @@ impl Sessions {
         };
 
         Session::new(id, entry).on_drop({
-            let tx = self.tx.clone();
-
             move |id| {
-                if let Some(tx) = tx.upgrade() {
+                if let Some(state) = state.upgrade() {
                     task::spawn(async move {
-                        _ = tx
-                            .send((
-                                Span::none(),
-                                Request::ReleaseSession { id },
-                            ))
-                            .await;
+                        debug!(?id, "state released");
+                        state.lock().await.sessions.remove(id);
                     });
                 }
             }

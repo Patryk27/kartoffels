@@ -1,4 +1,3 @@
-use derivative::Derivative;
 use kartoffels_utils::Id;
 use serde::Serialize;
 use std::fmt;
@@ -37,9 +36,8 @@ impl ObjectKind {
 }
 
 #[derive(
-    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Derivative,
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize,
 )]
-#[derivative(Debug = "transparent")]
 pub struct ObjectId(pub(crate) Id);
 
 impl ObjectId {
