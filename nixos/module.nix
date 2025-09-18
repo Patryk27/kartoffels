@@ -24,7 +24,7 @@ in
 
         store = mkOption {
           type = types.str;
-          default = "/var/lib/kartoffels";
+          default = "/var/lib/kartoffels/store.db";
         };
 
         debug = mkOption {
