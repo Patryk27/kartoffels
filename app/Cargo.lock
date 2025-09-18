@@ -1684,7 +1684,6 @@ dependencies = [
  "futures-util",
  "kartoffels-prefabs",
  "kartoffels-server",
- "kartoffels-store",
  "kartoffels-toolbox",
  "kartoffels-utils",
  "kartoffels-world",
@@ -1699,6 +1698,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartoffels-auth"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "derivative",
+ "kartoffels-database",
+ "kartoffels-utils",
+ "parking_lot",
+ "rusqlite",
+ "serde",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "kartoffels-board"
 version = "0.7.0"
 dependencies = [
@@ -1706,10 +1722,11 @@ dependencies = [
  "base64",
  "futures-util",
  "glam",
+ "kartoffels-auth",
  "kartoffels-iface",
  "kartoffels-prefabs",
- "kartoffels-store",
  "kartoffels-world",
+ "kartoffels-worlds",
  "ordinal",
  "rand 0.8.5",
  "rand_chacha 0.3.1",
@@ -1730,11 +1747,22 @@ dependencies = [
  "kartoffels-board",
  "kartoffels-iface",
  "kartoffels-prefabs",
- "kartoffels-store",
  "kartoffels-world",
  "ratatui",
  "termwiz",
  "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "kartoffels-config"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "kartoffels-database",
+ "rusqlite",
+ "serde",
+ "serde_json",
  "tracing",
 ]
 
@@ -1760,6 +1788,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartoffels-database"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "derivative",
+ "futures-util",
+ "itertools 0.14.0",
+ "kartoffels-utils",
+ "kartoffels-world",
+ "parking_lot",
+ "rand 0.8.5",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "kartoffels-iface"
 version = "0.7.0"
 dependencies = [
@@ -1768,7 +1817,6 @@ dependencies = [
  "glam",
  "indoc",
  "itertools 0.14.0",
- "kartoffels-store",
  "kartoffels-world",
  "ratatui",
  "termwiz",
@@ -1784,7 +1832,6 @@ dependencies = [
  "chrono",
  "derivative",
  "kartoffels-iface",
- "kartoffels-store",
  "kartoffels-world",
  "ratatui",
  "termwiz",
@@ -1808,7 +1855,6 @@ dependencies = [
  "glam",
  "kartoffels-board",
  "kartoffels-iface",
- "kartoffels-store",
  "kartoffels-world",
  "ratatui",
  "termwiz",
@@ -1833,7 +1879,6 @@ dependencies = [
  "kartoffels-iface",
  "kartoffels-matches",
  "kartoffels-sandbox",
- "kartoffels-store",
  "kartoffels-tutorial",
  "kartoffels-utils",
  "kartoffels-world",
@@ -1853,27 +1898,6 @@ dependencies = [
  "tower-http",
  "tracing",
  "tracing-subscriber",
-]
-
-[[package]]
-name = "kartoffels-store"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "chrono",
- "derivative",
- "futures-util",
- "itertools 0.14.0",
- "kartoffels-utils",
- "kartoffels-world",
- "parking_lot",
- "rand 0.8.5",
- "rusqlite",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "uuid",
 ]
 
 [[package]]
@@ -1901,7 +1925,6 @@ dependencies = [
  "kartoffels-board",
  "kartoffels-iface",
  "kartoffels-prefabs",
- "kartoffels-store",
  "kartoffels-world",
  "rand_chacha 0.3.1",
  "ratatui",
@@ -1950,6 +1973,19 @@ dependencies = [
  "test-case",
  "tokio",
  "tokio-stream",
+ "tracing",
+]
+
+[[package]]
+name = "kartoffels-worlds"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "derivative",
+ "kartoffels-utils",
+ "kartoffels-world",
+ "rand 0.8.5",
+ "tokio",
  "tracing",
 ]
 

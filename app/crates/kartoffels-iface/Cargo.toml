@@ -10,7 +10,6 @@ bytes.workspace = true
 glam.workspace = true
 indoc.workspace = true
 itertools.workspace = true
-kartoffels-store.workspace = true
 kartoffels-world.workspace = true
 ratatui.workspace = true
 termwiz.workspace = true

@@ -12,17 +12,12 @@ pub struct SessionEntry {
 }
 
 impl SessionEntry {
-    pub fn new(testing: bool, user: Option<UserId>) -> Self {
+    pub fn new(user: Option<UserId>) -> Self {
         Self {
             user,
             role: SessionRole::User,
             upload: None,
-
-            created_at: if testing {
-                "2018-01-01T12:00:00Z".parse().unwrap()
-            } else {
-                Utc::now()
-            },
+            created_at: Utc::now(),
         }
     }
 

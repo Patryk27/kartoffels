@@ -26,6 +26,14 @@ impl Id {
     pub fn get(self) -> u64 {
         self.0.into()
     }
+
+    pub fn fetch_inc(&mut self) -> Self {
+        let this = *self;
+
+        self.0 = self.0.checked_add(1).unwrap();
+
+        this
+    }
 }
 
 impl Distribution<Id> for Standard {

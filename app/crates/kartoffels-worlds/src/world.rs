@@ -1,17 +1,19 @@
 mod id;
 
 pub use self::id::*;
+use derivative::Derivative;
 use kartoffels_world::prelude as w;
 use std::ops::Deref;
 use std::sync::Arc;
-use tokio::sync::mpsc;
-use tokio::task;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Derivative)]
+#[derivative(Debug)]
 pub struct World {
     id: WorldId,
     entry: w::World,
-    on_abandoned: Option<Arc<mpsc::Sender<WorldId>>>,
+
+    #[derivative(Debug = "ignore")]
+    on_drop: Option<Arc<Box<dyn FnOnce(WorldId) + Send + Sync>>>,
 }
 
 impl World {
@@ -19,7 +21,7 @@ impl World {
         Self {
             id,
             entry,
-            on_abandoned: None,
+            on_drop: None,
         }
     }
 
@@ -27,8 +29,11 @@ impl World {
         self.id
     }
 
-    pub(crate) fn on_abandoned(mut self, tx: mpsc::Sender<WorldId>) -> Self {
-        self.on_abandoned = Some(Arc::new(tx));
+    pub(crate) fn on_drop(
+        mut self,
+        f: impl FnOnce(WorldId) + Send + Sync + 'static,
+    ) -> Self {
+        self.on_drop = Some(Arc::new(Box::new(f)));
         self
     }
 }
@@ -43,14 +48,10 @@ impl Deref for World {
 
 impl Drop for World {
     fn drop(&mut self) {
-        if let Some(tx) = self.on_abandoned.take()
-            && let Ok(tx) = Arc::try_unwrap(tx)
+        if let Some(f) = self.on_drop.take()
+            && let Some(f) = Arc::into_inner(f)
         {
-            let id = self.id;
-
-            task::spawn(async move {
-                _ = tx.send(id).await;
-            });
+            f(self.id);
         }
     }
 }

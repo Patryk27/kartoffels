@@ -2,7 +2,7 @@ use super::{Modal, View};
 use crate::{Config, HelpMsgRef};
 use anyhow::{Result, anyhow};
 use kartoffels_iface::{Frame, Msg, Ui, theme};
-use kartoffels_store::World;
+use kartoffels_worlds::World;
 use std::time::Instant;
 use tokio::sync::{mpsc, oneshot};
 use tokio::time;
@@ -14,7 +14,7 @@ pub struct Board {
 }
 
 impl Board {
-    const ERR: &'static str = "board has crashed";
+    const ERR: &str = "board has crashed";
 
     pub(super) fn new() -> (Self, CtrlRx) {
         let (tx, rx) = mpsc::channel(4);

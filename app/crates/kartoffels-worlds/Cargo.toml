@@ -1,0 +1,17 @@
+[package]
+name = "kartoffels-worlds"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+derivative.workspace = true
+kartoffels-utils.workspace = true
+kartoffels-world.workspace = true
+rand.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

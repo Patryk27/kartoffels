@@ -1,5 +1,5 @@
 [package]
-name = "kartoffels-store"
+name = "kartoffels-database"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true

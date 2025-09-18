@@ -19,7 +19,7 @@ pub struct Handle {
 }
 
 impl Handle {
-    pub(crate) const ERR: &'static str = "world has crashed";
+    pub(crate) const ERR: &str = "world has crashed";
 
     pub(crate) fn new(shared: SharedHandle) -> Self {
         Self {

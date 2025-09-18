@@ -8,18 +8,26 @@ pub(crate) use self::match_theme::*;
 use anyhow::Result;
 use chrono::{DateTime, Utc};
 use kartoffels_iface::{Frame, Ui, UiWidget};
-use kartoffels_store::{Session, Store};
 use r#match::Match;
 use ratatui::layout::Size;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-pub async fn init(store: &Store) {
+#[derive(Debug)]
+pub struct Matches {
+    matches: Vec<Match>,
+}
+
+pub async fn init(store: &Store) -> Matches {
+    let mut matches = Vec::new();
+
     for mode in MatchMode::all() {
         for theme in MatchTheme::all() {
-            Match::new(mode, theme, store);
+            matches.push(Match::new(store, mode, theme));
         }
     }
+
+    Matches { matches }
 }
 
 pub async fn run(

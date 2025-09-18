@@ -12,7 +12,6 @@ indoc.workspace = true
 kartoffels-board.workspace = true
 kartoffels-iface.workspace = true
 kartoffels-prefabs.workspace = true
-kartoffels-store.workspace = true
 kartoffels-world.workspace = true
 ratatui.workspace = true
 termwiz.workspace = true

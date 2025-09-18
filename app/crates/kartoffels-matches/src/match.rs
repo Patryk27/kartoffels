@@ -1,7 +1,6 @@
 use crate::{MatchMode, MatchTheme};
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
-use kartoffels_store::Store;
 use kartoffels_world::prelude as w;
 use tokio::sync::{mpsc, oneshot};
 use tokio::{select, task};
@@ -14,10 +13,10 @@ pub struct Match {
 }
 
 impl Match {
-    const ERR: &'static str = "match has crashed";
+    const ERR: &str = "match has crashed";
 
     #[instrument]
-    pub fn new(mode: MatchMode, theme: MatchTheme, store: &Store) -> Self {
+    pub fn new(store: &Store, mode: MatchMode, theme: MatchTheme) -> Self {
         info!("creating");
 
         let (tx, rx) = mpsc::channel(128);
@@ -38,7 +37,7 @@ impl Match {
         task::spawn({
             async move {
                 if let Err(err) = main(mode, theme, rx).await {
-                    error!(?mode, ?theme, "match crashed: {err:?}");
+                    error!(?mode, ?theme, ?err, "match crashed");
                 }
             }
         });

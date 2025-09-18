@@ -1,5 +1,4 @@
 use crate::{Ui, UiWidget};
-use kartoffels_store::Store;
 use ratatui::style::Color;
 use std::task::Poll;
 use std::time::{Duration, Instant};
@@ -11,12 +10,12 @@ pub struct Fade<T> {
 }
 
 impl<T> Fade<T> {
-    pub fn new(store: &Store, fade_in: bool) -> Self {
+    pub fn new(testing: bool, fade_in: bool) -> Self {
         Self {
             stage: fade_in.then(|| FadeStage::FadingIn {
                 fade: FadeBackdrop::new(FadeDir::In),
             }),
-            testing: store.testing(),
+            testing,
         }
     }
 

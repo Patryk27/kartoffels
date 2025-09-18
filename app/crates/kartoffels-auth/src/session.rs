@@ -2,21 +2,22 @@ mod entry;
 mod id;
 mod role;
 
-use crate::UserId;
-
 pub use self::entry::*;
 pub use self::id::*;
 pub use self::role::*;
+use crate::UserId;
+use derivative::Derivative;
 use parking_lot::Mutex;
 use std::sync::Arc;
-use tokio::sync::mpsc;
-use tokio::task;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Derivative)]
+#[derivative(Debug)]
 pub struct Session {
     id: SessionId,
     entry: Arc<Mutex<SessionEntry>>,
-    on_abandoned: Option<Arc<mpsc::Sender<SessionId>>>,
+
+    #[derivative(Debug = "ignore")]
+    on_drop: Option<Arc<Box<dyn FnOnce(SessionId) + Send + Sync>>>,
 }
 
 impl Session {
@@ -24,7 +25,7 @@ impl Session {
         Self {
             id,
             entry,
-            on_abandoned: None,
+            on_drop: None,
         }
     }
 
@@ -40,22 +41,21 @@ impl Session {
         f(&mut self.entry.lock())
     }
 
-    pub(crate) fn on_abandoned(mut self, tx: mpsc::Sender<SessionId>) -> Self {
-        self.on_abandoned = Some(Arc::new(tx));
+    pub(crate) fn on_drop(
+        mut self,
+        f: impl FnOnce(SessionId) + Send + Sync + 'static,
+    ) -> Self {
+        self.on_drop = Some(Arc::new(Box::new(f)));
         self
     }
 }
 
 impl Drop for Session {
     fn drop(&mut self) {
-        if let Some(tx) = self.on_abandoned.take()
-            && let Ok(tx) = Arc::try_unwrap(tx)
+        if let Some(f) = self.on_drop.take()
+            && let Some(f) = Arc::into_inner(f)
         {
-            let id = self.id;
-
-            task::spawn(async move {
-                _ = tx.send(id).await;
-            });
+            f(self.id);
         }
     }
 }
