@@ -1800,19 +1800,10 @@ version = "0.7.0"
 dependencies = [
  "anyhow",
  "chrono",
- "derivative",
- "futures-util",
- "itertools 0.14.0",
- "kartoffels-utils",
- "kartoffels-world",
  "parking_lot",
- "rand 0.8.5",
  "rusqlite",
- "serde",
- "serde_json",
  "tokio",
  "tracing",
- "uuid",
 ]
 
 [[package]]
