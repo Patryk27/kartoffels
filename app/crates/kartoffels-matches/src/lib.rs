@@ -21,6 +21,7 @@ pub struct Matches {
 }
 
 impl Matches {
+    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         let mut entries = Vec::new();
 
@@ -30,7 +31,7 @@ impl Matches {
             }
         }
 
-        Matches {
+        Self {
             entries: Arc::new(entries),
         }
     }
@@ -229,7 +230,7 @@ impl MatchWidget {
                     }
                 };
 
-                btn.help(format!("next round in ..."))
+                btn.help("next round in ...")
             });
         });
     }

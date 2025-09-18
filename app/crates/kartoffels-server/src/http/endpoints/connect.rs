@@ -1,4 +1,4 @@
-use crate::session::{self, SessionContext};
+use crate::{System, session};
 use anyhow::{Context, Result};
 use axum::extract::ws::{Message, WebSocket};
 use axum::extract::{ConnectInfo, State, WebSocketUpgrade};
@@ -20,7 +20,7 @@ use tracing::{Instrument, info, info_span};
 pub async fn handle(
     socket: WebSocketUpgrade,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    State((ctxt, shutdown)): State<(SessionContext, CancellationToken)>,
+    State((system, shutdown)): State<(System, CancellationToken)>,
 ) -> impl IntoResponse {
     let span = info_span!("http", %addr);
 
@@ -36,7 +36,7 @@ pub async fn handle(
         async move {
             info!("connection opened");
 
-            match main(ctxt, shutdown, socket).await {
+            match main(system, shutdown, socket).await {
                 Ok(()) => {
                     info!("connection closed");
                 }
@@ -50,7 +50,7 @@ pub async fn handle(
 }
 
 async fn main(
-    store: Store,
+    system: System,
     shutdown: CancellationToken,
     mut socket: WebSocket,
 ) -> Result<()> {
@@ -61,7 +61,7 @@ async fn main(
     let frame = create_frame(socket, hello).context("couldn't create frame")?;
 
     // TODO generate random public key in js and store it into local storage (?)
-    session::run(store, frame, shutdown, None).await?;
+    session::run(system, frame, shutdown, None).await?;
 
     Ok(())
 }

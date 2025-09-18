@@ -119,17 +119,17 @@ impl Actor {
     async fn login(&mut self, key: Option<UserPublicKey>) -> Result<Session> {
         info!(?key, "logging-in");
 
-        let id = if let Some(key) = key {
+        let user = if let Some(key) = key {
             Some(self.users.get_or_insert(&key)?)
         } else {
             None
         };
 
-        if let Some(id) = id {
+        if let Some((id, _)) = user {
             self.users.touch(id)?;
         }
 
-        Ok(self.sessions.create(id))
+        Ok(self.sessions.create(user))
     }
 
     fn find_sessions(&self, id: Option<SessionId>) -> Vec<Session> {

@@ -7,6 +7,7 @@ create table user (
     id string not null primary key,
     key string not null,
     name string not null,
+    role string not null,
     created_at datetime not null,
     visited_at datetime,
     deleted_at datetime

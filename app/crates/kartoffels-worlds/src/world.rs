@@ -12,6 +12,7 @@ pub struct World {
     id: WorldId,
     entry: w::World,
 
+    #[allow(clippy::type_complexity)]
     #[derivative(Debug = "ignore")]
     on_drop: Option<Arc<Box<dyn FnOnce(WorldId) + Send + Sync>>>,
 }

@@ -1,36 +1,29 @@
-use super::SessionRole;
-use crate::UserId;
+use crate::{UserId, UserRole};
 use chrono::{DateTime, Utc};
 use tokio::sync::oneshot;
 
 #[derive(Debug)]
 pub struct SessionEntry {
-    user: Option<UserId>,
-    role: SessionRole,
+    user: Option<(UserId, UserRole)>,
     upload: Option<oneshot::Sender<Vec<u8>>>,
     created_at: DateTime<Utc>,
 }
 
 impl SessionEntry {
-    pub fn new(user: Option<UserId>) -> Self {
+    pub fn new(user: Option<(UserId, UserRole)>) -> Self {
         Self {
             user,
-            role: SessionRole::User,
             upload: None,
             created_at: Utc::now(),
         }
     }
 
-    pub fn user(&self) -> Option<UserId> {
-        self.user
+    pub fn user_id(&self) -> Option<UserId> {
+        Some(self.user?.0)
     }
 
-    pub fn role(&self) -> SessionRole {
-        self.role
-    }
-
-    pub fn role_mut(&mut self) -> &mut SessionRole {
-        &mut self.role
+    pub fn user_role(&self) -> UserRole {
+        self.user.map(|(_, role)| role).unwrap_or_default()
     }
 
     pub fn created_at(&self) -> DateTime<Utc> {

@@ -5,6 +5,7 @@ mod server;
 use self::client::*;
 use self::cmds::*;
 use self::server::*;
+use crate::System;
 use anyhow::Result;
 use itertools::Either;
 use russh::SshId;
@@ -19,7 +20,7 @@ use tracing::info;
 
 pub async fn start(
     socket: TcpListener,
-    store: Store,
+    system: System,
     shutdown: CancellationToken,
     key: PrivateKey,
 ) -> Result<()> {
@@ -40,7 +41,7 @@ pub async fn start(
 
     info!("ready");
 
-    let mut server = AppServer::new(store);
+    let mut server = AppServer::new(system);
     let server = server.run_on_socket(config, &socket);
     let shutdown = shutdown.cancelled();
 

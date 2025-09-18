@@ -1,5 +1,6 @@
 mod endpoints;
 
+use crate::System;
 use anyhow::Result;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
@@ -13,7 +14,7 @@ use tracing::info;
 
 pub async fn start(
     socket: TcpListener,
-    store: Store,
+    system: System,
     shutdown: CancellationToken,
 ) -> Result<()> {
     info!(addr = ?socket.local_addr()?, "starting");
@@ -35,7 +36,7 @@ pub async fn start(
                 "/sessions/{id}/bots",
                 post(endpoints::create_session_bot::handle),
             )
-            .with_state((store, shutdown.clone()))
+            .with_state((system, shutdown.clone()))
             .layer(cors)
             .layer(trace)
             .layer(limit)

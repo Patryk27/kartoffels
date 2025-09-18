@@ -5,6 +5,7 @@ mod server;
 use self::channel::*;
 use self::client::*;
 use self::server::*;
+use crate::System;
 use anyhow::Result;
 use itertools::Either;
 use russh::keys::PrivateKey;
@@ -21,7 +22,7 @@ use tracing::info;
 
 pub async fn start(
     socket: TcpListener,
-    store: Store,
+    system: System,
     shutdown: CancellationToken,
     key: PrivateKey,
 ) -> Result<()> {
@@ -50,8 +51,7 @@ pub async fn start(
     info!("ready");
 
     let clients = Arc::new(AtomicUsize::new(0));
-
-    let mut server = AppServer::new(store, shutdown.clone(), clients.clone());
+    let mut server = AppServer::new(system, shutdown.clone(), clients.clone());
     let server = server.run_on_socket(config, &socket);
     let shutdown = shutdown.cancelled();
 

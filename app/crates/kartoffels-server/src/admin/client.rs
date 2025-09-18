@@ -1,7 +1,6 @@
 use super::Cmd;
 use super::cmds::CmdContext;
-use crate::config::ServerAdminKeys;
-use crate::session::SessionContext;
+use crate::{ServerAdminKeys, System};
 use anyhow::{Context, Error, Result, anyhow};
 use clap::Parser;
 use kartoffels_iface::ErrorExt;
@@ -13,19 +12,19 @@ use tracing::{Span, info, info_span, warn};
 
 #[derive(Debug)]
 pub struct AppClient {
-    ctxt: SessionContext,
+    system: System,
     auth: bool,
     span: Span,
 }
 
 impl AppClient {
-    pub fn new(ctxt: SessionContext, addr: String) -> Self {
+    pub fn new(system: System, addr: String) -> Self {
         let span = info_span!("ssh", %addr);
 
         info!(parent: &span, "connection opened");
 
         Self {
-            ctxt,
+            system,
             auth: false,
             span,
         }
@@ -48,7 +47,7 @@ impl Handler for AppClient {
         public_key: &PublicKey,
     ) -> Result<Auth> {
         let key = public_key.fingerprint(Default::default()).to_string();
-        let admins = self.store.get_config::<ServerAdminKeys>().await?;
+        let admins = self.system.config.get::<ServerAdminKeys>()?;
 
         if let Some(admins) = admins
             && admins.contains(public_key)
@@ -109,7 +108,7 @@ impl Handler for AppClient {
 
     async fn exec_request(
         &mut self,
-        chan: ChannelId,
+        channel: ChannelId,
         data: &[u8],
         session: &mut Session,
     ) -> Result<()> {
@@ -136,8 +135,8 @@ impl Handler for AppClient {
             })?;
 
             cmd.run(&mut CmdContext {
-                store: &self.store,
-                chan,
+                system: &self.system,
+                channel,
                 session,
             })
             .await?
@@ -145,18 +144,18 @@ impl Handler for AppClient {
 
         match result {
             Ok(_) => {
-                session.exit_status_request(chan, 0)?;
-                session.close(chan)?;
+                session.exit_status_request(channel, 0)?;
+                session.close(channel)?;
             }
 
             Err(err) => {
                 session.data(
-                    chan,
+                    channel,
                     CryptoVec::from(err.to_fmt_string().to_lowercase()),
                 )?;
 
-                session.exit_status_request(chan, exit_code as u32)?;
-                session.close(chan)?;
+                session.exit_status_request(channel, exit_code as u32)?;
+                session.close(channel)?;
             }
         }
 

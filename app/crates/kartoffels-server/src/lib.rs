@@ -3,24 +3,25 @@
 
 mod config;
 mod session;
+mod system;
 
 pub mod admin;
 pub mod http;
 pub mod ssh;
 
-use self::config::*;
-use anyhow::{Context, Result, anyhow};
+pub(crate) use self::config::*;
+pub use self::system::*;
+use anyhow::Result;
 use clap::Parser;
 use indoc::indoc;
 use russh::keys::PrivateKey;
 use std::env;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::time::Duration;
 use tokio::net::TcpListener;
-use tokio::{select, signal, time, try_join};
+use tokio::{select, signal, try_join};
 use tokio_util::sync::CancellationToken;
-use tracing::{error, info, instrument, warn};
+use tracing::{error, info, warn};
 use tracing_subscriber::fmt;
 
 const LOGO: &str = indoc! {r#"
@@ -102,26 +103,24 @@ impl Cmd {
 
         session::init();
 
-        let store =
-            Store::new(Some(&self.store), false)
-                .await
-                .with_context(|| {
-                    format!("couldn't open store at `{}`", self.store.display())
-                })?;
-
+        let system = System::new(Some(&self.store))?;
         let shutdown = CancellationToken::new();
-        let key = self.key(&store).await?;
+
+        let key = system
+            .config
+            .get_or_insert(ServerPrivateKey::new)
+            .await?
+            .parse()?;
 
         let result = {
             let admin =
-                self.admin(store.clone(), shutdown.clone(), key.clone());
+                self.admin(system.clone(), shutdown.clone(), key.clone());
 
-            let http = self.http(store.clone(), shutdown.clone());
-            let ssh = self.ssh(store.clone(), shutdown.clone(), key.clone());
-            let watchdog = self.watchdog(&store, &shutdown);
-            let terminate = self.terminate(&store, &shutdown);
+            let http = self.http(system.clone(), shutdown.clone());
+            let ssh = self.ssh(system, shutdown.clone(), key.clone());
+            let terminate = self.terminate(&shutdown);
 
-            try_join!(admin, http, ssh, watchdog, terminate)
+            try_join!(admin, http, ssh, terminate)
         };
 
         match result {
@@ -135,26 +134,14 @@ impl Cmd {
                 error!(?err, "whoopsie");
                 error!("shutting down");
 
-                if let Err(err) = store.close().await {
-                    warn!(?err, "couldn't close store");
-                }
-
                 Err(err)
             }
         }
     }
 
-    #[instrument(skip_all)]
-    async fn key(&self, store: &Store) -> Result<PrivateKey> {
-        store
-            .get_config_or_insert(ServerPrivateKey::new)
-            .await?
-            .parse()
-    }
-
     async fn admin(
         &self,
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
         key: PrivateKey,
     ) -> Result<()> {
@@ -164,12 +151,12 @@ impl Cmd {
 
         let socket = TcpListener::bind(addr).await?;
 
-        admin::start(socket, store, shutdown, key).await
+        admin::start(socket, system, shutdown, key).await
     }
 
     async fn http(
         &self,
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
     ) -> Result<()> {
         let Some(addr) = self.http else {
@@ -178,12 +165,12 @@ impl Cmd {
 
         let socket = TcpListener::bind(addr).await?;
 
-        http::start(socket, store, shutdown).await
+        http::start(socket, system, shutdown).await
     }
 
     async fn ssh(
         &self,
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
         key: PrivateKey,
     ) -> Result<()> {
@@ -193,37 +180,10 @@ impl Cmd {
 
         let socket = TcpListener::bind(addr).await?;
 
-        ssh::start(socket, store, shutdown, key).await
+        ssh::start(socket, system, shutdown, key).await
     }
 
-    async fn watchdog(
-        &self,
-        store: &Store,
-        shutdown: &CancellationToken,
-    ) -> Result<()> {
-        let task = async {
-            loop {
-                time::timeout(Duration::from_secs(10), store.ping())
-                    .await
-                    .map_err(|_| anyhow!("timed out"))
-                    .flatten()
-                    .context("couldn't ping store")?;
-
-                time::sleep(Duration::from_secs(10)).await;
-            }
-        };
-
-        select! {
-            result = task => result,
-            _ = shutdown.cancelled() => Ok(())
-        }
-    }
-
-    async fn terminate(
-        &self,
-        store: &Store,
-        shutdown: &CancellationToken,
-    ) -> Result<()> {
+    async fn terminate(&self, shutdown: &CancellationToken) -> Result<()> {
         let ctrl_c = async {
             signal::ctrl_c()
                 .await
@@ -251,7 +211,6 @@ impl Cmd {
         };
 
         shutdown.cancel();
-        store.close().await?;
 
         Ok(())
     }

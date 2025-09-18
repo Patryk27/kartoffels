@@ -1,4 +1,4 @@
-use crate::{UserId, UserPublicKey};
+use crate::{UserId, UserPublicKey, UserRole};
 use anyhow::Result;
 use chrono::Utc;
 use kartoffels_database::Database;
@@ -17,32 +17,38 @@ impl Users {
 
     // TODO handle deleted_at
     #[instrument(skip(self))]
-    pub fn get_or_insert(&self, key: &UserPublicKey) -> Result<UserId> {
+    pub fn get_or_insert(
+        &self,
+        key: &UserPublicKey,
+    ) -> Result<(UserId, UserRole)> {
         debug!("get_or_insert()");
 
         self.db.with(|db| {
-            let id: Option<UserId> = db
-                .query_one("select id from user where key = ?", (key,), |row| {
-                    row.get(0)
-                })
+            let user: Option<(UserId, UserRole)> = db
+                .query_one(
+                    "select id, role from user where key = ?",
+                    (key,),
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
                 .optional()?;
 
-            if let Some(id) = id {
-                return Ok(id);
+            if let Some((id, role)) = user {
+                return Ok((id, role));
             }
 
             let id = UserId::new();
             let name = format!("user-{id:?}"); // TODO use a dictionary randomizer
+            let role = UserRole::default();
 
             info!(?id, ?name, "creating user");
 
             db.execute(
-                "insert into user (id, key, name, created_at) \
-                 values (?, ?, ?, ?)",
-                (id, key, name, Utc::now()),
+                "insert into user (id, key, name, role, created_at) \
+                 values (?, ?, ?, ?, ?)",
+                (id, key, name, role, Utc::now()),
             )?;
 
-            Ok(id)
+            Ok((id, role))
         })
     }
 

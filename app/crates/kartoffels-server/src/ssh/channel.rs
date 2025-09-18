@@ -1,8 +1,8 @@
-use crate::session;
+use crate::{System, session};
 use anyhow::{Result, anyhow};
 use glam::UVec2;
+use kartoffels_auth::UserPublicKey;
 use kartoffels_iface::{Frame, FrameType, StdinEvent};
-use kartoffels_auth::{UserPublicKey};
 use russh::ChannelId;
 use russh::keys::PublicKey;
 use russh::server::{Handle as SessionHandle, Session};
@@ -20,9 +20,9 @@ pub struct AppChannel {
 #[derive(Debug)]
 enum AppChannelState {
     AwaitingPty {
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
-        key: Option<PublicKey>,
+        key: Box<Option<PublicKey>>,
     },
 
     Ready {
@@ -33,18 +33,18 @@ enum AppChannelState {
 impl AppChannel {
     pub fn new(
         id: ChannelId,
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
         key: Option<PublicKey>,
         span: &Span,
     ) -> Self {
         let state = AppChannelState::AwaitingPty {
-            store,
+            system,
             shutdown,
-            key,
+            key: Box::new(key),
         };
 
-        let span = info_span!(parent: span, "chan", %id);
+        let span = info_span!(parent: span, "channel", %id);
 
         info!(parent: &span, "channel opened");
 
@@ -71,7 +71,7 @@ impl AppChannel {
         session: &mut Session,
     ) -> Result<()> {
         let AppChannelState::AwaitingPty {
-            store,
+            system,
             shutdown,
             key,
         } = &mut self.state
@@ -79,7 +79,7 @@ impl AppChannel {
             return Err(anyhow!("pty has been already allocated"));
         };
 
-        let store = store.clone();
+        let system = system.clone();
         let shutdown = shutdown.clone();
         let handle = session.handle();
 
@@ -92,7 +92,7 @@ impl AppChannel {
             Self::create_frame(handle.clone(), id, size, self.span.clone())?;
 
         task::spawn(
-            session::run(store, term, shutdown, key)
+            session::run(system, term, shutdown, key)
                 .instrument(self.span.clone()),
         );
 

@@ -12,8 +12,10 @@ use avt::Vt;
 use base64::Engine;
 use flate2::read::GzDecoder;
 use futures_util::{Sink, SinkExt, Stream, StreamExt};
-use kartoffels_store::{Session, SessionId, Store, World};
+use kartoffels_auth::{Session, SessionId};
+use kartoffels_server::System;
 use kartoffels_utils::Asserter;
+use kartoffels_worlds::World;
 use russh::keys::ssh_key::PublicKey;
 use russh::keys::ssh_key::rand_core::OsRng;
 use russh::keys::{Algorithm, PrivateKey};
@@ -40,7 +42,7 @@ type Stdin = Box<dyn Sink<WsMessage, Error = WsError> + Unpin>;
 type Stdout = Box<dyn Stream<Item = Result<WsMessage, WsError>> + Unpin>;
 
 struct TestContext {
-    store: Store,
+    system: System,
     admin_addr: SocketAddr,
     admin_server: JoinHandle<Result<()>>,
     http_addr: SocketAddr,
@@ -67,19 +69,19 @@ impl TestContext {
             .with_test_writer()
             .try_init();
 
-        let store = Store::new(None, true).await.unwrap();
+        let system = System::new(None).unwrap();
         let shutdown = CancellationToken::new();
         let key = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
 
         let (admin_addr, admin_server) =
-            Self::start_admin_server(store.clone(), shutdown.clone(), key)
+            Self::start_admin_server(system.clone(), shutdown.clone(), key)
                 .await;
 
         let (http_addr, http_server, stdin, stdout) =
-            Self::start_http_server(cols, rows, store.clone(), shutdown).await;
+            Self::start_http_server(cols, rows, system.clone(), shutdown).await;
 
         Self {
-            store,
+            system,
             admin_addr,
             admin_server,
             http_addr,
@@ -91,7 +93,7 @@ impl TestContext {
     }
 
     async fn start_admin_server(
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
         key: PrivateKey,
     ) -> (SocketAddr, JoinHandle<Result<()>>) {
@@ -99,7 +101,7 @@ impl TestContext {
         let addr = socket.local_addr().unwrap();
 
         let server = task::spawn(kartoffels_server::admin::start(
-            socket, store, shutdown, key,
+            socket, system, shutdown, key,
         ));
 
         (addr, server)
@@ -108,16 +110,14 @@ impl TestContext {
     async fn start_http_server(
         cols: usize,
         rows: usize,
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
     ) -> (SocketAddr, JoinHandle<Result<()>>, Stdin, Stdout) {
         let socket = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
         let addr = socket.local_addr().unwrap();
 
         let server = task::spawn(kartoffels_server::http::start(
-            socket,
-            store.clone(),
-            shutdown,
+            socket, system, shutdown,
         ));
 
         let client = time::timeout(Duration::from_secs(1), async move {
@@ -301,8 +301,9 @@ impl TestContext {
     }
 
     pub async fn world(&self) -> World {
-        self.store
-            .find_worlds()
+        self.system
+            .worlds
+            .list()
             .await
             .unwrap()
             .into_iter()
@@ -311,7 +312,8 @@ impl TestContext {
     }
 
     pub async fn session(&self) -> Session {
-        self.store
+        self.system
+            .auth
             .find_sessions(None)
             .await
             .unwrap()

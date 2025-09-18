@@ -135,7 +135,12 @@ impl View {
         }
     }
 
-    fn render(&mut self, ui: &mut Ui<Event>, session: &Session, config: &Config) {
+    fn render(
+        &mut self,
+        ui: &mut Ui<Event>,
+        session: &Session,
+        config: &Config,
+    ) {
         let [main_area, bottom_area] =
             Layout::vertical([Constraint::Fill(1), Constraint::Length(1)])
                 .areas(ui.area);

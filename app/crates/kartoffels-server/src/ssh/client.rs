@@ -1,4 +1,5 @@
 use super::AppChannel;
+use crate::System;
 use anyhow::{Context, Error, Result, anyhow};
 use glam::uvec2;
 use russh::keys::PublicKey;
@@ -12,7 +13,7 @@ use tracing::{Span, debug, info, info_span};
 
 #[derive(Debug)]
 pub struct AppClient {
-    store: Store,
+    system: System,
     shutdown: CancellationToken,
     clients: Arc<AtomicUsize>,
     key: Option<PublicKey>,
@@ -22,7 +23,7 @@ pub struct AppClient {
 
 impl AppClient {
     pub fn new(
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
         clients: Arc<AtomicUsize>,
         addr: String,
@@ -35,7 +36,7 @@ impl AppClient {
 
         Self {
             span,
-            store,
+            system,
             clients,
             key: None,
             shutdown,
@@ -95,7 +96,7 @@ impl Handler for AppClient {
     ) -> Result<bool> {
         let app_channel = AppChannel::new(
             channel.id(),
-            self.store.clone(),
+            self.system.clone(),
             self.shutdown.clone(),
             self.key.clone(),
             &self.span,

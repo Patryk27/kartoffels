@@ -2,10 +2,11 @@ mod bgmap;
 mod error;
 mod index;
 
-use self::bgmap::BgMap;
+use self::bgmap::*;
+use crate::System;
 use anyhow::Result;
 use futures_util::FutureExt;
-use kartoffels_auth::{Auth, Session, UserPublicKey};
+use kartoffels_auth::{Session, UserPublicKey};
 use kartoffels_config::Config;
 use kartoffels_iface::{Abort, Frame};
 use kartoffels_matches::Matches;
@@ -20,27 +21,24 @@ pub fn init() {
     BgMap::init();
 }
 
-#[derive(Clone, Debug)]
-pub struct SessionContext {
-    pub auth: Auth,
-    pub config: Config,
-    pub matches: Matches,
-    pub worlds: Worlds,
-}
-
 pub async fn run(
-    ctxt: SessionContext,
+    system: System,
     mut frame: Frame,
     shutdown: CancellationToken,
     key: Option<UserPublicKey>,
 ) -> Result<()> {
     _ = frame.init().await;
 
-    let session = ctxt.auth.login(key).await?;
+    let session = system.auth.login(key).await?;
 
     let result = {
-        let session =
-            main(&ctxt.config, &ctxt.matches, &ctxt.worlds, &session, &mut frame);
+        let session = main(
+            &system.config,
+            &system.matches,
+            &system.worlds,
+            &session,
+            &mut frame,
+        );
 
         let session = AssertUnwindSafe(session).catch_unwind();
         let session = pin!(session);

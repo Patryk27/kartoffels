@@ -1,4 +1,4 @@
-use crate::{Request, Session, SessionEntry, SessionId, UserId};
+use crate::{Request, Session, SessionEntry, SessionId, UserId, UserRole};
 use parking_lot::Mutex;
 use std::collections::{HashMap, hash_map};
 use std::sync::Arc;
@@ -20,7 +20,7 @@ impl Sessions {
         }
     }
 
-    pub fn create(&mut self, user: Option<UserId>) -> Session {
+    pub fn create(&mut self, user: Option<(UserId, UserRole)>) -> Session {
         let (id, entry) = {
             loop {
                 let id = SessionId::new(rand::random());
@@ -56,7 +56,7 @@ impl Sessions {
     }
 
     pub fn find(&self, id: Option<SessionId>) -> Vec<Session> {
-        if let Some(id) = id.into() {
+        if let Some(id) = id {
             self.entries
                 .get(&id)
                 .into_iter()

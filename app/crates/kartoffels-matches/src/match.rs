@@ -44,7 +44,12 @@ impl Match {
             }
         });
 
-        Self { tx, mode, theme, world }
+        Self {
+            tx,
+            mode,
+            theme,
+            world,
+        }
     }
 
     pub fn mode(&self) -> MatchMode {

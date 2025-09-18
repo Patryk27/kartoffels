@@ -1,10 +1,8 @@
 mod entry;
 mod id;
-mod role;
 
 pub use self::entry::*;
 pub use self::id::*;
-pub use self::role::*;
 use crate::UserId;
 use derivative::Derivative;
 use parking_lot::Mutex;
@@ -16,6 +14,7 @@ pub struct Session {
     id: SessionId,
     entry: Arc<Mutex<SessionEntry>>,
 
+    #[allow(clippy::type_complexity)]
     #[derivative(Debug = "ignore")]
     on_drop: Option<Arc<Box<dyn FnOnce(SessionId) + Send + Sync>>>,
 }
@@ -34,7 +33,7 @@ impl Session {
     }
 
     pub fn user_id(&self) -> Option<UserId> {
-        self.with(|this| this.user())
+        self.with(|this| this.user_id())
     }
 
     pub fn with<T>(&self, f: impl FnOnce(&mut SessionEntry) -> T) -> T {

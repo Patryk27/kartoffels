@@ -1,6 +1,7 @@
 mod session;
 
 use self::session::*;
+use crate::System;
 use anyhow::Result;
 use clap::Parser;
 use russh::server::Session;
@@ -11,6 +12,7 @@ use std::fmt;
 pub enum Cmd {
     #[command(subcommand)]
     Session(SessionCmd),
+    // TODO user setrole cmd
 }
 
 impl Cmd {
@@ -23,15 +25,15 @@ impl Cmd {
 
 #[derive(Debug)]
 pub struct CmdContext<'a> {
-    pub store: &'a Store,
-    pub chan: ChannelId,
+    pub system: &'a System,
+    pub channel: ChannelId,
     pub session: &'a mut Session,
 }
 
 impl fmt::Write for CmdContext<'_> {
     fn write_str(&mut self, s: &str) -> fmt::Result {
         self.session
-            .data(self.chan, CryptoVec::from(s.as_bytes()))
+            .data(self.channel, CryptoVec::from(s.as_bytes()))
             .map_err(|_| fmt::Error)
     }
 }

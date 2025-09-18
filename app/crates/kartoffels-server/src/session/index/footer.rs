@@ -16,7 +16,11 @@ pub struct Footer;
 
 impl Footer {
     pub fn render<T>(config: &Config, ui: &mut Ui<T>) {
-        let text = if config.testing() { "localhost" } else { &*TEXT };
+        let text = if config.testing() {
+            "localhost"
+        } else {
+            &*TEXT
+        };
 
         let area = Rect {
             x: ui.area.width - text.len() as u16,

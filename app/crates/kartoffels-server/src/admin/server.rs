@@ -1,15 +1,16 @@
 use super::AppClient;
+use crate::System;
 use russh::server::Server;
 use std::net::SocketAddr;
 
 #[derive(Debug)]
 pub struct AppServer {
-    store: Store,
+    system: System,
 }
 
 impl AppServer {
-    pub fn new(store: Store) -> Self {
-        Self { store }
+    pub fn new(system: System) -> Self {
+        Self { system }
     }
 }
 
@@ -21,6 +22,6 @@ impl Server for AppServer {
             .map(|addr| addr.to_string())
             .unwrap_or_else(|| "-".into());
 
-        AppClient::new(self.store.clone(), addr)
+        AppClient::new(self.system.clone(), addr)
     }
 }

@@ -1,4 +1,5 @@
 use super::AppClient;
+use crate::System;
 use russh::server::Server;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -7,19 +8,19 @@ use tokio_util::sync::CancellationToken;
 
 #[derive(Debug)]
 pub struct AppServer {
-    store: Store,
+    system: System,
     shutdown: CancellationToken,
     clients: Arc<AtomicUsize>,
 }
 
 impl AppServer {
     pub fn new(
-        store: Store,
+        system: System,
         shutdown: CancellationToken,
         clients: Arc<AtomicUsize>,
     ) -> Self {
         Self {
-            store,
+            system,
             shutdown,
             clients,
         }
@@ -35,7 +36,7 @@ impl Server for AppServer {
             .unwrap_or_else(|| "-".into());
 
         AppClient::new(
-            self.store.clone(),
+            self.system.clone(),
             self.shutdown.clone(),
             self.clients.clone(),
             addr,

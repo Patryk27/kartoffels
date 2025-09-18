@@ -33,6 +33,6 @@ impl Database {
     }
 
     pub fn with<T>(&self, f: impl FnOnce(&mut Connection) -> T) -> T {
-        f(&mut *self.db.lock())
+        f(&mut self.db.lock())
     }
 }
