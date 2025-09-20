@@ -4,7 +4,7 @@ create table config (
 );
 
 create table user (
-    id string not null primary key,
+    id integer not null primary key,
     key string not null,
     name string not null,
     role string not null,
@@ -17,10 +17,10 @@ create unique index user_key on user (key);
 create unique index user_name on user (name);
 
 create table bot (
-    id string not null primary key,
+    id integer not null primary key,
     name string not null,
     hash string not null,
-    owner string not null,
+    owner integer not null,
     created_at datetime not null,
     deleted_at datetime,
     foreign key (owner) references user (id)
@@ -28,20 +28,31 @@ create table bot (
 
 create index bot_owner on bot (owner);
 
+create table challenge_score (
+    id integer not null primary key autoincrement,
+    chl_id string not null,
+    chl_seed integer not null,
+    bot_id integer not null,
+    bot_score integer not null,
+    foreign key (bot_id) references bot (id)
+);
+
+create index challenge_score_entry on challenge_score (chl_id, bot_id);
+
 create table match (
-    id string not null primary key,
+    id integer not null primary key,
     mode string not null,
     theme string not null,
-    seed string not null,
+    seed integer not null,
     started_at datetime not null,
     finished_at datetime not null
 );
 
 create table match_queue (
-    id string not null primary key,
+    id integer not null primary key autoincrement,
     match_mode string not null,
     match_theme string not null,
-    bot_id string not null,
+    bot_id integer not null,
     bot_src string not null,
     uploaded_at datetime not null,
     foreign key (bot_id) references bot (id)
@@ -50,10 +61,10 @@ create table match_queue (
 create unique index match_queue_entry on match_queue (match_mode, match_theme, bot_id);
 
 create table match_score (
-    id string not null primary key,
-    match_id string not null,
-    bot_id string not null,
-    score int not null,
+    id integer not null primary key autoincrement,
+    match_id integer not null,
+    bot_id integer not null,
+    score integer not null,
     foreign key (match_id) references match (id),
     foreign key (bot_id) references bot (id)
 );

@@ -45,3 +45,13 @@ impl Database {
         f(&mut self.db.lock())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn smoke() {
+        Database::test();
+    }
+}
