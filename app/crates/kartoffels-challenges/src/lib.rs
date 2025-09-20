@@ -7,7 +7,7 @@ use futures::future::BoxFuture;
 use kartoffels_auth::Session;
 use kartoffels_board::{Board, BoardConfig};
 use kartoffels_config::Config;
-use kartoffels_iface::{Fade, Frame, Ui, UiWidget};
+use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
 use kartoffels_worlds::Worlds;
 use ratatui::layout::Size;
 use ratatui::widgets::{Paragraph, Wrap};

@@ -4,7 +4,7 @@ mod end;
 use anyhow::Result;
 use kartoffels_auth::Session;
 use kartoffels_config::Config;
-use kartoffels_iface::Frame;
+use kartoffels_tui::Frame;
 use kartoffels_worlds::Worlds;
 use tracing::debug;
 

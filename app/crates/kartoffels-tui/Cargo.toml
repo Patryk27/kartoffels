@@ -1,5 +1,5 @@
 [package]
-name = "kartoffels-iface"
+name = "kartoffels-tui"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true

@@ -2,7 +2,7 @@ use crate::{System, session};
 use anyhow::{Result, anyhow};
 use glam::UVec2;
 use kartoffels_auth::UserPublicKey;
-use kartoffels_iface::{Frame, FrameType, StdinEvent};
+use kartoffels_tui::{Frame, FrameType, StdinEvent};
 use russh::ChannelId;
 use russh::keys::PublicKey;
 use russh::server::{Handle as SessionHandle, Session};

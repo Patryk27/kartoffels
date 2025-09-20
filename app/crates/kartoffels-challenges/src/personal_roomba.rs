@@ -4,7 +4,7 @@ use futures::future::BoxFuture;
 use glam::{UVec2, ivec2, uvec2};
 use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
 use kartoffels_config::Config;
-use kartoffels_iface::{Msg, MsgBtn, MsgLine, theme};
+use kartoffels_tui::{Msg, MsgBtn, MsgLine, theme};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::{World, Worlds};
 use ratatui::style::Stylize;

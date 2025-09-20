@@ -19,8 +19,8 @@ mod prelude {
     pub(super) use anyhow::Result;
     pub(super) use glam::*;
     pub(super) use kartoffels_board::{HelpMsg, HelpMsgEvent, HelpMsgExt};
-    pub(super) use kartoffels_iface::{Msg, MsgBtn, MsgLine, theme};
     pub(super) use kartoffels_prefabs::DUMMY;
+    pub(super) use kartoffels_tui::{Msg, MsgBtn, MsgLine, theme};
     pub(super) use kartoffels_world::prelude as w;
     pub(super) use ratatui::style::Stylize;
     pub(super) use ratatui::text::Span;

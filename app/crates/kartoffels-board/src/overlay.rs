@@ -1,6 +1,6 @@
 use crate::{Event, Mode, View};
 use kartoffels_config::Config;
-use kartoffels_iface::{FromMarkdown, Ui, UiWidget, theme};
+use kartoffels_tui::{FromMarkdown, Ui, UiWidget, theme};
 use kartoffels_world::prelude as w;
 use ratatui::style::Stylize;
 use ratatui::text::{Line, Span};

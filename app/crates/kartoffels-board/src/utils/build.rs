@@ -1,7 +1,7 @@
 use crate::Board;
 use anyhow::{Error, Result};
 use kartoffels_config::Config;
-use kartoffels_iface::theme;
+use kartoffels_tui::theme;
 use kartoffels_world::prelude as w;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;

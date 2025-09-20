@@ -2,7 +2,7 @@ use crate::ThemeDef;
 use anyhow::Result;
 use kartoffels_board::{Board, BoardConfig, HelpMsg, HelpMsgEvent, utils};
 use kartoffels_config::Config;
-use kartoffels_iface::Msg;
+use kartoffels_tui::Msg;
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::Worlds;
 use std::future;

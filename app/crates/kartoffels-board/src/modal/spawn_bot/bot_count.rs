@@ -1,5 +1,5 @@
 use super::{Event, Focus};
-use kartoffels_iface::Ui;
+use kartoffels_tui::Ui;
 use std::fmt;
 use termwiz::input::KeyCode;
 

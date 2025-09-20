@@ -24,7 +24,7 @@ use futures_util::FutureExt;
 use glam::{IVec2, UVec2};
 use kartoffels_auth::Session;
 use kartoffels_config::Config;
-use kartoffels_iface::{Clear, Fade, Frame, Ui, theme};
+use kartoffels_tui::{Clear, Fade, Frame, Ui, theme};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::World;
 use ratatui::layout::{Constraint, Layout};

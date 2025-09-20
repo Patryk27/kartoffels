@@ -3,8 +3,8 @@
 use anyhow::Result;
 use chrono::{DateTime, Utc};
 use kartoffels_database::Database;
-use kartoffels_iface::{Frame, Ui, UiWidget};
 use kartoffels_match::{Match, MatchMode, MatchTheme};
+use kartoffels_tui::{Frame, Ui, UiWidget};
 use ratatui::layout::Size;
 use std::sync::Arc;
 use termwiz::input::KeyCode;

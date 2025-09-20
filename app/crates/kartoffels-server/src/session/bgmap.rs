@@ -1,7 +1,7 @@
 use futures::FutureExt;
 use glam::{IVec2, UVec2, ivec2, uvec2};
 use kartoffels_config::Config;
-use kartoffels_iface::{Frame, Ui, UiWidget, theme};
+use kartoffels_tui::{Frame, Ui, UiWidget, theme};
 use kartoffels_world::prelude as w;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;

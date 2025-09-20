@@ -3,7 +3,7 @@ use super::cmds::CmdContext;
 use crate::{ServerAdminKeys, System};
 use anyhow::{Context, Error, Result, anyhow};
 use clap::Parser;
-use kartoffels_iface::ErrorExt;
+use kartoffels_tui::ErrorExt;
 use russh::keys::PublicKey;
 use russh::server::{Auth, Handler, Msg, Session};
 use russh::{Channel, ChannelId, CryptoVec, Pty};

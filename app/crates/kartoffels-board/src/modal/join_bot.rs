@@ -1,6 +1,6 @@
 use crate::Event;
 use anyhow::anyhow;
-use kartoffels_iface::{LineEdit, Ui};
+use kartoffels_tui::{LineEdit, Ui};
 use kartoffels_world::prelude as w;
 use ratatui::layout::Size;
 use termwiz::input::{InputEvent, KeyCode};

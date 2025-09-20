@@ -1,5 +1,5 @@
 use kartoffels_config::Config;
-use kartoffels_iface::{Ui, theme};
+use kartoffels_tui::{Ui, theme};
 use ratatui::layout::Rect;
 use ratatui::style::Stylize;
 use ratatui::text::Span;

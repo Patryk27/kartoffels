@@ -3,7 +3,7 @@ use anyhow::anyhow;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use kartoffels_auth::{Session, SessionUploadInterest};
-use kartoffels_iface::{FrameType, FromMarkdown, Spinner, Ui, UiWidget, theme};
+use kartoffels_tui::{FrameType, FromMarkdown, Spinner, Ui, UiWidget, theme};
 use ratatui::layout::Size;
 use ratatui::style::Stylize;
 use ratatui::text::{Line, Span};

@@ -1727,8 +1727,8 @@ dependencies = [
  "glam",
  "kartoffels-auth",
  "kartoffels-config",
- "kartoffels-iface",
  "kartoffels-prefabs",
+ "kartoffels-tui",
  "kartoffels-world",
  "kartoffels-worlds",
  "ordinal",
@@ -1751,8 +1751,8 @@ dependencies = [
  "kartoffels-auth",
  "kartoffels-board",
  "kartoffels-config",
- "kartoffels-iface",
  "kartoffels-prefabs",
+ "kartoffels-tui",
  "kartoffels-world",
  "kartoffels-worlds",
  "ratatui",
@@ -1808,23 +1808,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kartoffels-iface"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "bytes",
- "glam",
- "indoc",
- "itertools 0.14.0",
- "kartoffels-config",
- "kartoffels-world",
- "ratatui",
- "termwiz",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "kartoffels-match"
 version = "0.7.0"
 dependencies = [
@@ -1848,8 +1831,8 @@ dependencies = [
  "derivative",
  "kartoffels-auth",
  "kartoffels-database",
- "kartoffels-iface",
  "kartoffels-match",
+ "kartoffels-tui",
  "kartoffels-world",
  "ratatui",
  "termwiz",
@@ -1873,7 +1856,7 @@ dependencies = [
  "kartoffels-auth",
  "kartoffels-board",
  "kartoffels-config",
- "kartoffels-iface",
+ "kartoffels-tui",
  "kartoffels-world",
  "kartoffels-worlds",
  "ratatui",
@@ -1899,9 +1882,9 @@ dependencies = [
  "kartoffels-challenges",
  "kartoffels-config",
  "kartoffels-database",
- "kartoffels-iface",
  "kartoffels-matches",
  "kartoffels-sandbox",
+ "kartoffels-tui",
  "kartoffels-tutorial",
  "kartoffels-utils",
  "kartoffels-world",
@@ -1941,6 +1924,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartoffels-tui"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "glam",
+ "indoc",
+ "itertools 0.14.0",
+ "kartoffels-config",
+ "kartoffels-world",
+ "ratatui",
+ "termwiz",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "kartoffels-tutorial"
 version = "0.7.0"
 dependencies = [
@@ -1949,8 +1949,8 @@ dependencies = [
  "kartoffels-auth",
  "kartoffels-board",
  "kartoffels-config",
- "kartoffels-iface",
  "kartoffels-prefabs",
+ "kartoffels-tui",
  "kartoffels-world",
  "kartoffels-worlds",
  "rand_chacha 0.3.1",

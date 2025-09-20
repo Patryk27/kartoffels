@@ -8,7 +8,7 @@ use flate2::write::GzEncoder;
 use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
 use glam::uvec2;
-use kartoffels_iface::{Frame, FrameType, Stdin, StdinEvent, Stdout};
+use kartoffels_tui::{Frame, FrameType, Stdin, StdinEvent, Stdout};
 use serde::Deserialize;
 use std::io::Write;
 use std::net::SocketAddr;

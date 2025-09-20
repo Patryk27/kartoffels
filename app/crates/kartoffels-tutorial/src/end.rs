@@ -1,6 +1,6 @@
 use anyhow::Result;
 use kartoffels_config::Config;
-use kartoffels_iface::{Clear, Fade, Frame, Msg, MsgBtn, MsgLine, theme};
+use kartoffels_tui::{Clear, Fade, Frame, Msg, MsgBtn, MsgLine, theme};
 use ratatui::style::Stylize;
 use std::sync::LazyLock;
 

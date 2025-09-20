@@ -1,4 +1,4 @@
-use kartoffels_iface::{FromMarkdown, Ui, theme};
+use kartoffels_tui::{FromMarkdown, Ui, theme};
 use ratatui::style::{Style, Stylize};
 use ratatui::text::{Line, Text};
 use ratatui::widgets::{Block, Padding};

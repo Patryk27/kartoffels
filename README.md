@@ -104,41 +104,6 @@ $ npm run dev
 
 i'd suggest installing wsl and following the linux instructions
 
-## contribute
-
-TODO update
-
-so you want to contribute to kartoffels? easy! -- the code is divided into
-roughly three areas:
-
-- all things risc-v (`kartoffels-cpu`),
-- all things world-and-bot (`kartoffels-world`),
-- all things user-interface (`kartoffels-front`).
-
-so, say:
-
-- if you wanted to introduce support for risc-v compressed instructions, you'd
-  modify (mostly) `kartoffels-cpu`,
-- if you wanted to introduce a new bot peripheral, you'd modify (mostly)
-  `kartoffels-world`,
-- if you wanted to introduce a new challenge, you'd modify (mostly)
-  `kartoffels-front`.
-
-note that those are just rough examples, different features or fixes might
-require touching different places
-
-also:
-
-- use `cargo test --release` and `cargo fmt`,
-- some tests (notably those ui-based) utilize snapshots - they take a
-  "screenshot" (a textshot?) of the current frame and compare it against the
-  expected frame - you can run `just test-and-bless` to quickly fix such tests
-  after you e.g. modify a commonly-used ui widget,
-- pls don't introduce larger changes (e.g. a new peripheral) without some
-  discussion first - it might happen that something hasn't been implemented
-  deliberately and i wouldn't like for people to waste time just to tell them
-  "sorry, it doesn't fit my vision"
-
 ## license
 
 copyright (c) 2024, patryk wychowaniec (`pwychowaniec @at@ pm.me`).

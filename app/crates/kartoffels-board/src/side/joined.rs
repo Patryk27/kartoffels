@@ -1,5 +1,5 @@
 use crate::{Event, JoinedBot, View};
-use kartoffels_iface::{BotIdExt, Button, Ui, UiWidget, theme};
+use kartoffels_tui::{BotIdExt, Button, Ui, UiWidget, theme};
 use kartoffels_world::prelude as w;
 use ordinal::Ordinal;
 use ratatui::layout::{Constraint, Layout, Rect};
