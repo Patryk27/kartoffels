@@ -4,7 +4,7 @@ create table config (
 );
 
 create table user (
-    id integer not null primary key,
+    id string not null primary key,
     key string not null,
     name string not null,
     role string not null,
@@ -17,7 +17,7 @@ create unique index user_key on user (key);
 create unique index user_name on user (name);
 
 create table bot (
-    id integer not null primary key,
+    id string not null primary key,
     name string not null,
     hash string not null,
     owner integer not null,
@@ -32,7 +32,7 @@ create table challenge_score (
     id integer not null primary key autoincrement,
     chl_id string not null,
     chl_seed integer not null,
-    bot_id integer not null,
+    bot_id string not null,
     bot_score integer not null,
     foreign key (bot_id) references bot (id)
 );
@@ -40,7 +40,7 @@ create table challenge_score (
 create index challenge_score_entry on challenge_score (chl_id, bot_id);
 
 create table match (
-    id integer not null primary key,
+    id string not null primary key,
     mode string not null,
     theme string not null,
     seed integer not null,
@@ -62,8 +62,8 @@ create unique index match_queue_entry on match_queue (match_mode, match_theme, b
 
 create table match_score (
     id integer not null primary key autoincrement,
-    match_id integer not null,
-    bot_id integer not null,
+    match_id string not null,
+    bot_id string not null,
     score integer not null,
     foreign key (match_id) references match (id),
     foreign key (bot_id) references bot (id)
