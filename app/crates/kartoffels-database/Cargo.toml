@@ -7,6 +7,7 @@ authors.workspace = true
 [dependencies]
 anyhow.workspace = true
 chrono.workspace = true
+indoc.workspace = true
 parking_lot.workspace = true
 rusqlite.workspace = true
 tokio.workspace = true

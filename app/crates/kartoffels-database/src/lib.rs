@@ -3,6 +3,7 @@
 mod migrations;
 
 use anyhow::{Context, Result};
+use indoc::indoc;
 use parking_lot::Mutex;
 use rusqlite::Connection;
 use std::path::Path;
@@ -21,7 +22,14 @@ impl Database {
             Connection::open_in_memory()?
         };
 
-        migrations::run(&mut db).context("Couldn't migrate database")?;
+        db.execute_batch(indoc! {"
+            pragma journal_mode = wal;
+            pragma busy_timeout = 5000;
+            pragma foreign_keys = on;
+        "})
+            .context("couldn't initialize database")?;
+
+        migrations::run(&mut db).context("couldn't migrate database")?;
 
         Ok(Self {
             db: Arc::new(Mutex::new(db)),
@@ -32,6 +40,7 @@ impl Database {
         Self::new(None).unwrap()
     }
 
+    // TODO use async lock
     pub fn with<T>(&self, f: impl FnOnce(&mut Connection) -> T) -> T {
         f(&mut self.db.lock())
     }

@@ -18,7 +18,7 @@ create unique index user_name on user (name);
 
 create table bot (
     id string not null primary key,
-    name string,
+    name string not null,
     hash string not null,
     owner string not null,
     created_at datetime not null,
@@ -27,7 +27,6 @@ create table bot (
 );
 
 create index bot_owner on bot (owner);
-create unique index bot_hash_owner on bot (hash, owner);
 
 create table match (
     id string not null primary key,
@@ -35,7 +34,7 @@ create table match (
     theme string not null,
     seed string not null,
     started_at datetime not null,
-    finished_at datetime
+    finished_at datetime not null
 );
 
 create table match_queue (
@@ -44,6 +43,7 @@ create table match_queue (
     match_theme string not null,
     bot_id string not null,
     bot_src string not null,
+    uploaded_at datetime not null,
     foreign key (bot_id) references bot (id)
 );
 

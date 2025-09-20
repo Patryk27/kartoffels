@@ -1,10 +1,15 @@
-use crate::{MatchMode, MatchTheme};
+mod mode;
+mod theme;
+
+pub use self::mode::*;
+pub use self::theme::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
-use kartoffels_world::prelude as w;
+use kartoffels_database::Database;
+use kartoffels_world::prelude::{self as w, BotId};
 use tokio::sync::{mpsc, oneshot};
 use tokio::{select, task};
-use tracing::{Span, error, info, instrument};
+use tracing::{Instrument, Span, error, info, instrument};
 
 #[derive(Clone, Debug)]
 pub struct Match {
@@ -17,8 +22,8 @@ pub struct Match {
 impl Match {
     const ERR: &str = "match has crashed";
 
-    #[instrument]
-    pub fn new(mode: MatchMode, theme: MatchTheme) -> Self {
+    #[instrument(skip(db))]
+    pub fn new(db: Database, mode: MatchMode, theme: MatchTheme) -> Self {
         info!("creating");
 
         let (tx, rx) = mpsc::channel(128);
@@ -36,11 +41,16 @@ impl Match {
             seed: None,
         });
 
-        task::spawn({
-            async move {
-                if let Err(err) = main(mode, theme, rx).await {
-                    error!(?mode, ?theme, ?err, "match crashed");
-                }
+        let this = Actor {
+            db,
+            mode,
+            theme,
+            world: world.clone(),
+        };
+
+        task::spawn(async move {
+            if let Err(err) = this.main(rx).await {
+                error!(?mode, ?theme, ?err, "match crashed");
             }
         });
 
@@ -60,8 +70,8 @@ impl Match {
         self.theme
     }
 
-    pub async fn ping(&self) -> Result<()> {
-        self.send(|tx| Request::Ping { tx }).await
+    pub async fn upload(&self, src: Vec<u8>) -> Result<BotId> {
+        self.send(|tx| Request::Upload { tx, src }).await?
     }
 
     async fn send<T>(
@@ -85,17 +95,34 @@ impl Match {
     }
 }
 
-#[instrument(skip(rx))]
-async fn main(
+#[derive(Debug)]
+struct Actor {
+    db: Database,
     mode: MatchMode,
     theme: MatchTheme,
-    mut rx: mpsc::Receiver<(Span, Request)>,
-) -> Result<()> {
-    loop {
-        select! {
-            request = rx.recv() => {
-                let (_span, _request) = request.context("match abandoned")?;
+    world: w::World,
+}
 
+impl Actor {
+    #[instrument(skip(self, rx))]
+    async fn main(
+        mut self,
+        mut rx: mpsc::Receiver<(Span, Request)>,
+    ) -> Result<()> {
+        loop {
+            select! {
+                request = rx.recv() => {
+                    let (span, request) = request.context("match abandoned")?;
+
+                    self.handle(request).instrument(span).await?;
+                }
+            }
+        }
+    }
+
+    async fn handle(&mut self, request: Request) -> Result<()> {
+        match request {
+            Request::Upload { tx, src } => {
                 todo!();
             }
         }
@@ -105,8 +132,9 @@ async fn main(
 #[derive(Derivative)]
 #[derivative(Debug)]
 enum Request {
-    Ping {
+    Upload {
         #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<()>,
+        tx: oneshot::Sender<Result<BotId>>,
+        src: Vec<u8>,
     },
 }

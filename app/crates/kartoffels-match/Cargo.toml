@@ -1,0 +1,19 @@
+[package]
+name = "kartoffels-match"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+derivative.workspace = true
+kartoffels-auth.workspace = true
+kartoffels-database.workspace = true
+kartoffels-world.workspace = true
+termwiz.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

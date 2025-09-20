@@ -1800,6 +1800,7 @@ version = "0.7.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "indoc",
  "parking_lot",
  "rusqlite",
  "tokio",
@@ -1824,6 +1825,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartoffels-match"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "derivative",
+ "kartoffels-auth",
+ "kartoffels-database",
+ "kartoffels-world",
+ "termwiz",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "kartoffels-matches"
 version = "0.7.0"
 dependencies = [
@@ -1831,11 +1847,12 @@ dependencies = [
  "chrono",
  "derivative",
  "kartoffels-auth",
+ "kartoffels-database",
  "kartoffels-iface",
+ "kartoffels-match",
  "kartoffels-world",
  "ratatui",
  "termwiz",
- "tokio",
  "tracing",
 ]
 

@@ -18,8 +18,8 @@ impl System {
     pub fn new(store: Option<&Path>) -> Result<Self> {
         let db = Database::new(store)?;
         let auth = Auth::new(db.clone());
-        let config = Config::new(db, false);
-        let matches = Matches::new();
+        let config = Config::new(db.clone(), false);
+        let matches = Matches::new(db);
         let worlds = Worlds::new(&config, 128);
 
         Ok(Self {

@@ -1,15 +1,10 @@
 #![allow(dead_code)] // TODO
 
-mod r#match;
-mod match_mode;
-mod match_theme;
-
-pub(crate) use self::r#match::*;
-pub(crate) use self::match_mode::*;
-pub(crate) use self::match_theme::*;
 use anyhow::Result;
 use chrono::{DateTime, Utc};
+use kartoffels_database::Database;
 use kartoffels_iface::{Frame, Ui, UiWidget};
+use kartoffels_match::{Match, MatchMode, MatchTheme};
 use ratatui::layout::Size;
 use std::sync::Arc;
 use termwiz::input::KeyCode;
@@ -21,13 +16,12 @@ pub struct Matches {
 }
 
 impl Matches {
-    #[allow(clippy::new_without_default)]
-    pub fn new() -> Self {
+    pub fn new(db: Database) -> Self {
         let mut entries = Vec::new();
 
         for mode in MatchMode::all() {
             for theme in MatchTheme::all() {
-                entries.push(Match::new(mode, theme));
+                entries.push(Match::new(db.clone(), mode, theme));
             }
         }
 

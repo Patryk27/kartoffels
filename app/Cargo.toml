@@ -11,6 +11,7 @@ members = [
     "crates/kartoffels-cpu-tests",
     "crates/kartoffels-database",
     "crates/kartoffels-iface",
+    "crates/kartoffels-match",
     "crates/kartoffels-matches",
     "crates/kartoffels-prefabs",
     "crates/kartoffels-sandbox",
@@ -86,6 +87,7 @@ kartoffels-cpu = { path = "./crates/kartoffels-cpu" }
 kartoffels-cpu-tests = { path = "./crates/kartoffels-cpu-tests" }
 kartoffels-database = { path = "./crates/kartoffels-database" }
 kartoffels-iface = { path = "./crates/kartoffels-iface" }
+kartoffels-match = { path = "./crates/kartoffels-match" }
 kartoffels-matches = { path = "./crates/kartoffels-matches" }
 kartoffels-prefabs = { path = "./crates/kartoffels-prefabs" }
 kartoffels-sandbox = { path = "./crates/kartoffels-sandbox" }
