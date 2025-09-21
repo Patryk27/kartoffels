@@ -103,7 +103,7 @@ impl Cmd {
 
         session::init();
 
-        let system = System::new(Some(&self.store))?;
+        let system = System::new(Some(&self.store)).await?;
         let shutdown = CancellationToken::new();
 
         let key = system

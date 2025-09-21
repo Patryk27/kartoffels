@@ -1,47 +1,61 @@
 #![feature(try_blocks)]
 
-mod migrations;
-
-use anyhow::{Context, Result};
-use indoc::indoc;
-use rusqlite::Connection;
+use anyhow::Result;
+use sqlx::SqlitePool;
+use sqlx::sqlite::{
+    SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions,
+};
+use std::ops::Deref;
 use std::path::Path;
-use std::sync::Arc;
-use tokio::sync::{Mutex, MutexGuard};
+use tracing::{info, instrument};
 
 #[derive(Clone, Debug)]
 pub struct Database {
-    db: Arc<Mutex<Connection>>,
+    pool: SqlitePool,
 }
 
 impl Database {
-    pub fn new(file: Option<&Path>) -> Result<Self> {
-        let mut db = if let Some(file) = file {
-            Connection::open(file)?
+    #[instrument]
+    pub async fn new(file: Option<&Path>) -> Result<Self> {
+        info!("initializing database");
+
+        let opts = if let Some(file) = file {
+            SqliteConnectOptions::new()
+                .filename(file)
+                .journal_mode(SqliteJournalMode::Wal)
+                .foreign_keys(true)
         } else {
-            Connection::open_in_memory()?
+            SqliteConnectOptions::new().in_memory(true)
         };
 
-        db.execute_batch(indoc! {"
-            pragma journal_mode = wal;
-            pragma busy_timeout = 5000;
-            pragma foreign_keys = on;
-        "})
-            .context("couldn't initialize database")?;
+        let pool = if file.is_some() {
+            SqlitePoolOptions::new()
+                .max_connections(32)
+                .connect_with(opts)
+                .await?
+        } else {
+            // https://github.com/launchbadge/sqlx/issues/2510
+            SqlitePoolOptions::new()
+                .max_connections(1)
+                .connect_with(opts)
+                .await?
+        };
 
-        migrations::run(&mut db).context("couldn't migrate database")?;
+        sqlx::migrate!().run(&pool).await?;
 
-        Ok(Self {
-            db: Arc::new(Mutex::new(db)),
-        })
+        Ok(Self { pool })
     }
 
-    pub fn test() -> Self {
-        Self::new(None).unwrap()
+    pub async fn test() -> Self {
+        Self::new(None).await.unwrap()
     }
+}
 
-    pub async fn lock(&self) -> MutexGuard<'_, Connection> {
-        self.db.lock().await
+impl Deref for Database {
+    type Target = SqlitePool;
+
+    fn deref(&self) -> &Self::Target {
+        &self.pool
     }
 }
 
@@ -49,8 +63,8 @@ impl Database {
 mod tests {
     use super::*;
 
-    #[test]
-    fn smoke() {
-        Database::test();
+    #[tokio::test]
+    async fn smoke() {
+        Database::test().await;
     }
 }

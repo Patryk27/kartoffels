@@ -6,8 +6,7 @@ authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-indoc.workspace = true
-rusqlite.workspace = true
+sqlx.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 

@@ -73,6 +73,10 @@ impl Handler for AppClient {
     ) -> Result<Auth> {
         debug!(parent: &self.span, ?user, "auth_publickey()");
 
+        let fingerprint = key.fingerprint(Default::default()).to_string();
+
+        info!(?fingerprint, "accepting key-auth");
+
         self.key = Some(key.to_owned());
 
         Ok(Auth::Accept)

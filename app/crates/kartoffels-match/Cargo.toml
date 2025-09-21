@@ -11,6 +11,7 @@ derivative.workspace = true
 kartoffels-auth.workspace = true
 kartoffels-database.workspace = true
 kartoffels-world.workspace = true
+sqlx.workspace = true
 termwiz.workspace = true
 tokio.workspace = true
 tracing.workspace = true

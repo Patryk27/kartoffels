@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use kartoffels_auth::Auth;
 use kartoffels_config::Config;
 use kartoffels_database::Database;
@@ -15,8 +15,11 @@ pub struct System {
 }
 
 impl System {
-    pub fn new(store: Option<&Path>) -> Result<Self> {
-        let db = Database::new(store)?;
+    pub async fn new(store: Option<&Path>) -> Result<Self> {
+        let db = Database::new(store)
+            .await
+            .context("couldn't initialize database")?;
+
         let auth = Auth::new(db.clone());
         let config = Config::new(db.clone(), false);
         let matches = Matches::new(db);

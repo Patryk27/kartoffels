@@ -2,7 +2,8 @@ use crate::{UserId, UserPublicKey, UserRole};
 use anyhow::{Result, anyhow};
 use chrono::Utc;
 use kartoffels_database::Database;
-use rusqlite::OptionalExtension;
+use sqlx::Row;
+use sqlx::sqlite::SqliteRow;
 use tracing::{debug, info, instrument};
 
 #[derive(Debug)]
@@ -16,7 +17,7 @@ impl Users {
     }
 
     // TODO handle deleted_at
-    #[instrument(skip(self))]
+    #[instrument(skip(self, key))]
     pub async fn get_or_insert(
         &self,
         key: &UserPublicKey,
@@ -24,15 +25,14 @@ impl Users {
     ) -> Result<(UserId, UserRole)> {
         debug!("looking for user");
 
-        let db = self.db.lock().await;
+        let mut tx = self.db.begin().await?;
 
-        let user: Option<(UserId, UserRole)> = db
-            .query_one(
-                "select id, role from user where key = ?",
-                (key,),
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
+        let user: Option<(UserId, UserRole)> =
+            sqlx::query("select id, role from user where key = ?")
+                .bind(key)
+                .map(|row: SqliteRow| (row.get(0), row.get(1)))
+                .fetch_optional(&mut *tx)
+                .await?;
 
         if let Some((id, role)) = user {
             return Ok((id, role));
@@ -48,11 +48,19 @@ impl Users {
 
         info!(?id, ?name, "creating user");
 
-        db.execute(
+        sqlx::query(
             "insert into user (id, key, name, role, created_at) \
              values (?, ?, ?, ?, ?)",
-            (id, key, name, role, Utc::now()),
-        )?;
+        )
+        .bind(id)
+        .bind(key)
+        .bind(name)
+        .bind(role)
+        .bind(Utc::now())
+        .execute(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
 
         Ok((id, role))
     }
@@ -61,10 +69,13 @@ impl Users {
     pub async fn touch(&self, id: UserId) -> Result<()> {
         debug!("updating user's visited-at");
 
-        self.db.lock().await.execute(
-            "update user set visited_at = ? where id = ?",
-            (Utc::now(), id),
-        )?;
+        let mut db = self.db.acquire().await?;
+
+        sqlx::query("update user set visited_at = ? where id = ?")
+            .bind(Utc::now())
+            .bind(id)
+            .execute(&mut *db)
+            .await?;
 
         Ok(())
     }
@@ -78,7 +89,7 @@ mod tests {
 
     #[tokio::test]
     async fn get_or_insert() {
-        let target = Users::new(Database::test());
+        let target = Users::new(Database::test().await);
 
         let key1 = {
             let key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCJlEElEeswb/sgv/12HIyH3lxXYKYDHmJgqrTvrfgtQCQjFEQLvz75GI0RCzYkA85e5elQh7Hu/Mi1+mDpP6AW/j7qjLyoxrHPqVlUo6MLndTIulWtjFznFOvp5Vo8/eKhRw2H2frX5oxkABAtarXMfZJk23AoZprg84rnoLC7b22NDW0AodBeY08Zdoh3NxNW2fnM7Um/VAuzHSkdnCren4/gyME4b3aQdzZLCFLkDLrNs3/ToboIBF+7Yu28yfd/aFK1zbDSeO8fd7lzlQH4XrUvOhxr0ib9Gwsd0PzOPjHIaj7x0pNMxaCdrbISlJUwJcAvIrGg/ej7Lkd+vDmD";

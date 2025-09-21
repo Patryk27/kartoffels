@@ -29,13 +29,13 @@ impl Auth {
         }
     }
 
-    #[instrument(skip(self, create_if_missing))]
+    #[instrument(skip(self, key, create_if_missing))]
     pub async fn sign_in(
         &self,
         key: Option<&UserPublicKey>,
         create_if_missing: bool,
     ) -> Result<Session> {
-        info!(?key, "signing-in");
+        info!("signing-in");
 
         let mut state = self.state.lock().await;
 

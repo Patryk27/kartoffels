@@ -69,7 +69,7 @@ impl TestContext {
             .with_test_writer()
             .try_init();
 
-        let system = System::new(None).unwrap();
+        let system = System::new(None).await.unwrap();
         let shutdown = CancellationToken::new();
         let key = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
 

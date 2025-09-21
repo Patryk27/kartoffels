@@ -1,8 +1,8 @@
-use rusqlite::types::{FromSql, FromSqlError, ToSqlOutput, ValueRef};
-use rusqlite::{Error as SqlError, ToSql};
+use sqlx::prelude::Type;
 use std::fmt;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Type)]
+#[sqlx(rename_all = "kebab-case")]
 pub enum UserRole {
     Admin,
     #[default]
@@ -16,22 +16,6 @@ impl UserRole {
 
     pub fn is_player(&self) -> bool {
         matches!(self, Self::Player)
-    }
-}
-
-impl FromSql for UserRole {
-    fn column_result(value: ValueRef) -> Result<Self, FromSqlError> {
-        match value.as_str()? {
-            "admin" => Ok(Self::Admin),
-            "player" => Ok(Self::Player),
-            _ => Err(FromSqlError::InvalidType),
-        }
-    }
-}
-
-impl ToSql for UserRole {
-    fn to_sql(&self) -> Result<ToSqlOutput<'_>, SqlError> {
-        Ok(self.to_string().into())
     }
 }
 

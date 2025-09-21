@@ -8,6 +8,8 @@ use derivative::Derivative;
 use kartoffels_auth::UserId;
 use kartoffels_database::Database;
 use kartoffels_world::prelude::{self as w, BotId};
+use sqlx::Row;
+use sqlx::sqlite::SqliteRow;
 use tokio::sync::{mpsc, oneshot};
 use tokio::{select, task};
 use tracing::{Instrument, Span, error, info, instrument};
@@ -105,6 +107,8 @@ struct Actor {
 }
 
 impl Actor {
+    const MAX_QUEUE_LEN: u32 = 256;
+
     #[instrument(skip(self, rx))]
     async fn main(
         mut self,
@@ -134,7 +138,26 @@ impl Actor {
         _owner: UserId,
         _src: Vec<u8>,
     ) -> Result<BotId> {
-        let _db = self.db.lock().await;
+        let mut tx = self.db.begin().await?;
+
+        let queue_len: u32 = sqlx::query(
+            "select count(*) \
+                   from match_queue \
+                  where match_mode = ? and \
+                        match_theme = ?",
+        )
+        .bind(self.mode)
+        .bind(self.theme)
+        .map(|row: SqliteRow| row.get(0))
+        .fetch_optional(&mut *tx)
+        .await?
+        .unwrap_or(0);
+
+        if queue_len >= Self::MAX_QUEUE_LEN {
+            return Err(anyhow!(
+                "too many bots are already queued, try again later"
+            ));
+        }
 
         todo!();
     }

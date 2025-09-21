@@ -1,8 +1,8 @@
 use anyhow::{Context, Result};
 use kartoffels_database::Database;
-use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use sqlx::{Row, SqliteTransaction};
 use tracing::{debug, instrument};
 
 #[derive(Clone, Debug)]
@@ -25,9 +25,9 @@ impl Config {
     where
         T: Configurable,
     {
-        let mut db = self.db.lock().await;
+        let mut tx = self.db.begin().await?;
 
-        if let Some(value) = Self::read(&mut db, T::KEY)? {
+        if let Some(value) = Self::read(&mut tx, T::KEY).await? {
             Ok(Some(Self::deserialize(&value)?))
         } else {
             Ok(None)
@@ -42,39 +42,50 @@ impl Config {
     where
         T: Configurable,
     {
-        let mut db = self.db.lock().await;
+        let mut tx = self.db.begin().await?;
 
-        if let Some(value) = Self::read(&mut db, T::KEY)? {
+        if let Some(value) = Self::read(&mut tx, T::KEY).await? {
             Ok(Self::deserialize(&value)?)
         } else {
             let value = f()?;
             let value_str = Self::serialize(&value);
 
-            Self::write(&mut db, T::KEY, &value_str)?;
+            Self::write(&mut tx, T::KEY, &value_str).await?;
+
+            tx.commit().await?;
 
             Ok(value)
         }
     }
 
-    #[instrument(skip(db))]
-    fn read(db: &mut Connection, key: &str) -> Result<Option<String>> {
+    #[instrument(skip(tx))]
+    async fn read(
+        tx: &mut SqliteTransaction<'_>,
+        key: &str,
+    ) -> Result<Option<String>> {
         debug!("reading config value");
 
-        db.query_one("select value from config where key = ?", [key], |row| {
-            row.get(0)
-        })
-        .optional()
-        .map_err(Into::into)
+        let row = sqlx::query("select value from config where key = ?")
+            .bind(key)
+            .fetch_optional(&mut **tx)
+            .await?;
+
+        Ok(row.map(|row| row.get(0)))
     }
 
-    #[instrument(skip(db, value))]
-    fn write(db: &mut Connection, key: &str, value: &str) -> Result<()> {
+    #[instrument(skip(tx, value))]
+    async fn write(
+        tx: &mut SqliteTransaction<'_>,
+        key: &str,
+        value: &str,
+    ) -> Result<()> {
         debug!("writing config value");
 
-        db.execute(
-            "insert into config (key, value) values (?, ?)",
-            (key, value),
-        )?;
+        sqlx::query("insert into config (key, value) values (?, ?)")
+            .bind(key)
+            .bind(value)
+            .execute(&mut **tx)
+            .await?;
 
         Ok(())
     }
@@ -101,4 +112,54 @@ where
     Self: Serialize + DeserializeOwned + Send + Sync,
 {
     const KEY: &str;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde::Deserialize;
+
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    struct Foo(String);
+
+    impl Configurable for Foo {
+        const KEY: &str = "foo";
+    }
+
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    struct Bar(bool);
+
+    impl Configurable for Bar {
+        const KEY: &str = "bar";
+    }
+
+    #[tokio::test]
+    async fn smoke() {
+        let target = Config::new(Database::test().await, false);
+
+        assert!(target.get::<Foo>().await.unwrap().is_none());
+        assert!(target.get::<Bar>().await.unwrap().is_none());
+
+        // ---
+
+        let foo = target
+            .get_or_insert(|| Ok(Foo("Hello!".into())))
+            .await
+            .unwrap();
+
+        assert_eq!("Hello!", foo.0);
+
+        // ---
+
+        let foo = target
+            .get_or_insert(|| Ok(Foo("World!".into())))
+            .await
+            .unwrap();
+
+        assert_eq!("Hello!", foo.0);
+
+        // ---
+
+        assert!(target.get::<Bar>().await.unwrap().is_none());
+    }
 }

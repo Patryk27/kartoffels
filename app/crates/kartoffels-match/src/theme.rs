@@ -1,6 +1,8 @@
+use sqlx::prelude::Type;
 use termwiz::input::KeyCode;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[sqlx(rename_all = "kebab-case")]
 pub enum MatchTheme {
     Arena,
     Cave,
