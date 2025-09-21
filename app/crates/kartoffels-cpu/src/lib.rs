@@ -37,8 +37,8 @@ impl Cpu {
     const RAM_SIZE: u32 = 128 * 1024;
     const MMIO_BASE: u32 = 0x08000000;
 
-    pub fn new(fw: &Firmware) -> Self {
-        let (ram, pc) = fw.boot();
+    pub fn new(src: &Firmware) -> Self {
+        let (ram, pc) = src.boot();
 
         Self {
             ram,

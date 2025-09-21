@@ -20,7 +20,7 @@ fn bench(b: &mut Bencher) {
         .join("xx-ints");
 
     let elf = fs::read(&elf_path).unwrap();
-    let fw = Firmware::from_elf(&elf).unwrap();
+    let fw = Firmware::parse(&elf).unwrap();
 
     b.iter(|| {
         let mut cpu = Cpu::new(&fw);

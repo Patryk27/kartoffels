@@ -11,9 +11,8 @@ use crate::{
     AbsDir, AliveBot, BotEvents, BotId, Clock, CreateBotRequest, DeadBot,
     Event, Events, Map, Objects, Policy, QueuedBot,
 };
-use anyhow::{Context, Error, Result, anyhow};
+use anyhow::{Error, Result, anyhow};
 use glam::{IVec2, UVec2};
-use kartoffels_cpu::Firmware;
 use rand::{Rng, RngCore};
 use rand_chacha::ChaCha8Rng;
 use tracing::{debug, trace};
@@ -45,14 +44,7 @@ impl Bots {
             oneshot,
         } = req;
 
-        debug!(
-            src = ?sha256::digest(&src[..])[0..8],
-            ?pos,
-            ?dir,
-            ?instant,
-            ?oneshot,
-            "creating bot",
-        );
+        debug!(?src, ?pos, ?dir, ?instant, ?oneshot, "creating bot");
 
         let id = loop {
             let id = rng.r#gen();
@@ -69,13 +61,10 @@ impl Bots {
                 events.add(clock, "uploaded");
             }
 
-            let fw =
-                Firmware::from_elf(&src).context("couldn't parse firmware")?;
-
             Box::new(QueuedBot {
                 dir,
                 events,
-                fw,
+                src,
                 id,
                 oneshot,
                 pos,
@@ -249,7 +238,7 @@ impl Bots {
                 self.queued.push_back(Box::new(QueuedBot {
                     dir: None,
                     events: killed.body.events,
-                    fw: killed.fw,
+                    src: killed.src,
                     id: killed.body.id,
                     oneshot: false,
                     pos: None,

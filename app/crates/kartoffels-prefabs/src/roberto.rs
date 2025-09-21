@@ -7,6 +7,10 @@ use alloc::collections::VecDeque;
 use core::ops::RangeInclusive;
 use kartoffel::*;
 
+#[used]
+#[unsafe(export_name = "name")]
+static NAME: [u8; 7] = *b"roberto";
+
 #[unsafe(no_mangle)]
 fn main() {
     let mut rng = Rng::new();

@@ -5,6 +5,9 @@ use rand::distributions::Standard;
 use rand::prelude::Distribution;
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use sqlx::encode::IsNull;
+use sqlx::error::BoxDynError;
+use sqlx::{Database, Decode, Encode, Sqlite, Type};
 use std::fmt;
 use std::num::NonZeroU64;
 use std::str::FromStr;
@@ -93,7 +96,6 @@ impl fmt::Debug for Id {
     }
 }
 
-// TODO serialize as integers, not strings
 impl<'de> Deserialize<'de> for Id {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
@@ -112,6 +114,34 @@ impl Serialize for Id {
         S: Serializer,
     {
         serializer.serialize_str(&self.to_string())
+    }
+}
+
+impl Type<Sqlite> for Id {
+    fn type_info() -> <Sqlite as Database>::TypeInfo {
+        <String as Type<Sqlite>>::type_info()
+    }
+}
+
+impl<'r> Decode<'r, Sqlite> for Id {
+    fn decode(
+        value: <Sqlite as Database>::ValueRef<'r>,
+    ) -> Result<Self, BoxDynError> {
+        let this = <&str as Decode<Sqlite>>::decode(value)?;
+        let this = Self::from_str(this)?;
+
+        Ok(this)
+    }
+}
+
+impl<'q> Encode<'q, Sqlite> for Id {
+    fn encode_by_ref(
+        &self,
+        buf: &mut <Sqlite as Database>::ArgumentBuffer<'q>,
+    ) -> Result<IsNull, BoxDynError> {
+        let this = self.to_string();
+
+        <String as Encode<Sqlite>>::encode_by_ref(&this, buf)
     }
 }
 

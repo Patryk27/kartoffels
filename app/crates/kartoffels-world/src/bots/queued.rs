@@ -84,7 +84,7 @@ mod tests {
         Box::new(QueuedBot {
             dir: None,
             events: Default::default(),
-            fw: Default::default(),
+            src: Default::default(),
             id: BotId::new(id),
             oneshot: false,
             pos: None,

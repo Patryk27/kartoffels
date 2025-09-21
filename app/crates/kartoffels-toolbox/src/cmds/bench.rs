@@ -49,7 +49,7 @@ impl BenchCmd {
 
                 for _ in 0..128 {
                     world
-                        .create_bot(CreateBotRequest::new(ROBERTO))
+                        .create_bot(CreateBotRequest::new(&*ROBERTO))
                         .await
                         .context("couldn't create bot")?;
                 }

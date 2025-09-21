@@ -76,7 +76,7 @@ fn run_test(rs_path: PathBuf, elf_path: PathBuf) {
 
     let actual = {
         let elf = fs::read(&elf_path).unwrap();
-        let fw = Firmware::from_elf(&elf).unwrap();
+        let fw = Firmware::parse(&elf).unwrap();
         let mut cpu = Cpu::new(&fw);
         let mut mmio = TestMmio::default();
 

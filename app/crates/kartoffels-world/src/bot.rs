@@ -32,7 +32,7 @@ use std::sync::Arc;
 pub struct AliveBot {
     pub body: AliveBotBody,
     pub cpu: Cpu,
-    pub fw: Firmware,
+    pub src: Firmware,
 }
 
 impl AliveBot {
@@ -63,8 +63,8 @@ impl AliveBot {
                 serial: Default::default(),
             },
 
-            cpu: Cpu::new(&bot.fw),
-            fw: bot.fw,
+            cpu: Cpu::new(&bot.src),
+            src: bot.src,
         }
     }
 
@@ -163,12 +163,12 @@ pub struct DeadBot {
 pub struct QueuedBot {
     pub dir: Option<AbsDir>,
     pub events: BotEvents,
-    pub fw: Firmware,
     pub id: BotId,
     pub oneshot: bool,
     pub pos: Option<IVec2>,
     pub requeued: bool, // TODO rename to `reincarnated`
     pub serial: BotSerial,
+    pub src: Firmware,
 }
 
 struct BotMmio<'a> {

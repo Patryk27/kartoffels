@@ -125,7 +125,7 @@ async fn init(
 
     let timmy = world
         .create_bot(
-            w::CreateBotRequest::new(DUMMY)
+            w::CreateBotRequest::new(&*DUMMY)
                 .at(TIMMY_POS)
                 .facing(w::AbsDir::S),
         )

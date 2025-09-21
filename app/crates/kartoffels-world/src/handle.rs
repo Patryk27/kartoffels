@@ -8,6 +8,7 @@ use crate::{
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
 use glam::IVec2;
+use kartoffels_cpu::Firmware;
 use std::sync::Arc;
 use tokio::sync::{broadcast, mpsc, oneshot, watch};
 use tracing::Span;
@@ -253,11 +254,9 @@ pub enum Request {
     },
 }
 
-#[derive(Derivative)]
-#[derivative(Debug)]
+#[derive(Debug)]
 pub struct CreateBotRequest {
-    #[derivative(Debug = "ignore")]
-    pub src: Vec<u8>,
+    pub src: Firmware,
     pub pos: Option<IVec2>,
     pub dir: Option<AbsDir>,
     pub instant: bool,
@@ -265,7 +264,7 @@ pub struct CreateBotRequest {
 }
 
 impl CreateBotRequest {
-    pub fn new(src: impl Into<Vec<u8>>) -> Self {
+    pub fn new(src: impl Into<Firmware>) -> Self {
         Self {
             src: src.into(),
             pos: None,

@@ -11,7 +11,7 @@ async fn breakpoint() {
         .unwrap();
 
     let bot = world
-        .create_bot(CreateBotRequest::new(ACC_BREAKPOINT))
+        .create_bot(CreateBotRequest::new(&*ACC_BREAKPOINT))
         .await
         .unwrap();
 
@@ -79,7 +79,7 @@ async fn breakpoint_off() {
         .unwrap();
 
     let bot = world
-        .create_bot(CreateBotRequest::new(ACC_BREAKPOINT))
+        .create_bot(CreateBotRequest::new(&*ACC_BREAKPOINT))
         .await
         .unwrap();
 
@@ -102,7 +102,7 @@ async fn fall() {
 
     let bot = world
         .create_bot(
-            CreateBotRequest::new(ACC_FALL)
+            CreateBotRequest::new(&*ACC_FALL)
                 .at(ivec2(1, 1))
                 .facing(AbsDir::N)
                 .oneshot(),
@@ -141,7 +141,7 @@ async fn irq() {
 
     let bot = world
         .create_bot(
-            CreateBotRequest::new(ACC_IRQ)
+            CreateBotRequest::new(&*ACC_IRQ)
                 .at(ivec2(2, 2))
                 .facing(AbsDir::N),
         )
@@ -166,7 +166,7 @@ async fn panic() {
     let world = kartoffels_world::create(config());
 
     let bot = world
-        .create_bot(CreateBotRequest::new(ACC_PANIC))
+        .create_bot(CreateBotRequest::new(&*ACC_PANIC))
         .await
         .unwrap();
 
@@ -194,7 +194,7 @@ async fn radar() {
 
     let bot = world
         .create_bot(
-            CreateBotRequest::new(ACC_RADAR)
+            CreateBotRequest::new(&*ACC_RADAR)
                 .at(ivec2(0, 0))
                 .facing(AbsDir::S),
         )
@@ -224,7 +224,7 @@ async fn serial() {
     let world = kartoffels_world::create(config());
 
     let bot = world
-        .create_bot(CreateBotRequest::new(ACC_SERIAL))
+        .create_bot(CreateBotRequest::new(&*ACC_SERIAL))
         .await
         .unwrap();
 

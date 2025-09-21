@@ -187,7 +187,7 @@ async fn init(
     for (pos, dir) in guards {
         world
             .create_bot(
-                w::CreateBotRequest::new(CHL_DIAMOND_HEIST_GUARD)
+                w::CreateBotRequest::new(&*CHL_DIAMOND_HEIST_GUARD)
                     .at(pos)
                     .facing(dir)
                     .instant(),

@@ -1,14 +1,49 @@
-#![no_std]
+#![cfg_attr(target_arch = "riscv32", no_std)]
+
+#[cfg(not(target_arch = "riscv32"))]
+use std::sync::LazyLock;
+
+#[cfg(not(target_arch = "riscv32"))]
+use kartoffels_cpu::Firmware;
+
+#[cfg(not(target_arch = "riscv32"))]
+pub struct FirmwareAndSource {
+    fw: Firmware,
+    src: &'static [u8],
+}
+
+#[cfg(not(target_arch = "riscv32"))]
+impl FirmwareAndSource {
+    pub fn src(&self) -> &'static [u8] {
+        self.src
+    }
+}
+
+#[cfg(not(target_arch = "riscv32"))]
+impl From<&FirmwareAndSource> for Firmware {
+    fn from(value: &FirmwareAndSource) -> Self {
+        value.fw.clone()
+    }
+}
 
 macro_rules! bots {
     ($(static $id:ident = $name:literal;)*) => {
         $(
             #[cfg(not(target_arch = "riscv32"))]
-            pub static $id: &[u8] = include_bytes!(concat!(
-                env!("OUT_DIR"),
-                "/target.riscv/riscv32-kartoffel-bot/release/",
-                $name
-            ));
+            pub static $id: LazyLock<FirmwareAndSource> = LazyLock::new(|| {
+                let src = include_bytes!(concat!(
+                    env!("OUT_DIR"),
+                    "/target.riscv/riscv32-kartoffel-bot/release/",
+                    $name
+                ));
+
+                let fw = Firmware::parse(src).unwrap();
+
+                FirmwareAndSource {
+                    src,
+                    fw,
+                }
+            });
         )*
     };
 }

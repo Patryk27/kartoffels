@@ -4,10 +4,13 @@ mod theme;
 pub use self::mode::*;
 pub use self::theme::*;
 use anyhow::{Context, Result, anyhow};
+use chrono::Utc;
 use derivative::Derivative;
 use kartoffels_auth::{Session, UserId};
+use kartoffels_cpu::Firmware;
 use kartoffels_database::Database;
 use kartoffels_world::prelude::{self as w, BotId};
+use rand::Rng;
 use sqlx::Row;
 use sqlx::sqlite::SqliteRow;
 use tokio::sync::{mpsc, oneshot};
@@ -141,8 +144,8 @@ impl Actor {
 
     async fn handle_submit(
         &mut self,
-        _owner: UserId,
-        _src: Vec<u8>,
+        owner: UserId,
+        src: Vec<u8>,
     ) -> Result<BotId> {
         let mut tx = self.db.begin().await?;
 
@@ -165,7 +168,49 @@ impl Actor {
             ));
         }
 
-        todo!();
+        let id: BotId = rand::thread_rng().r#gen();
+
+        let (fw, src) = task::spawn_blocking(move || {
+            Firmware::parse(&src).map(|fw| (fw, src))
+        })
+        .await??;
+
+        let name = fw
+            .name()
+            .map(|name| name.to_owned())
+            .unwrap_or_else(|| String::from("todo-randomize"));
+
+        let hash = fw.hash();
+
+        sqlx::query(
+            "insert into bot
+             (id, name, hash, owner, created_at) values \
+             (?, ?, ?, ?, ?)",
+        )
+        .bind(id)
+        .bind(name)
+        .bind(hash)
+        .bind(owner)
+        .bind(Utc::now())
+        .execute(&mut *tx)
+        .await?;
+
+        sqlx::query(
+            "insert into match_queue \
+             (match_mode, match_theme, bot_id, bot_src, uploaded_at) values \
+             (?, ?, ?, ?, ?)",
+        )
+        .bind(self.mode)
+        .bind(self.theme)
+        .bind(id)
+        .bind(src)
+        .bind(Utc::now())
+        .execute(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
+
+        Ok(id)
     }
 }
 
@@ -203,7 +248,10 @@ mod tests {
         let session =
             auth.sign_in(Some(&UserPublicKey::first())).await.unwrap();
 
-        target.submit(&session, ROBERTO.to_vec()).await.unwrap();
+        target
+            .submit(&session, ROBERTO.src().to_vec())
+            .await
+            .unwrap();
     }
 
     #[tokio::test]

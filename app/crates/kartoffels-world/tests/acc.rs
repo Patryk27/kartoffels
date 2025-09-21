@@ -7,7 +7,6 @@ mod acc {
 
 use futures_util::FutureExt;
 use glam::{ivec2, uvec2};
-use indoc::indoc;
 use kartoffels_prefabs::*;
 use kartoffels_utils::*;
 use kartoffels_world::prelude::*;
@@ -25,7 +24,7 @@ async fn smoke() {
 
     for _ in 0..16 {
         world
-            .create_bot(CreateBotRequest::new(ROBERTO))
+            .create_bot(CreateBotRequest::new(&*ROBERTO))
             .await
             .unwrap();
     }

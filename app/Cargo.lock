@@ -1820,6 +1820,7 @@ dependencies = [
  "glam",
  "kartoffels-auth",
  "kartoffels-config",
+ "kartoffels-cpu",
  "kartoffels-prefabs",
  "kartoffels-tui",
  "kartoffels-world",
@@ -1873,6 +1874,7 @@ version = "0.7.0"
 dependencies = [
  "itertools 0.14.0",
  "object",
+ "sha256",
  "thiserror 2.0.12",
 ]
 
@@ -1906,9 +1908,11 @@ dependencies = [
  "chrono",
  "derivative",
  "kartoffels-auth",
+ "kartoffels-cpu",
  "kartoffels-database",
  "kartoffels-prefabs",
  "kartoffels-world",
+ "rand 0.8.5",
  "sqlx",
  "termwiz",
  "tokio",
@@ -1938,6 +1942,7 @@ version = "0.7.0"
 dependencies = [
  "glam",
  "kartoffel",
+ "kartoffels-cpu",
 ]
 
 [[package]]
@@ -2065,6 +2070,7 @@ dependencies = [
  "rand_chacha 0.3.1",
  "serde",
  "serde_json",
+ "sqlx",
 ]
 
 [[package]]
@@ -2090,6 +2096,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha256",
+ "sqlx",
  "test-case",
  "tokio",
  "tokio-stream",

@@ -12,6 +12,7 @@ pretty_assertions.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
 serde.workspace = true
+sqlx.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

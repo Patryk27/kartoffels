@@ -113,7 +113,7 @@ async fn setup_map(ctxt: &mut TutorialCtxt) -> Result<HashSet<w::BotId>> {
     for &pos in DUMMIES {
         dummies.insert(
             ctxt.world
-                .create_bot(w::CreateBotRequest::new(DUMMY).at(pos).instant())
+                .create_bot(w::CreateBotRequest::new(&*DUMMY).at(pos).instant())
                 .await?,
         );
     }

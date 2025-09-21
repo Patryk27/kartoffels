@@ -93,7 +93,7 @@ async fn flow() {
 
     // ---
 
-    ctxt.upload_bot(TUT_01).await;
+    ctxt.upload_bot(TUT_01.src()).await;
     ctxt.wait_for_window("tutorial (6/16)").await;
     ctxt.see_frame("tutorial/flow/step-06.txt");
 
@@ -136,7 +136,7 @@ async fn flow() {
 
     // ---
 
-    ctxt.upload_bot(TUT_01).await;
+    ctxt.upload_bot(TUT_01.src()).await;
     ctxt.wait_for_window("tutorial (10/16)").await;
     ctxt.see_frame("tutorial/flow/step-10-a.txt");
 
@@ -154,7 +154,7 @@ async fn flow() {
     ctxt.wait_while_modal("tutorial (10/16)").await;
     ctxt.see_frame("tutorial/flow/step-10-c.txt");
 
-    ctxt.upload_bot(TUT_02).await;
+    ctxt.upload_bot(TUT_02.src()).await;
 
     ctxt.world()
         .await
@@ -192,7 +192,7 @@ async fn flow() {
     ctxt.wait_while_modal("help").await;
     ctxt.see_frame("tutorial/flow/step-13-d.txt");
 
-    ctxt.upload_bot(TUT_02).await;
+    ctxt.upload_bot(TUT_02.src()).await;
     ctxt.wait_for_window("tutorial (13/16)").await;
     ctxt.see_frame("tutorial/flow/step-13-e.txt");
 
@@ -205,7 +205,7 @@ async fn flow() {
     ctxt.wait_while("[D] delete-bot").await;
     ctxt.see_frame("tutorial/flow/step-13-g.txt");
 
-    ctxt.upload_bot(TUT_03).await;
+    ctxt.upload_bot(TUT_03.src()).await;
 
     ctxt.world()
         .await
@@ -238,7 +238,7 @@ async fn flow() {
 
     time::sleep(Duration::from_millis(250)).await;
 
-    ctxt.upload_bot(TUT_04).await;
+    ctxt.upload_bot(TUT_04.src()).await;
     ctxt.wait_for("watching").await;
     ctxt.wait_for("yay, you made it!").await;
     ctxt.see_frame("tutorial/flow/step-16.txt");

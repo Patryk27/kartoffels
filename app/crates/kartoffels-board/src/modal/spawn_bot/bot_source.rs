@@ -81,8 +81,8 @@ pub enum BotPrefab {
 impl BotPrefab {
     pub fn source(&self) -> Vec<u8> {
         match self {
-            Self::Dummy => DUMMY,
-            Self::Roberto => ROBERTO,
+            Self::Dummy => DUMMY.src(),
+            Self::Roberto => ROBERTO.src(),
         }
         .to_vec()
     }

@@ -4,12 +4,14 @@ use rand::Rng;
 use rand::distributions::Standard;
 use rand::prelude::Distribution;
 use serde::Serialize;
+use sqlx::Type;
 use std::fmt;
 use std::str::FromStr;
 
 #[derive(
-    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize,
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Type,
 )]
+#[sqlx(transparent)]
 pub struct BotId(Id);
 
 impl BotId {

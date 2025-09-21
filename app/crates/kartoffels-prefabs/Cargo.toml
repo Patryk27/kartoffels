@@ -33,5 +33,8 @@ authors.workspace = true
 glam = { workspace = true, features = ["libm"] }
 kartoffel.workspace = true
 
+[target.'cfg(not(target_arch = "riscv32"))'.dependencies]
+kartoffels-cpu.workspace = true
+
 [lints]
 workspace = true

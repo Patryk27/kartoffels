@@ -6,7 +6,7 @@ async fn pause_and_resume() {
 
     for _ in 0..16 {
         world
-            .create_bot(CreateBotRequest::new(ROBERTO))
+            .create_bot(CreateBotRequest::new(&*ROBERTO))
             .await
             .unwrap();
     }
@@ -46,17 +46,17 @@ async fn kill_bot() {
     let world = kartoffels_world::create(config());
 
     let bot1 = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
     let bot2 = world
-        .create_bot(CreateBotRequest::new(DUMMY).oneshot())
+        .create_bot(CreateBotRequest::new(&*DUMMY).oneshot())
         .await
         .unwrap();
 
     let bot3 = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
@@ -82,17 +82,17 @@ async fn delete_bot() {
     let world = kartoffels_world::create(config());
 
     let bot1 = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
     let bot2 = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
     let bot3 = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
@@ -155,13 +155,13 @@ async fn set_spawn() {
 
     // First bot gets born at a random place
     world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
     // Second bot gets born at (10,9)
     world
-        .create_bot(CreateBotRequest::new(DUMMY).at(ivec2(10, 9)))
+        .create_bot(CreateBotRequest::new(&*DUMMY).at(ivec2(10, 9)))
         .await
         .unwrap();
 
@@ -169,20 +169,20 @@ async fn set_spawn() {
     world.set_spawn(ivec2(15, 19), AbsDir::W).await.unwrap();
 
     world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
     // Fourth bot gets born at (16,1), since specifying a bot position
     // overrides the default spawn configuration
     world
-        .create_bot(CreateBotRequest::new(DUMMY).at(ivec2(16, 1)))
+        .create_bot(CreateBotRequest::new(&*DUMMY).at(ivec2(16, 1)))
         .await
         .unwrap();
 
     // Fifth bot doesn't get born, because the spawn-point is taken
     world
-        .create_bot(CreateBotRequest::new(DUMMY).at(ivec2(16, 1)))
+        .create_bot(CreateBotRequest::new(&*DUMMY).at(ivec2(16, 1)))
         .await
         .unwrap();
 
@@ -216,7 +216,7 @@ async fn with_auto_respawn() {
     });
 
     let bot = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
@@ -261,7 +261,7 @@ async fn without_auto_respawn() {
     });
 
     let bot = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap();
 
@@ -303,35 +303,16 @@ async fn err_too_many_bots_queued() {
 
     for _ in 0..30 {
         world
-            .create_bot(CreateBotRequest::new(DUMMY))
+            .create_bot(CreateBotRequest::new(&*DUMMY))
             .await
             .unwrap();
     }
 
     let err = world
-        .create_bot(CreateBotRequest::new(DUMMY))
+        .create_bot(CreateBotRequest::new(&*DUMMY))
         .await
         .unwrap_err()
         .to_string();
 
     assert_eq!("too many bots queued, try again in a moment", err);
-}
-
-#[tokio::test]
-async fn err_couldnt_parse_firmware() {
-    let actual = kartoffels_world::create(config())
-        .create_bot(CreateBotRequest::new(&[0x00]))
-        .await
-        .unwrap_err();
-
-    let actual = format!("{actual:?}");
-
-    let expected = indoc! {"
-        couldn't parse firmware
-
-        caused by:
-        could not read file magic
-    "};
-
-    assert_eq!(expected.trim_end(), actual);
 }

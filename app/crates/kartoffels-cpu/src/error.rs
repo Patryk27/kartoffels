@@ -32,6 +32,20 @@ pub enum FwError {
     )]
     SegmentOverflow { idx: usize, addr: u32, limit: u32 },
 
+    #[error("`name` symbol is located in an unsupported section")]
+    NameInUnsupportedSection,
+
+    #[error("`name` symbol is too long (got {got} bytes, max is {max})")]
+    NameTooLong { got: usize, max: usize },
+
+    #[error("`name` symbol is mislocated")]
+    NameMislocated,
+
+    #[error(
+        "`name` contains forbidden characters (allowed: a-z, A-Z, 0-9, - and _)"
+    )]
+    NameWithForbiddenChars,
+
     #[error(transparent)]
     Object(#[from] object::Error),
 }

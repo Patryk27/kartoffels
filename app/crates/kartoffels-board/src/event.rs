@@ -5,9 +5,11 @@ use crate::{
 };
 use anyhow::{Error, Result, anyhow};
 use glam::IVec2;
+use kartoffels_cpu::Firmware;
 use kartoffels_tui::Frame;
 use kartoffels_world::prelude as w;
 use std::ops::ControlFlow;
+use tokio::task;
 
 pub enum Event {
     Copy {
@@ -252,6 +254,20 @@ impl View {
         pos: Option<IVec2>,
         follow: bool,
     ) -> Result<()> {
+        let src = task::spawn_blocking(move || Firmware::parse(&src)).await?;
+
+        let src = match src {
+            Ok(src) => src,
+
+            Err(err) => {
+                self.modal = Some(Box::new(Modal::Error(ErrorModal::new(
+                    Error::new(err).context("couldn't process bot's firmware"),
+                ))));
+
+                return Ok(());
+            }
+        };
+
         let id = self
             .world
             .as_ref()

@@ -1,15 +1,25 @@
 use crate::{Cpu, FwError, FwResult};
-use object::{Endian, Endianness, File, Object, ObjectSegment};
+use object::read::elf::ElfFile32;
+use object::{
+    Endian, Endianness, File, Object, ObjectSection, ObjectSegment,
+    ObjectSymbol, SymbolKind,
+};
 use std::fmt;
 
 #[derive(Clone, Default)]
 pub struct Firmware {
-    entry_pc: u32,
+    hash: String,
+    name: Option<String>,
+    entry: u32,
     segments: Vec<Segment>,
 }
 
 impl Firmware {
-    pub fn from_elf(src: &[u8]) -> FwResult<Self> {
+    const MAX_NAME_LEN: usize = 16;
+
+    pub fn parse(src: &[u8]) -> FwResult<Self> {
+        let hash = sha256::digest(src).to_string();
+
         let src = match File::parse(src)? {
             File::Elf32(src) => src,
             _ => return Err(FwError::MismatchedArchitecture),
@@ -19,7 +29,58 @@ impl Firmware {
             return Err(FwError::MismatchedEndianess);
         }
 
-        let entry_pc = src.elf_header().e_entry.get(Endianness::Little);
+        let name = Self::extract_name(&src)?;
+        let entry = src.elf_header().e_entry.get(Endianness::Little);
+        let segments = Self::extract_segments(&src)?;
+
+        Ok(Self {
+            hash,
+            name,
+            entry,
+            segments,
+        })
+    }
+
+    fn extract_name(src: &ElfFile32) -> FwResult<Option<String>> {
+        let Some(symbol) = src.symbol_by_name("name") else {
+            return Ok(None);
+        };
+
+        if symbol.kind() != SymbolKind::Data {
+            return Ok(None);
+        }
+
+        let section_idx = symbol
+            .section_index()
+            .ok_or(FwError::NameInUnsupportedSection)?;
+
+        let section = src.section_by_index(section_idx)?;
+
+        if symbol.size() as usize >= Self::MAX_NAME_LEN {
+            return Err(FwError::NameTooLong {
+                got: symbol.size() as usize,
+                max: Self::MAX_NAME_LEN,
+            });
+        }
+
+        let data = section
+            .data_range(symbol.address(), symbol.size())?
+            .ok_or(FwError::NameMislocated)?;
+
+        let data = String::from_utf8(data.to_vec())
+            .map_err(|_| FwError::NameWithForbiddenChars)?;
+
+        if data
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+        {
+            Ok(Some(data))
+        } else {
+            Err(FwError::NameWithForbiddenChars)
+        }
+    }
+
+    fn extract_segments(src: &ElfFile32) -> FwResult<Vec<Segment>> {
         let mut segments = Vec::new();
 
         for (idx, seg) in src.segments().enumerate() {
@@ -53,7 +114,7 @@ impl Firmware {
         if segments.is_empty() {
             Err(FwError::NoSegments)
         } else {
-            Ok(Self { entry_pc, segments })
+            Ok(segments)
         }
     }
 
@@ -65,14 +126,24 @@ impl Firmware {
             ram[seg.addr..seg.addr + seg.data.len()].copy_from_slice(&seg.data);
         }
 
-        (ram, self.entry_pc)
+        (ram, self.entry)
+    }
+
+    pub fn hash(&self) -> &str {
+        &self.hash
+    }
+
+    pub fn name(&self) -> Option<&str> {
+        self.name.as_deref()
     }
 }
 
 impl fmt::Debug for Firmware {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Firmware")
-            .field("entry_pc", &self.entry_pc)
+            .field("hash", &self.hash)
+            .field("name", &self.name)
+            .field("entry", &self.entry)
             .finish()
     }
 }
@@ -108,7 +179,7 @@ mod tests {
     #[test]
     fn err_mismatched_architecture() {
         let src = Builder::new(Endianness::Little, true).build();
-        let actual = Firmware::from_elf(&src).unwrap_err();
+        let actual = Firmware::parse(&src).unwrap_err();
 
         assert_eq!(FwError::MismatchedArchitecture, actual);
     }
@@ -116,7 +187,7 @@ mod tests {
     #[test]
     fn err_mismatched_endianess() {
         let src = Builder::new(Endianness::Big, false).build();
-        let actual = Firmware::from_elf(&src).unwrap_err();
+        let actual = Firmware::parse(&src).unwrap_err();
 
         assert_eq!(FwError::MismatchedEndianess, actual);
     }
@@ -124,7 +195,7 @@ mod tests {
     #[test]
     fn err_no_segments() {
         let src = Builder::new(Endianness::Little, false).build();
-        let actual = Firmware::from_elf(&src).unwrap_err();
+        let actual = Firmware::parse(&src).unwrap_err();
 
         assert_eq!(FwError::NoSegments, actual);
     }
@@ -140,7 +211,7 @@ mod tests {
         seg.p_type = PT_LOAD;
         seg.p_vaddr = 1234;
 
-        let actual = Firmware::from_elf(&src.build()).unwrap_err();
+        let actual = Firmware::parse(&src.build()).unwrap_err();
 
         assert_eq!(
             FwError::SegmentUnderflow {
@@ -164,7 +235,7 @@ mod tests {
         seg.p_vaddr = (Cpu::RAM_BASE + Cpu::RAM_SIZE) as u64;
         seg.p_memsz = 1;
 
-        let actual = Firmware::from_elf(&src.build()).unwrap_err();
+        let actual = Firmware::parse(&src.build()).unwrap_err();
 
         assert_eq!(
             FwError::SegmentOverflow {
@@ -189,7 +260,7 @@ mod tests {
         seg.p_vaddr = Cpu::RAM_BASE as u64;
         seg.p_memsz = Cpu::RAM_SIZE as u64;
 
-        let (_, ip) = Firmware::from_elf(&src.build()).unwrap().boot();
+        let (_, ip) = Firmware::parse(&src.build()).unwrap().boot();
 
         assert_eq!(1234, ip);
     }
