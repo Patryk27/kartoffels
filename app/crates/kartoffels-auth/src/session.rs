@@ -4,6 +4,7 @@ mod id;
 pub use self::entry::*;
 pub use self::id::*;
 use crate::{UserId, UserRole};
+use anyhow::{Context, Result};
 use derivative::Derivative;
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -34,6 +35,11 @@ impl Session {
 
     pub fn user_id(&self) -> Option<UserId> {
         self.with(|this| this.user_id())
+    }
+
+    pub fn user_id_or_err(&self) -> Result<UserId> {
+        self.user_id()
+            .context("you must be signed in to perform this action")
     }
 
     pub fn user_role(&self) -> UserRole {

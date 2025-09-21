@@ -10,11 +10,15 @@ chrono.workspace = true
 derivative.workspace = true
 kartoffels-auth.workspace = true
 kartoffels-database.workspace = true
+kartoffels-prefabs.workspace = true
 kartoffels-world.workspace = true
 sqlx.workspace = true
 termwiz.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+kartoffels-auth = { workspace = true, features = ["utils"] }
 
 [lints]
 workspace = true

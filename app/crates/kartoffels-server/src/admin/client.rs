@@ -49,7 +49,7 @@ impl Handler for AppClient {
     ) -> Result<Auth> {
         let fingerprint = key.fingerprint(Default::default()).to_string();
         let key = UserPublicKey::new(key)?;
-        let session = self.system.auth.sign_in(Some(&key), false).await?;
+        let session = self.system.auth.admin_sign_in(&key).await?;
 
         if session.user_role().is_admin() {
             info!(?fingerprint, "accepting key-auth");
@@ -59,6 +59,7 @@ impl Handler for AppClient {
             Ok(Auth::Accept)
         } else {
             warn!(?fingerprint, "rejecting key-auth");
+
             warn!(
                 ?fingerprint,
                 "someone foreign just tried to login to admin panel"

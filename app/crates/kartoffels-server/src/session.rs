@@ -29,7 +29,7 @@ pub async fn run(
 ) -> Result<()> {
     _ = frame.init().await;
 
-    let session = system.auth.sign_in(key.as_ref(), true).await?;
+    let session = system.auth.sign_in(key.as_ref()).await?;
 
     let result = {
         let span =

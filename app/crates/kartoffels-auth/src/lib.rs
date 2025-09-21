@@ -29,18 +29,17 @@ impl Auth {
         }
     }
 
-    #[instrument(skip(self, key, create_if_missing))]
+    #[instrument(skip(self, key))]
     pub async fn sign_in(
         &self,
         key: Option<&UserPublicKey>,
-        create_if_missing: bool,
     ) -> Result<Session> {
         info!("signing-in");
 
         let mut state = self.state.lock().await;
 
         let user = if let Some(key) = key {
-            Some(state.users.get_or_insert(key, create_if_missing).await?)
+            Some(state.users.get_or_insert(key, true).await?)
         } else {
             None
         };
@@ -50,6 +49,20 @@ impl Auth {
         }
 
         Ok(state.sessions.create(user, Arc::downgrade(&self.state)))
+    }
+
+    #[instrument(skip(self, key))]
+    pub async fn admin_sign_in(&self, key: &UserPublicKey) -> Result<Session> {
+        info!("signing-in");
+
+        let mut state = self.state.lock().await;
+        let user = state.users.get_or_insert(key, false).await?;
+
+        state.users.touch(user.0).await?;
+
+        Ok(state
+            .sessions
+            .create(Some(user), Arc::downgrade(&self.state)))
     }
 
     #[instrument(skip(self))]

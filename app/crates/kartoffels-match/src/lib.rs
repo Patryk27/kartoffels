@@ -5,7 +5,7 @@ pub use self::mode::*;
 pub use self::theme::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
-use kartoffels_auth::UserId;
+use kartoffels_auth::{Session, UserId};
 use kartoffels_database::Database;
 use kartoffels_world::prelude::{self as w, BotId};
 use sqlx::Row;
@@ -73,7 +73,13 @@ impl Match {
         self.theme
     }
 
-    pub async fn submit(&self, owner: UserId, src: Vec<u8>) -> Result<BotId> {
+    pub async fn submit(
+        &self,
+        session: &Session,
+        src: Vec<u8>,
+    ) -> Result<BotId> {
+        let owner = session.user_id_or_err()?;
+
         self.send(|tx| Request::Submit { tx, owner, src }).await?
     }
 
@@ -172,4 +178,45 @@ enum Request {
         owner: UserId,
         src: Vec<u8>,
     },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kartoffels_auth::{Auth, UserPublicKey};
+    use kartoffels_prefabs::ROBERTO;
+
+    async fn system() -> (Database, Auth, Match) {
+        let db = Database::test().await;
+        let auth = Auth::new(db.clone());
+
+        let target =
+            Match::new(db.clone(), MatchMode::Deathmatch, MatchTheme::Arena);
+
+        (db, auth, target)
+    }
+
+    #[tokio::test]
+    async fn smoke() {
+        let (_, auth, target) = system().await;
+
+        let session =
+            auth.sign_in(Some(&UserPublicKey::first())).await.unwrap();
+
+        target.submit(&session, ROBERTO.to_vec()).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn anonymous() {
+        let (_, auth, target) = system().await;
+        let session = auth.sign_in(None).await.unwrap();
+
+        let actual = target
+            .submit(&session, Vec::new())
+            .await
+            .unwrap_err()
+            .to_string();
+
+        assert_eq!("you must be signed in to perform this action", actual);
+    }
 }

@@ -1907,6 +1907,7 @@ dependencies = [
  "derivative",
  "kartoffels-auth",
  "kartoffels-database",
+ "kartoffels-prefabs",
  "kartoffels-world",
  "sqlx",
  "termwiz",

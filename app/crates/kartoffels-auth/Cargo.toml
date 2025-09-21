@@ -19,5 +19,8 @@ tokio.workspace = true
 tracing.workspace = true
 uuid.workspace = true
 
+[features]
+utils = []
+
 [lints]
 workspace = true
