@@ -56,6 +56,8 @@ pub async fn run(
                         Err(err) => {
                             if let Some(err) = err.downcast_ref::<String>() {
                                 info!(?err, "session crashed");
+                            } else if let Some(err) = err.downcast_ref::<&'static str>() {
+                                info!(?err, "session crashed");
                             } else {
                                 info!("session crashed");
                             }
