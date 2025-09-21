@@ -3,7 +3,7 @@ mod id;
 
 pub use self::entry::*;
 pub use self::id::*;
-use crate::UserId;
+use crate::{UserId, UserRole};
 use derivative::Derivative;
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -34,6 +34,10 @@ impl Session {
 
     pub fn user_id(&self) -> Option<UserId> {
         self.with(|this| this.user_id())
+    }
+
+    pub fn user_role(&self) -> UserRole {
+        self.with(|this| this.user_role())
     }
 
     pub fn with<T>(&self, f: impl FnOnce(&mut SessionEntry) -> T) -> T {

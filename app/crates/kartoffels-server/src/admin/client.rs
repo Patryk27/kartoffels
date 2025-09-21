@@ -1,8 +1,9 @@
 use super::Cmd;
 use super::cmds::CmdContext;
-use crate::{ServerAdminKeys, System};
+use crate::System;
 use anyhow::{Context, Error, Result, anyhow};
 use clap::Parser;
+use kartoffels_auth::{Session as AuthSession, UserPublicKey};
 use kartoffels_tui::ErrorExt;
 use russh::keys::PublicKey;
 use russh::server::{Auth, Handler, Msg, Session};
@@ -13,7 +14,7 @@ use tracing::{Span, info, info_span, warn};
 #[derive(Debug)]
 pub struct AppClient {
     system: System,
-    auth: bool,
+    session: Option<AuthSession>,
     span: Span,
 }
 
@@ -25,7 +26,7 @@ impl AppClient {
 
         Self {
             system,
-            auth: false,
+            session: None,
             span,
         }
     }
@@ -44,17 +45,15 @@ impl Handler for AppClient {
     async fn auth_publickey(
         &mut self,
         _: &str,
-        public_key: &PublicKey,
+        key: &PublicKey,
     ) -> Result<Auth> {
-        let key = public_key.fingerprint(Default::default()).to_string();
-        let admins = self.system.config.get::<ServerAdminKeys>()?;
+        let key = UserPublicKey::new(key)?;
+        let session = self.system.auth.sign_in(Some(&key), false).await?;
 
-        if let Some(admins) = admins
-            && admins.contains(public_key)
-        {
+        if session.user_role().is_admin() {
             info!(?key, "accepting key-auth");
 
-            self.auth = true;
+            self.session = Some(session);
 
             Ok(Auth::Accept)
         } else {
@@ -112,7 +111,9 @@ impl Handler for AppClient {
         data: &[u8],
         session: &mut Session,
     ) -> Result<()> {
-        assert!(self.auth);
+        if self.session.is_none() {
+            return Err(anyhow!("unauthorized"));
+        }
 
         let mut exit_code = 1;
 

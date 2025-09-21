@@ -1,54 +1,34 @@
-use rusqlite::ToSql;
+use anyhow::{Context, Result};
 use rusqlite::types::ToSqlOutput;
+use rusqlite::{Error as SqlError, ToSql};
+use russh::keys::{HashAlg, PublicKey};
 use std::fmt;
-use std::hash::{DefaultHasher, Hash, Hasher};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct UserPublicKey {
-    bytes: Vec<u8>,
-    hash: String,
+    key: String,
+    fingerprint: String,
 }
 
 impl UserPublicKey {
-    pub fn from_bytes(bytes: Vec<u8>) -> Self {
-        let hash = format!("0x{:016x}", {
-            let mut state = DefaultHasher::new();
+    pub fn new(key: &PublicKey) -> Result<Self> {
+        let fingerprint = key.fingerprint(HashAlg::Sha256).to_string();
+        let key = key.to_openssh().context("couldn't serialize key")?;
 
-            bytes.hash(&mut state);
-            state.finish()
-        });
-
-        Self { bytes, hash }
-    }
-
-    pub fn as_bytes(&self) -> &[u8] {
-        &self.bytes
+        Ok(Self { key, fingerprint })
     }
 }
 
 impl fmt::Debug for UserPublicKey {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        f.debug_tuple("UserPublicKey").field(&self.hash).finish()
+        f.debug_tuple("UserPublicKey")
+            .field(&self.fingerprint)
+            .finish()
     }
 }
 
 impl ToSql for UserPublicKey {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        self.bytes.to_sql()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn hash() {
-        let target = UserPublicKey::from_bytes(vec![1, 2, 3]);
-
-        assert_eq!(
-            "UserPublicKey(\"0x7038a6268d64a5c1\")",
-            format!("{target:?}")
-        );
+    fn to_sql(&self) -> Result<ToSqlOutput<'_>, SqlError> {
+        self.key.to_sql()
     }
 }

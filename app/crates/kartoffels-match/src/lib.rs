@@ -5,6 +5,7 @@ pub use self::mode::*;
 pub use self::theme::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
+use kartoffels_auth::UserId;
 use kartoffels_database::Database;
 use kartoffels_world::prelude::{self as w, BotId};
 use tokio::sync::{mpsc, oneshot};
@@ -70,8 +71,8 @@ impl Match {
         self.theme
     }
 
-    pub async fn upload(&self, src: Vec<u8>) -> Result<BotId> {
-        self.send(|tx| Request::Upload { tx, src }).await?
+    pub async fn submit(&self, owner: UserId, src: Vec<u8>) -> Result<BotId> {
+        self.send(|tx| Request::Submit { tx, owner, src }).await?
     }
 
     async fn send<T>(
@@ -114,27 +115,38 @@ impl Actor {
                 request = rx.recv() => {
                     let (span, request) = request.context("match abandoned")?;
 
-                    self.handle(request).instrument(span).await?;
+                    self.handle(request).instrument(span).await;
                 }
             }
         }
     }
 
-    async fn handle(&mut self, request: Request) -> Result<()> {
+    async fn handle(&mut self, request: Request) {
         match request {
-            Request::Upload { tx, src } => {
-                todo!();
+            Request::Submit { tx, owner, src } => {
+                _ = tx.send(self.handle_submit(owner, src).await);
             }
         }
+    }
+
+    async fn handle_submit(
+        &mut self,
+        _owner: UserId,
+        _src: Vec<u8>,
+    ) -> Result<BotId> {
+        let _db = self.db.lock().await;
+
+        todo!();
     }
 }
 
 #[derive(Derivative)]
 #[derivative(Debug)]
 enum Request {
-    Upload {
+    Submit {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<BotId>>,
+        owner: UserId,
         src: Vec<u8>,
     },
 }

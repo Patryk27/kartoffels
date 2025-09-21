@@ -29,20 +29,24 @@ impl Auth {
         }
     }
 
-    #[instrument(skip(self))]
-    pub async fn login(&self, key: Option<UserPublicKey>) -> Result<Session> {
-        info!(?key, "logging-in");
+    #[instrument(skip(self, create_if_missing))]
+    pub async fn sign_in(
+        &self,
+        key: Option<&UserPublicKey>,
+        create_if_missing: bool,
+    ) -> Result<Session> {
+        info!(?key, "signing-in");
 
         let mut state = self.state.lock().await;
 
         let user = if let Some(key) = key {
-            Some(state.users.get_or_insert(&key)?)
+            Some(state.users.get_or_insert(key, create_if_missing).await?)
         } else {
             None
         };
 
         if let Some((id, _)) = user {
-            state.users.touch(id)?;
+            state.users.touch(id).await?;
         }
 
         Ok(state.sessions.create(user, Arc::downgrade(&self.state)))

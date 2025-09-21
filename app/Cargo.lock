@@ -1711,6 +1711,7 @@ dependencies = [
  "parking_lot",
  "rand 0.8.5",
  "rusqlite",
+ "russh",
  "serde",
  "tokio",
  "tracing",
@@ -1799,9 +1800,7 @@ name = "kartoffels-database"
 version = "0.7.0"
 dependencies = [
  "anyhow",
- "chrono",
  "indoc",
- "parking_lot",
  "rusqlite",
  "tokio",
  "tracing",

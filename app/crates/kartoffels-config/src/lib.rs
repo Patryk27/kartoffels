@@ -21,17 +21,17 @@ impl Config {
     }
 
     #[instrument(skip(self))]
-    pub fn get<T>(&self) -> Result<Option<T>>
+    pub async fn get<T>(&self) -> Result<Option<T>>
     where
         T: Configurable,
     {
-        self.db.with(|db| {
-            if let Some(value) = Self::get_raw(db, T::KEY)? {
-                Ok(Some(Self::deserialize(&value)?))
-            } else {
-                Ok(None)
-            }
-        })
+        let mut db = self.db.lock().await;
+
+        if let Some(value) = Self::read(&mut db, T::KEY)? {
+            Ok(Some(Self::deserialize(&value)?))
+        } else {
+            Ok(None)
+        }
     }
 
     #[instrument(skip(self, f))]
@@ -42,23 +42,23 @@ impl Config {
     where
         T: Configurable,
     {
-        self.db.with(|db| {
-            if let Some(value) = Self::get_raw(db, T::KEY)? {
-                Ok(Self::deserialize(&value)?)
-            } else {
-                let value = f()?;
-                let value_str = Self::serialize(&value);
+        let mut db = self.db.lock().await;
 
-                Self::set_raw(db, T::KEY, &value_str)?;
+        if let Some(value) = Self::read(&mut db, T::KEY)? {
+            Ok(Self::deserialize(&value)?)
+        } else {
+            let value = f()?;
+            let value_str = Self::serialize(&value);
 
-                Ok(value)
-            }
-        })
+            Self::write(&mut db, T::KEY, &value_str)?;
+
+            Ok(value)
+        }
     }
 
     #[instrument(skip(db))]
-    fn get_raw(db: &mut Connection, key: &str) -> Result<Option<String>> {
-        debug!("reading config");
+    fn read(db: &mut Connection, key: &str) -> Result<Option<String>> {
+        debug!("reading config value");
 
         db.query_one("select value from config where key = ?", [key], |row| {
             row.get(0)
@@ -68,8 +68,8 @@ impl Config {
     }
 
     #[instrument(skip(db, value))]
-    fn set_raw(db: &mut Connection, key: &str, value: &str) -> Result<()> {
-        debug!("writing config");
+    fn write(db: &mut Connection, key: &str, value: &str) -> Result<()> {
+        debug!("writing config value");
 
         db.execute(
             "insert into config (key, value) values (?, ?)",

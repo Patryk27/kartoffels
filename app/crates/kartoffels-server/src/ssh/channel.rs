@@ -82,11 +82,7 @@ impl AppChannel {
         let system = system.clone();
         let shutdown = shutdown.clone();
         let handle = session.handle();
-
-        let key = key
-            .take()
-            .map(|key| key.to_bytes().unwrap())
-            .map(UserPublicKey::from_bytes);
+        let key = key.as_ref().as_ref().map(UserPublicKey::new).transpose()?;
 
         let (term, stdin) =
             Self::create_frame(handle.clone(), id, size, self.span.clone())?;

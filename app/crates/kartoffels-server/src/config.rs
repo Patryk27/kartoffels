@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use kartoffels_config::Configurable;
 use rand::rngs::OsRng;
-use russh::keys::{Algorithm, PrivateKey, PublicKey};
+use russh::keys::{Algorithm, PrivateKey};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -24,17 +24,4 @@ impl ServerPrivateKey {
 
 impl Configurable for ServerPrivateKey {
     const KEY: &str = "server.key";
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct ServerAdminKeys(Vec<PublicKey>);
-
-impl ServerAdminKeys {
-    pub fn contains(&self, key: &PublicKey) -> bool {
-        self.0.iter().any(|key2| key2.key_data() == key.key_data())
-    }
-}
-
-impl Configurable for ServerAdminKeys {
-    const KEY: &str = "server.admin-keys";
 }

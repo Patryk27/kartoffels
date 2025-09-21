@@ -47,7 +47,7 @@ impl Worlds {
         }
     }
 
-    #[instrument(skip(self, config))]
+    // #[instrument(..)] <- skipping instrummentation here for more readable logs
     pub async fn create(&self, config: w::Config) -> Result<World> {
         let mut state = self.state.lock().await;
 
@@ -100,7 +100,7 @@ impl Worlds {
                             .shutdown()
                             .await;
 
-                        debug!(?id, "world released");
+                        debug!(?id, "world destroyed");
                     });
                 }
             }

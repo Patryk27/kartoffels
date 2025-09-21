@@ -37,8 +37,9 @@ impl Sessions {
             move |id| {
                 if let Some(state) = state.upgrade() {
                     task::spawn(async move {
-                        debug!(?id, "state released");
                         state.lock().await.sessions.remove(id);
+
+                        debug!(?id, "session destroyed");
                     });
                 }
             }

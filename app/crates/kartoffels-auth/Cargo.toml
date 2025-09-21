@@ -13,6 +13,7 @@ kartoffels-utils.workspace = true
 parking_lot.workspace = true
 rand.workspace = true
 rusqlite.workspace = true
+russh.workspace = true
 serde.workspace = true
 tokio.workspace = true
 tracing.workspace = true

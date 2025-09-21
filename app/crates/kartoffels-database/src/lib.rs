@@ -4,10 +4,10 @@ mod migrations;
 
 use anyhow::{Context, Result};
 use indoc::indoc;
-use parking_lot::Mutex;
 use rusqlite::Connection;
 use std::path::Path;
 use std::sync::Arc;
+use tokio::sync::{Mutex, MutexGuard};
 
 #[derive(Clone, Debug)]
 pub struct Database {
@@ -40,9 +40,8 @@ impl Database {
         Self::new(None).unwrap()
     }
 
-    // TODO use async lock
-    pub fn with<T>(&self, f: impl FnOnce(&mut Connection) -> T) -> T {
-        f(&mut self.db.lock())
+    pub async fn lock(&self) -> MutexGuard<'_, Connection> {
+        self.db.lock().await
     }
 }
 
