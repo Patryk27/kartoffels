@@ -100,7 +100,7 @@ impl Worlds {
                             .shutdown()
                             .await;
 
-                        debug!(?id, "world destroyed");
+                        info!(?id, "world destroyed");
                     });
                 }
             }

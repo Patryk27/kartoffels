@@ -4,7 +4,7 @@ use std::collections::{HashMap, hash_map};
 use std::sync::{Arc, Weak};
 use tokio::sync::Mutex as TokioMutex;
 use tokio::task;
-use tracing::{debug, info};
+use tracing::info;
 
 #[derive(Debug, Default)]
 pub struct Sessions {
@@ -39,7 +39,7 @@ impl Sessions {
                     task::spawn(async move {
                         state.lock().await.sessions.remove(id);
 
-                        debug!(?id, "session destroyed");
+                        info!(?id, "session destroyed");
                     });
                 }
             }

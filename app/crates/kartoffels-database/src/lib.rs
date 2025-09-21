@@ -17,11 +17,12 @@ pub struct Database {
 impl Database {
     #[instrument]
     pub async fn new(file: Option<&Path>) -> Result<Self> {
-        info!("initializing database");
+        info!("initializing");
 
         let opts = if let Some(file) = file {
             SqliteConnectOptions::new()
                 .filename(file)
+                .create_if_missing(true)
                 .journal_mode(SqliteJournalMode::Wal)
                 .foreign_keys(true)
         } else {
