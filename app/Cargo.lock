@@ -1970,6 +1970,7 @@ dependencies = [
  "kartoffels-tui",
  "kartoffels-world",
  "rand 0.8.5",
+ "ratatui",
  "sqlx",
  "termwiz",
  "tokio",

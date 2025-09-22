@@ -53,16 +53,38 @@ impl ViewCtrl {
         Ok(())
     }
 
-    async fn open_modal(
+    pub async fn open_modal<T>(
         &self,
-        modal: impl FnMut(&mut Ui<()>) + Send + 'static,
-    ) -> Result<()> {
+        mut modal: impl FnMut(&mut Ui<T>) + Send + 'static,
+    ) -> Result<T>
+    where
+        T: Send + 'static,
+    {
+        let (tx, rx) = oneshot::channel();
+        let mut tx = Some(tx);
+
+        let modal = move |ui: &mut Ui<()>| {
+            let event = ui.catching(|ui| {
+                modal(ui);
+            });
+
+            if let Some(event) = event
+                && let Some(tx) = tx.take()
+            {
+                _ = tx.send(event);
+            }
+        };
+
         self.send(ViewMsg::SetModal(Some(Box::new(modal)))).await?;
 
-        Ok(())
+        let result = rx.await?;
+
+        time::sleep(theme::FRAME_TIME).await;
+
+        Ok(result)
     }
 
-    async fn close_modal(&self) -> Result<()> {
+    pub async fn close_modal(&self) -> Result<()> {
         self.send(ViewMsg::SetModal(None)).await?;
 
         Ok(())
@@ -88,31 +110,17 @@ impl ViewCtrl {
     /// with the fade-out transition.)
     ///
     /// See: [`Self::msg()`].
-    pub async fn msg_ex<T>(&self, msg: &'static Msg<T>) -> Result<MsgHandle<T>>
+    pub async fn msg_ex<T>(&self, msg: &'static Msg<T>) -> Result<MsgAnswer<T>>
     where
         T: Clone + Send + Sync + 'static,
     {
-        let (tx, rx) = oneshot::channel();
-        let mut tx = Some(tx);
-
-        self.open_modal(move |ui| {
-            let event = ui.catching(|ui| {
+        let result = self
+            .open_modal(move |ui| {
                 ui.add(msg);
-            });
+            })
+            .await?;
 
-            if let Some(event) = event
-                && let Some(tx) = tx.take()
-            {
-                _ = tx.send(event);
-            }
-        })
-        .await?;
-
-        let result = rx.await?;
-
-        time::sleep(theme::FRAME_TIME).await;
-
-        Ok(MsgHandle {
+        Ok(MsgAnswer {
             view: self.clone(),
             answer: result,
         })
@@ -258,12 +266,12 @@ impl ViewMsg {
 }
 
 #[derive(Debug)]
-pub struct MsgHandle<T> {
+pub struct MsgAnswer<T> {
     view: ViewCtrl,
     answer: T,
 }
 
-impl<T> MsgHandle<T> {
+impl<T> MsgAnswer<T> {
     pub fn answer(&self) -> &T {
         &self.answer
     }

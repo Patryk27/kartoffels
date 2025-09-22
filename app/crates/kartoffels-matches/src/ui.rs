@@ -24,7 +24,7 @@ pub async fn run(
                 return Ok(());
             }
 
-            TopEvent::Join(mat) => {
+            TopEvent::Visit(mat) => {
                 kartoffels_match::run(config, session, frame, mat).await?;
             }
         }
@@ -62,8 +62,8 @@ async fn main(
                 view.focus = Some(focus);
             }
 
-            Some(Event::Join(mat)) => {
-                return Ok(TopEvent::Join(mat));
+            Some(Event::Visit(mat)) => {
+                return Ok(TopEvent::Visit(mat));
             }
 
             None => {
@@ -76,7 +76,7 @@ async fn main(
 #[derive(Clone, Debug)]
 enum TopEvent {
     GoBack,
-    Join(MatchHandle),
+    Visit(MatchHandle),
 }
 
 #[derive(Clone, Debug)]
@@ -124,7 +124,7 @@ impl View {
 enum Event {
     GoBack,
     FocusOn(Focus),
-    Join(MatchHandle),
+    Visit(MatchHandle),
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -201,7 +201,7 @@ impl Match {
 
                     Some(Focus::Mode(mode)) => {
                         if self.mode == mode {
-                            btn.throwing(Event::Join(self.handle.clone()))
+                            btn.throwing(Event::Visit(self.handle.clone()))
                         } else {
                             btn
                         }

@@ -4,13 +4,11 @@ use futures::future::BoxFuture;
 use kartoffels_auth::Session;
 use kartoffels_board::ViewCtrl;
 use kartoffels_config::Config;
-use kartoffels_tui::{Frame, Msg};
+use kartoffels_tui::Frame;
+use ratatui::layout::Size;
 use std::future::pending;
-use std::sync::LazyLock;
+use termwiz::input::KeyCode;
 use tracing::debug;
-
-static MSG: LazyLock<Msg> =
-    LazyLock::new(|| Msg::new("Hello, World!").line("yass").build());
 
 pub async fn run(
     config: &Config,
@@ -28,8 +26,40 @@ pub async fn run(
 
 fn main(_mat: Match, view: ViewCtrl) -> BoxFuture<'static, Result<()>> {
     Box::pin(async move {
-        view.msg(&MSG).await?;
+        let event = view
+            .open_modal(move |ui| {
+                let size = Size {
+                    width: 32,
+                    height: 8,
+                };
 
-        pending().await
+                ui.imodal(size, "challenge", |ui| {
+                    ui.row(|ui| {
+                        ui.btn("go-back", KeyCode::Escape, |btn| {
+                            btn.throwing(Event::GoBack)
+                        });
+
+                        ui.btn("visit", KeyCode::Enter, |btn| {
+                            btn.throwing(Event::Visit)
+                        });
+                    });
+                });
+            })
+            .await?;
+
+        match event {
+            Event::GoBack => Ok(()),
+
+            Event::Visit => {
+                view.close_modal().await?;
+
+                pending().await
+            }
+        }
     })
+}
+
+enum Event {
+    GoBack,
+    Visit,
 }

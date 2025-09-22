@@ -7,7 +7,7 @@ pub use self::theme::*;
 pub use self::ui::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
-use jiff::Timestamp;
+use jiff::{RoundMode, Timestamp, TimestampRound, Unit};
 use jiff_sqlx::ToSqlx;
 use kartoffels_auth::{Session, UserId};
 use kartoffels_cpu::Firmware;
@@ -52,7 +52,7 @@ impl Match {
             mode,
             theme,
             world,
-            next_round_at: Timestamp::now(),
+            next_round_at: Actor::next_round(),
         });
 
         let this = Actor {
@@ -232,6 +232,17 @@ impl Actor {
         tx.commit().await?;
 
         Ok(id)
+    }
+
+    fn next_round() -> Timestamp {
+        Timestamp::now()
+            .round(
+                TimestampRound::new()
+                    .smallest(Unit::Minute)
+                    .mode(RoundMode::Ceil)
+                    .increment(5),
+            )
+            .unwrap()
     }
 }
 

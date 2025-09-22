@@ -19,6 +19,7 @@ kartoffels-prefabs.workspace = true
 kartoffels-tui.workspace = true
 kartoffels-world.workspace = true
 rand.workspace = true
+ratatui.workspace = true
 sqlx.workspace = true
 termwiz.workspace = true
 tokio.workspace = true
