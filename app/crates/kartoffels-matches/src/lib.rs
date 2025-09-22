@@ -1,7 +1,5 @@
-#![allow(dead_code)] // TODO
-
 use anyhow::Result;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use kartoffels_database::Database;
 use kartoffels_match::{Match, MatchMode, MatchTheme};
 use kartoffels_tui::{Frame, Ui, UiWidget};
@@ -156,7 +154,7 @@ struct MatchWidget {
     theme: MatchTheme,
     best_bot: Option<MatchBot>,
     user_bot: Option<MatchBot>,
-    next_round: DateTime<Utc>,
+    next_round_at: Timestamp,
 }
 
 impl MatchWidget {
@@ -169,7 +167,7 @@ impl MatchWidget {
                 theme: mat.theme(),
                 best_bot: None,
                 user_bot: None,
-                next_round: Utc::now(),
+                next_round_at: mat.next_round_at(),
             })
             .collect()
     }

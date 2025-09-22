@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -21,7 +21,7 @@ pub enum Clock {
 
     /// Manual clock, requires calling [`Handle::tick()`] for the world to
     /// progress; useful for testing.
-    Manual { now: DateTime<Utc> },
+    Manual { now: Timestamp },
 }
 
 impl Clock {
@@ -29,18 +29,15 @@ impl Clock {
 
     pub fn manual() -> Self {
         Self::Manual {
-            now: Utc.from_utc_datetime(&NaiveDateTime::new(
-                NaiveDate::from_ymd_opt(2018, 1, 1).unwrap(),
-                NaiveTime::from_hms_opt(12, 0, 0).unwrap(),
-            )),
+            now: "20180101T120000[UTC]".parse().unwrap(),
         }
     }
 
-    pub(crate) fn now(&self) -> DateTime<Utc> {
+    pub(crate) fn now(&self) -> Timestamp {
         if let Self::Manual { now } = self {
             *now
         } else {
-            Utc::now()
+            Timestamp::now()
         }
     }
 

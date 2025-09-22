@@ -56,8 +56,8 @@ pub async fn run(
 
         match main(config, frame, parent, fade_in).await? {
             Event::Play(challenge) => {
-                kartoffels_board::run(config, session, frame, |game| {
-                    (challenge.run)(config, worlds, game)
+                kartoffels_board::run(config, session, frame, |board| {
+                    (challenge.run)(config, worlds, board)
                 })
                 .await?;
 

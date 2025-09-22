@@ -1,12 +1,12 @@
 use crate::{UserId, UserRole};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use tokio::sync::oneshot;
 
 #[derive(Debug)]
 pub struct SessionEntry {
     user: Option<(UserId, UserRole)>,
     upload: Option<oneshot::Sender<Vec<u8>>>,
-    created_at: DateTime<Utc>,
+    created_at: Timestamp,
 }
 
 impl SessionEntry {
@@ -14,7 +14,7 @@ impl SessionEntry {
         Self {
             user,
             upload: None,
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
         }
     }
 
@@ -26,7 +26,7 @@ impl SessionEntry {
         self.user.map(|(_, role)| role).unwrap_or_default()
     }
 
-    pub fn created_at(&self) -> DateTime<Utc> {
+    pub fn created_at(&self) -> Timestamp {
         self.created_at
     }
 

@@ -6,12 +6,12 @@ authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-chrono.workspace = true
 derivative.workspace = true
+jiff.workspace = true
 kartoffels-auth.workspace = true
 kartoffels-database.workspace = true
-kartoffels-tui.workspace = true
 kartoffels-match.workspace = true
+kartoffels-tui.workspace = true
 kartoffels-world.workspace = true
 ratatui.workspace = true
 termwiz.workspace = true

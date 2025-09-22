@@ -1,5 +1,5 @@
 use crate::Clock;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use std::collections::VecDeque;
 use std::sync::Arc;
@@ -40,7 +40,7 @@ impl BotEvents {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct BotEvent {
-    pub at: DateTime<Utc>,
+    pub at: Timestamp,
     pub msg: String,
 }
 

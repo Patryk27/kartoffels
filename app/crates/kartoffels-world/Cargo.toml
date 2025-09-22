@@ -7,11 +7,11 @@ authors.workspace = true
 [dependencies]
 ahash.workspace = true
 anyhow.workspace = true
-chrono.workspace = true
 derivative.workspace = true
 futures-util.workspace = true
 glam = { workspace = true, features = ["serde"] }
 itertools.workspace = true
+jiff.workspace = true
 kartoffel.workspace = true
 kartoffels-cpu.workspace = true
 kartoffels-utils.workspace = true

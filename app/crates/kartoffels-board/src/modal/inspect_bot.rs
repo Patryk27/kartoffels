@@ -62,7 +62,9 @@ impl InspectBotModal {
                 .map(|event| {
                     let date = event
                         .at
-                        .format(theme::DATETIME_FORMAT)
+                        .in_tz("UTC")
+                        .unwrap()
+                        .strftime(theme::DATETIME_FORMAT)
                         .to_string()
                         .fg(theme::GRAY);
 

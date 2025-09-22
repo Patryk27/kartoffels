@@ -1,6 +1,7 @@
 use crate::{UserId, UserPublicKey, UserRole};
 use anyhow::{Result, anyhow};
-use chrono::Utc;
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
 use kartoffels_database::Database;
 use sqlx::Row;
 use sqlx::sqlite::SqliteRow;
@@ -56,7 +57,7 @@ impl Users {
         .bind(key)
         .bind(name)
         .bind(role)
-        .bind(Utc::now())
+        .bind(Timestamp::now().to_sqlx())
         .execute(&mut *tx)
         .await?;
 
@@ -72,7 +73,7 @@ impl Users {
         let mut db = self.db.acquire().await?;
 
         sqlx::query("update user set visited_at = ? where id = ?")
-            .bind(Utc::now())
+            .bind(Timestamp::now().to_sqlx())
             .bind(id)
             .execute(&mut *db)
             .await?;

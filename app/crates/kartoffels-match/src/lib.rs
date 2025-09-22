@@ -4,8 +4,9 @@ mod theme;
 pub use self::mode::*;
 pub use self::theme::*;
 use anyhow::{Context, Result, anyhow};
-use chrono::Utc;
 use derivative::Derivative;
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
 use kartoffels_auth::{Session, UserId};
 use kartoffels_cpu::Firmware;
 use kartoffels_database::Database;
@@ -13,16 +14,14 @@ use kartoffels_world::prelude::{self as w, BotId};
 use rand::Rng;
 use sqlx::Row;
 use sqlx::sqlite::SqliteRow;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 use tokio::{select, task};
 use tracing::{Instrument, Span, error, info, instrument};
 
 #[derive(Clone, Debug)]
 pub struct Match {
     tx: mpsc::Sender<(Span, Request)>,
-    mode: MatchMode,
-    theme: MatchTheme,
-    world: w::World,
+    state: watch::Receiver<State>,
 }
 
 impl Match {
@@ -47,11 +46,16 @@ impl Match {
             seed: None,
         });
 
-        let this = Actor {
-            db,
+        let (state_tx, state_rx) = watch::channel(State {
             mode,
             theme,
-            world: world.clone(),
+            world,
+            next_round_at: Timestamp::now(),
+        });
+
+        let this = Actor {
+            db,
+            state: state_tx,
         };
 
         task::spawn(async move {
@@ -62,18 +66,24 @@ impl Match {
 
         Self {
             tx,
-            mode,
-            theme,
-            world,
+            state: state_rx,
         }
     }
 
     pub fn mode(&self) -> MatchMode {
-        self.mode
+        self.state.borrow().mode
     }
 
     pub fn theme(&self) -> MatchTheme {
-        self.theme
+        self.state.borrow().theme
+    }
+
+    pub fn world(&self) -> w::World {
+        self.state.borrow().world.clone()
+    }
+
+    pub fn next_round_at(&self) -> Timestamp {
+        self.state.borrow().next_round_at
     }
 
     pub async fn submit(
@@ -108,11 +118,17 @@ impl Match {
 }
 
 #[derive(Debug)]
-struct Actor {
-    db: Database,
+struct State {
     mode: MatchMode,
     theme: MatchTheme,
     world: w::World,
+    next_round_at: Timestamp,
+}
+
+#[derive(Debug)]
+struct Actor {
+    db: Database,
+    state: watch::Sender<State>,
 }
 
 impl Actor {
@@ -148,6 +164,8 @@ impl Actor {
         src: Vec<u8>,
     ) -> Result<BotId> {
         let mut tx = self.db.begin().await?;
+        let mode = self.state.borrow().mode;
+        let theme = self.state.borrow().theme;
 
         let queue_len: u32 = sqlx::query(
             "select count(*) \
@@ -155,8 +173,8 @@ impl Actor {
                   where match_mode = ? and \
                         match_theme = ?",
         )
-        .bind(self.mode)
-        .bind(self.theme)
+        .bind(mode)
+        .bind(theme)
         .map(|row: SqliteRow| row.get(0))
         .fetch_optional(&mut *tx)
         .await?
@@ -191,7 +209,7 @@ impl Actor {
         .bind(name)
         .bind(hash)
         .bind(owner)
-        .bind(Utc::now())
+        .bind(Timestamp::now().to_sqlx())
         .execute(&mut *tx)
         .await?;
 
@@ -200,11 +218,11 @@ impl Actor {
              (match_mode, match_theme, bot_id, bot_src, uploaded_at) values \
              (?, ?, ?, ?, ?)",
         )
-        .bind(self.mode)
-        .bind(self.theme)
+        .bind(mode)
+        .bind(theme)
         .bind(id)
         .bind(src)
-        .bind(Utc::now())
+        .bind(Timestamp::now().to_sqlx())
         .execute(&mut *tx)
         .await?;
 

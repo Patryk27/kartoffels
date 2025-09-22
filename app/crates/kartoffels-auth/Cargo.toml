@@ -6,8 +6,9 @@ authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-chrono.workspace = true
 derivative.workspace = true
+jiff.workspace = true
+jiff-sqlx.workspace = true
 kartoffels-database.workspace = true
 kartoffels-utils.workspace = true
 parking_lot.workspace = true

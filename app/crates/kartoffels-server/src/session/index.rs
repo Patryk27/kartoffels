@@ -46,6 +46,7 @@ pub async fn run(
             Event::Sandbox => {
                 kartoffels_sandbox::run(config, worlds, session, frame, parent)
                     .await?;
+
                 fade_in = false;
             }
 
