@@ -1,5 +1,5 @@
 use super::{Modal, View};
-use crate::{BoardConfig, HelpMsgRef};
+use crate::{HelpMsgRef, ViewConfig};
 use anyhow::{Result, anyhow};
 use kartoffels_tui::{Frame, Msg, Ui, theme};
 use kartoffels_worlds::World;
@@ -9,14 +9,14 @@ use tokio::time;
 use tracing::info;
 
 #[derive(Debug)]
-pub struct Board {
-    tx: CtrlTx,
+pub struct ViewCtrl {
+    tx: ViewTx,
 }
 
-impl Board {
+impl ViewCtrl {
     const ERR: &str = "board has crashed";
 
-    pub(super) fn new() -> (Self, CtrlRx) {
+    pub(super) fn new() -> (Self, ViewRx) {
         let (tx, rx) = mpsc::channel(4);
         let this = Self { tx };
 
@@ -30,25 +30,25 @@ impl Board {
     }
 
     pub async fn visit(&self, world: &World) -> Result<()> {
-        self.send(CtrlRequest::Visit(world.clone())).await?;
+        self.send(ViewMsg::Visit(world.clone())).await?;
 
         Ok(())
     }
 
     pub async fn pause(&self) -> Result<()> {
-        self.send(CtrlRequest::Pause).await?;
+        self.send(ViewMsg::Pause).await?;
 
         Ok(())
     }
 
     pub async fn resume(&self) -> Result<()> {
-        self.send(CtrlRequest::Resume).await?;
+        self.send(ViewMsg::Resume).await?;
 
         Ok(())
     }
 
-    pub async fn set_config(&self, config: BoardConfig) -> Result<()> {
-        self.send(CtrlRequest::SetConfig(config)).await?;
+    pub async fn set_config(&self, config: ViewConfig) -> Result<()> {
+        self.send(ViewMsg::SetConfig(config)).await?;
 
         Ok(())
     }
@@ -57,14 +57,13 @@ impl Board {
         &self,
         modal: impl FnMut(&mut Ui<()>) + Send + 'static,
     ) -> Result<()> {
-        self.send(CtrlRequest::SetModal(Some(Box::new(modal))))
-            .await?;
+        self.send(ViewMsg::SetModal(Some(Box::new(modal)))).await?;
 
         Ok(())
     }
 
     async fn close_modal(&self) -> Result<()> {
-        self.send(CtrlRequest::SetModal(None)).await?;
+        self.send(ViewMsg::SetModal(None)).await?;
 
         Ok(())
     }
@@ -114,25 +113,25 @@ impl Board {
         time::sleep(theme::FRAME_TIME).await;
 
         Ok(MsgHandle {
-            ctrl: self.clone(),
+            view: self.clone(),
             answer: result,
         })
     }
 
     pub async fn set_help(&self, help: Option<HelpMsgRef>) -> Result<()> {
-        self.send(CtrlRequest::SetHelp(help)).await?;
+        self.send(ViewMsg::SetHelp(help)).await?;
 
         Ok(())
     }
 
     pub async fn set_label(&self, label: Option<String>) -> Result<()> {
-        self.send(CtrlRequest::SetLabel(label)).await?;
+        self.send(ViewMsg::SetLabel(label)).await?;
 
         Ok(())
     }
 
     pub async fn copy(&self, payload: impl Into<String>) -> Result<()> {
-        self.send(CtrlRequest::Copy(payload.into())).await?;
+        self.send(ViewMsg::Copy(payload.into())).await?;
 
         Ok(())
     }
@@ -140,7 +139,7 @@ impl Board {
     pub async fn get_world_version(&self) -> Result<u64> {
         let (tx, rx) = oneshot::channel();
 
-        self.send(CtrlRequest::GetWorldVersion(tx)).await?;
+        self.send(ViewMsg::GetWorldVersion(tx)).await?;
 
         rx.await.map_err(|_| anyhow!("{}", Self::ERR))
     }
@@ -148,7 +147,7 @@ impl Board {
     pub async fn wait_for_restart(&self) -> Result<()> {
         let (tx, rx) = oneshot::channel();
 
-        self.send(CtrlRequest::WaitForRestart(tx)).await?;
+        self.send(ViewMsg::WaitForRestart(tx)).await?;
 
         rx.await.map_err(|_| anyhow!("{}", Self::ERR))
     }
@@ -165,7 +164,7 @@ impl Board {
         }
     }
 
-    async fn send(&self, event: CtrlRequest) -> Result<()> {
+    async fn send(&self, event: ViewMsg) -> Result<()> {
         self.tx
             .send(event)
             .await
@@ -175,15 +174,15 @@ impl Board {
     }
 }
 
-pub(super) type CtrlTx = mpsc::Sender<CtrlRequest>;
-pub(super) type CtrlRx = mpsc::Receiver<CtrlRequest>;
+pub(super) type ViewTx = mpsc::Sender<ViewMsg>;
+pub(super) type ViewRx = mpsc::Receiver<ViewMsg>;
 
 #[allow(clippy::type_complexity)]
-pub(super) enum CtrlRequest {
+pub(super) enum ViewMsg {
     Visit(World),
     Pause,
     Resume,
-    SetConfig(BoardConfig),
+    SetConfig(ViewConfig),
     SetModal(Option<Box<dyn FnMut(&mut Ui<()>) + Send>>),
     SetHelp(Option<HelpMsgRef>),
     SetLabel(Option<String>),
@@ -192,7 +191,7 @@ pub(super) enum CtrlRequest {
     WaitForRestart(oneshot::Sender<()>),
 }
 
-impl CtrlRequest {
+impl ViewMsg {
     pub(super) async fn handle(
         self,
         view: &mut View,
@@ -260,7 +259,7 @@ impl CtrlRequest {
 
 #[derive(Debug)]
 pub struct MsgHandle<T> {
-    ctrl: Board,
+    view: ViewCtrl,
     answer: T,
 }
 
@@ -270,7 +269,7 @@ impl<T> MsgHandle<T> {
     }
 
     pub async fn close(self) -> Result<T> {
-        self.ctrl.close_modal().await?;
+        self.view.close_modal().await?;
 
         Ok(self.answer)
     }

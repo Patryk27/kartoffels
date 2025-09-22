@@ -1,4 +1,4 @@
-use crate::Board;
+use crate::ViewCtrl;
 use anyhow::{Error, Result};
 use kartoffels_config::Config;
 use kartoffels_tui::theme;
@@ -10,7 +10,7 @@ use tracing::debug;
 
 pub async fn draw(
     config: &Config,
-    ctrl: &Board,
+    view: &ViewCtrl,
     world: &w::World,
     draw: impl AsyncFnOnce(ChaCha8Rng, w::MapBuilder) -> Result<w::Map>,
 ) -> Result<()> {
@@ -40,7 +40,7 @@ pub async fn draw(
     let progress = async {
         while let Some(msg) = rx.recv().await {
             if let Some(label) = msg.label {
-                ctrl.set_label(Some(format!("building:{label}"))).await?;
+                view.set_label(Some(format!("building:{label}"))).await?;
             }
 
             world.set_map(msg.map).await?;

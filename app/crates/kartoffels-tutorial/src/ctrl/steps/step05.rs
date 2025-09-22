@@ -35,15 +35,15 @@ static DOCS: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
 pub async fn run(ctxt: &mut TutorialCtxt) -> Result<bool> {
     debug!("run()");
 
-    if !ctxt.board.msg(&MSG).await? {
+    if !ctxt.view.msg(&MSG).await? {
         return Ok(false);
     }
 
-    ctxt.board.set_help(Some(&HELP)).await?;
+    ctxt.view.set_help(Some(&HELP)).await?;
     ctxt.events.next_born_bot().await?;
     ctxt.sync().await?;
-    ctxt.board.set_help(None).await?;
-    ctxt.board.pause().await?;
+    ctxt.view.set_help(None).await?;
+    ctxt.view.pause().await?;
 
     Ok(true)
 }

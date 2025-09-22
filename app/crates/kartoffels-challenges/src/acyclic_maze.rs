@@ -2,7 +2,7 @@ use crate::{CONFIG, Challenge};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{IVec2, UVec2, ivec2, uvec2};
-use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_board::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
 use kartoffels_config::Config;
 use kartoffels_prefabs::DUMMY;
 use kartoffels_tui::{Msg, MsgBtn, MsgLine};
@@ -64,29 +64,29 @@ const SPAWN_POS: IVec2 = ivec2(35 + (ENTRANCE_LEN as i32), 17);
 fn run<'a>(
     config: &'a Config,
     worlds: &'a Worlds,
-    board: Board,
+    view: ViewCtrl,
 ) -> BoxFuture<'a, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = board.msg_ex(&START_MSG).await?;
+        let msg = view.msg_ex(&START_MSG).await?;
 
         if *msg.answer() {
             msg.close().await?;
-            main(config, worlds, board).await
+            main(config, worlds, view).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
-    let (world, timmy) = init(config, worlds, &board).await?;
+async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
+    let (world, timmy) = init(config, worlds, &view).await?;
 
     watch(&world, timmy).await?;
 
-    board.sync(world.version()).await?;
-    board.msg_ex(&CONGRATS_MSG).await?;
+    view.sync(world.version()).await?;
+    view.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
 }
@@ -94,11 +94,11 @@ async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
 async fn init(
     config: &Config,
     worlds: &Worlds,
-    board: &Board,
+    view: &ViewCtrl,
 ) -> Result<(World, w::BotId)> {
-    board.set_help(Some(&*HELP_MSG)).await?;
-    board.set_config(CONFIG.disabled()).await?;
-    board.set_label(Some("building".into())).await?;
+    view.set_help(Some(&*HELP_MSG)).await?;
+    view.set_config(CONFIG.disabled()).await?;
+    view.set_label(Some("building".into())).await?;
 
     let world = worlds
         .create(w::Config {
@@ -131,11 +131,11 @@ async fn init(
         )
         .await?;
 
-    board.visit(&world).await?;
+    view.visit(&world).await?;
 
     // ---
 
-    utils::draw(config, board, &world, async |mut rng, mut map| {
+    utils::draw(config, view, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_borders(&mut map, AREA).await;
@@ -148,9 +148,9 @@ async fn init(
 
     // ---
 
-    board.sync(world.version()).await?;
-    board.set_config(CONFIG).await?;
-    board.set_label(None).await?;
+    view.sync(world.version()).await?;
+    view.set_config(CONFIG).await?;
+    view.set_label(None).await?;
 
     Ok((world, timmy))
 }

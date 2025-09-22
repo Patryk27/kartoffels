@@ -5,7 +5,7 @@ mod personal_roomba;
 use anyhow::Result;
 use futures::future::BoxFuture;
 use kartoffels_auth::Session;
-use kartoffels_board::{Board, BoardConfig};
+use kartoffels_board::{ViewConfig, ViewCtrl};
 use kartoffels_config::Config;
 use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
 use kartoffels_worlds::Worlds;
@@ -14,7 +14,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-const CONFIG: BoardConfig = BoardConfig {
+const CONFIG: ViewConfig = ViewConfig {
     enabled: true,
     hero_mode: true,
     sync_pause: true,
@@ -39,7 +39,11 @@ struct Challenge {
     name: &'static str,
     desc: &'static str,
     key: KeyCode,
-    run: for<'a> fn(&'a Config, &'a Worlds, Board) -> BoxFuture<'a, Result<()>>,
+    run: for<'a> fn(
+        &'a Config,
+        &'a Worlds,
+        ViewCtrl,
+    ) -> BoxFuture<'a, Result<()>>,
 }
 
 pub async fn run(
@@ -56,8 +60,8 @@ pub async fn run(
 
         match main(config, frame, parent, fade_in).await? {
             Event::Play(challenge) => {
-                kartoffels_board::run(config, session, frame, |board| {
-                    (challenge.run)(config, worlds, board)
+                kartoffels_board::run(config, session, frame, |view| {
+                    (challenge.run)(config, worlds, view)
                 })
                 .await?;
 

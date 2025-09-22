@@ -37,8 +37,8 @@ pub async fn run(
         if let Some(theme) =
             main(config, frame, parent, fade_in, &mut size, &mut theme).await?
         {
-            kartoffels_board::run(config, session, frame, |board| {
-                ctrl::run(config, worlds, theme, board)
+            kartoffels_board::run(config, session, frame, |view| {
+                ctrl::run(config, worlds, theme, view)
             })
             .await?;
 

@@ -1,35 +1,34 @@
 use anyhow::Result;
 use glam::ivec2;
-use kartoffels_board::{Board, BoardConfig};
+use kartoffels_board::{ViewConfig, ViewCtrl};
 use kartoffels_world::prelude::{self as w, MapBuilder};
 use kartoffels_worlds::{World, Worlds};
 use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::SeedableRng;
 
 pub struct TutorialCtxt {
-    pub board: Board,
+    pub view: ViewCtrl,
     pub world: World,
     pub events: w::EventStream,
     pub snapshots: w::SnapshotStream,
 }
 
 impl TutorialCtxt {
-    pub async fn new(worlds: &Worlds, board: Board) -> Result<Self> {
-        board
-            .set_config(BoardConfig {
-                enabled: true,
-                hero_mode: true,
-                sync_pause: true,
+    pub async fn new(worlds: &Worlds, view: ViewCtrl) -> Result<Self> {
+        view.set_config(ViewConfig {
+            enabled: true,
+            hero_mode: true,
+            sync_pause: true,
 
-                can_delete_bots: true,
-                can_join_bots: false,
-                can_kill_bots: false,
-                can_overclock: false,
-                can_pause: false,
-                can_spawn_bots: false,
-                can_upload_bots: true,
-            })
-            .await?;
+            can_delete_bots: true,
+            can_join_bots: false,
+            can_kill_bots: false,
+            can_overclock: false,
+            can_pause: false,
+            can_spawn_bots: false,
+            can_upload_bots: true,
+        })
+        .await?;
 
         let map = {
             let mut rng = ChaCha8Rng::from_seed(Default::default());
@@ -54,18 +53,18 @@ impl TutorialCtxt {
             .await?;
 
         world.set_spawn(ivec2(12, 12), None).await?;
-        board.visit(&world).await?;
+        view.visit(&world).await?;
 
         Ok(Self {
             events: world.events()?,
             snapshots: world.snapshots(),
-            board,
+            view,
             world,
         })
     }
 
     pub async fn sync(&mut self) -> Result<()> {
-        self.board.sync(self.world.version()).await?;
+        self.view.sync(self.world.version()).await?;
 
         Ok(())
     }

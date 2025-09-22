@@ -36,7 +36,7 @@ static MSG: LazyLock<Msg<bool>> = LazyLock::new(|| {
 pub async fn run(ctxt: &mut TutorialCtxt) -> Result<bool> {
     debug!("run()");
 
-    let msg = ctxt.board.msg_ex(&MSG).await?;
+    let msg = ctxt.view.msg_ex(&MSG).await?;
 
     if *msg.answer() {
         msg.close().await?;

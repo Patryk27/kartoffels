@@ -47,35 +47,35 @@ impl Handle {
     }
 
     pub async fn ping(&self) -> Result<()> {
-        self.send(|tx| Request::Ping { tx }).await
+        self.send(|tx| Msg::Ping { tx }).await
     }
 
     pub async fn tick(&self, fuel: u32) -> Result<()> {
-        self.send(|tx| Request::Tick { fuel, tx }).await
+        self.send(|tx| Msg::Tick { fuel, tx }).await
     }
 
     pub async fn pause(&self) -> Result<()> {
-        self.send(|tx| Request::Pause { tx }).await
+        self.send(|tx| Msg::Pause { tx }).await
     }
 
     pub async fn resume(&self) -> Result<()> {
-        self.send(|tx| Request::Resume { tx }).await
+        self.send(|tx| Msg::Resume { tx }).await
     }
 
     pub async fn shutdown(&self) -> Result<()> {
-        self.send(|tx| Request::Shutdown { tx }).await
+        self.send(|tx| Msg::Shutdown { tx }).await
     }
 
     pub async fn policy(&self) -> Result<Policy> {
-        self.send(|tx| Request::GetPolicy { tx }).await
+        self.send(|tx| Msg::GetPolicy { tx }).await
     }
 
     pub async fn set_policy(&self, policy: Policy) -> Result<()> {
-        self.send(|tx| Request::SetPolicy { policy, tx }).await
+        self.send(|tx| Msg::SetPolicy { policy, tx }).await
     }
 
     pub async fn create_bot(&self, req: CreateBotRequest) -> Result<BotId> {
-        self.send(|tx| Request::CreateBot { req, tx }).await?
+        self.send(|tx| Msg::CreateBot { req, tx }).await?
     }
 
     pub async fn kill_bot(
@@ -83,7 +83,7 @@ impl Handle {
         id: BotId,
         reason: impl ToString,
     ) -> Result<()> {
-        self.send(|tx| Request::KillBot {
+        self.send(|tx| Msg::KillBot {
             id,
             reason: reason.to_string(),
             tx,
@@ -92,11 +92,11 @@ impl Handle {
     }
 
     pub async fn delete_bot(&self, id: BotId) -> Result<()> {
-        self.send(|tx| Request::DeleteBot { id, tx }).await
+        self.send(|tx| Msg::DeleteBot { id, tx }).await
     }
 
     pub async fn set_map(&self, map: Map) -> Result<()> {
-        self.send(|tx| Request::SetMap { map, tx }).await
+        self.send(|tx| Msg::SetMap { map, tx }).await
     }
 
     pub async fn set_spawn(
@@ -104,7 +104,7 @@ impl Handle {
         pos: impl Into<Option<IVec2>>,
         dir: impl Into<Option<AbsDir>>,
     ) -> Result<()> {
-        self.send(|tx| Request::SetSpawn {
+        self.send(|tx| Msg::SetSpawn {
             pos: pos.into(),
             dir: dir.into(),
             tx,
@@ -117,7 +117,7 @@ impl Handle {
         obj: Object,
         pos: impl Into<Option<IVec2>>,
     ) -> Result<ObjectId> {
-        self.send(|tx| Request::CreateObject {
+        self.send(|tx| Msg::CreateObject {
             obj,
             pos: pos.into(),
             tx,
@@ -126,16 +126,16 @@ impl Handle {
     }
 
     pub async fn delete_object(&self, id: ObjectId) -> Result<Option<Object>> {
-        self.send(|tx| Request::DeleteObject { id, tx }).await
+        self.send(|tx| Msg::DeleteObject { id, tx }).await
     }
 
     pub async fn overclock(&self, clock: Clock) -> Result<()> {
-        self.send(|tx| Request::Overclock { clock, tx }).await
+        self.send(|tx| Msg::Overclock { clock, tx }).await
     }
 
     async fn send<T>(
         &self,
-        req: impl FnOnce(oneshot::Sender<T>) -> Request,
+        req: impl FnOnce(oneshot::Sender<T>) -> Msg,
     ) -> Result<T> {
         let (tx, rx) = oneshot::channel();
 
@@ -144,7 +144,7 @@ impl Handle {
         rx.await.context(Self::ERR)
     }
 
-    async fn send_ex(&self, req: Request) -> Result<()> {
+    async fn send_ex(&self, req: Msg) -> Result<()> {
         self.shared
             .tx
             .send((Span::current(), req))
@@ -157,14 +157,14 @@ impl Handle {
 
 #[derive(Clone, Debug)]
 pub struct SharedHandle {
-    pub tx: mpsc::Sender<(Span, Request)>,
+    pub tx: mpsc::Sender<(Span, Msg)>,
     pub events: Option<broadcast::Sender<EventEnvelope>>,
     pub snapshots: watch::Sender<Arc<Snapshot>>,
 }
 
 #[derive(Derivative)]
 #[derivative(Debug)]
-pub enum Request {
+pub enum Msg {
     Ping {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<()>,

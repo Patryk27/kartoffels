@@ -18,5 +18,5 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
     debug!("run()");
 
     ctxt.sync().await?;
-    ctxt.board.msg(&MSG).await
+    ctxt.view.msg(&MSG).await
 }

@@ -4,11 +4,11 @@ mod steps;
 use self::step::*;
 use self::steps::*;
 use anyhow::Result;
-use kartoffels_board::Board;
+use kartoffels_board::ViewCtrl;
 use kartoffels_worlds::Worlds;
 
-pub async fn run(worlds: &Worlds, board: Board) -> Result<bool> {
-    let mut ctxt = TutorialCtxt::new(worlds, board).await?;
+pub async fn run(worlds: &Worlds, view: ViewCtrl) -> Result<bool> {
+    let mut ctxt = TutorialCtxt::new(worlds, view).await?;
     let mut step = 1;
 
     loop {

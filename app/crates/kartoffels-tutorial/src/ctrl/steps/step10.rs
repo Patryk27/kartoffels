@@ -42,11 +42,11 @@ static HELP_RETRY: LazyLock<HelpMsg> = LazyLock::new(|| {
 pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
     debug!("run()");
 
-    ctxt.board.msg(&MSG).await?;
-    ctxt.board.resume().await?;
+    ctxt.view.msg(&MSG).await?;
+    ctxt.view.resume().await?;
 
     loop {
-        ctxt.board.set_label(Some("watching".into())).await?;
+        ctxt.view.set_label(Some("watching".into())).await?;
 
         let result = time::timeout(Duration::from_secs(10), async {
             ctxt.events.next_died_bot().await?;
@@ -56,7 +56,7 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
         .await;
 
         ctxt.delete_bots().await?;
-        ctxt.board.set_label(None).await?;
+        ctxt.view.set_label(None).await?;
 
         match result {
             Ok(result) => {
@@ -64,10 +64,10 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
             }
 
             Err(_) => {
-                ctxt.board.msg(&MSG_RETRY).await?;
-                ctxt.board.set_help(Some(&HELP_RETRY)).await?;
+                ctxt.view.msg(&MSG_RETRY).await?;
+                ctxt.view.set_help(Some(&HELP_RETRY)).await?;
                 ctxt.events.next_born_bot().await?;
-                ctxt.board.set_help(None).await?;
+                ctxt.view.set_help(None).await?;
             }
         }
     }

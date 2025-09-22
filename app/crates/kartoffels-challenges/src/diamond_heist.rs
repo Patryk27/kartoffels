@@ -3,7 +3,7 @@ use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::IVec2;
 use indoc::indoc;
-use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_board::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
 use kartoffels_config::Config;
 use kartoffels_prefabs::CHL_DIAMOND_HEIST_GUARD;
 use kartoffels_tui::{Msg, MsgBtn, MsgLine};
@@ -83,40 +83,40 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
 fn run<'a>(
     config: &'a Config,
     worlds: &'a Worlds,
-    board: Board,
+    view: ViewCtrl,
 ) -> BoxFuture<'a, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = board.msg_ex(&START_MSG).await?;
+        let msg = view.msg_ex(&START_MSG).await?;
 
         if *msg.answer() {
             msg.close().await?;
-            main(config, worlds, board).await
+            main(config, worlds, view).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
+async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
     let mut world;
     let mut finish;
 
     loop {
-        (world, finish) = init(config, worlds, &board).await?;
+        (world, finish) = init(config, worlds, &view).await?;
 
-        match watch(&board, &world, finish).await? {
+        match watch(&view, &world, finish).await? {
             ControlFlow::Continue(_) => {
-                board.wait_for_restart().await?;
+                view.wait_for_restart().await?;
             }
 
             ControlFlow::Break(_) => break,
         }
     }
 
-    board.sync(world.version()).await?;
-    board.msg_ex(&CONGRATS_MSG).await?;
+    view.sync(world.version()).await?;
+    view.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
 }
@@ -124,11 +124,11 @@ async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
 async fn init(
     config: &Config,
     worlds: &Worlds,
-    board: &Board,
+    view: &ViewCtrl,
 ) -> Result<(World, IVec2)> {
-    board.set_help(Some(&*HELP_MSG)).await?;
-    board.set_config(CONFIG).await?;
-    board.set_label(Some("building".into())).await?;
+    view.set_help(Some(&*HELP_MSG)).await?;
+    view.set_config(CONFIG).await?;
+    view.set_label(Some("building".into())).await?;
 
     let world = worlds
         .create(w::Config {
@@ -142,7 +142,7 @@ async fn init(
         })
         .await?;
 
-    board.visit(&world).await?;
+    view.visit(&world).await?;
 
     // ---
 
@@ -168,7 +168,7 @@ async fn init(
         .create_object(w::Object::new(w::ObjectKind::GEM), anchors.get('b'))
         .await?;
 
-    utils::draw(config, board, &world, async |mut rng, mut mapb| {
+    utils::draw(config, view, &world, async |mut rng, mut mapb| {
         mapb.reveal(&mut rng, map).await;
 
         Ok(mapb.commit())
@@ -203,14 +203,14 @@ async fn init(
 }
 
 async fn watch(
-    board: &Board,
+    view: &ViewCtrl,
     world: &w::World,
     finish: IVec2,
 ) -> Result<ControlFlow<()>> {
     let mut events = world.events()?;
 
-    board.sync(world.version()).await?;
-    board.set_label(None).await?;
+    view.sync(world.version()).await?;
+    view.set_label(None).await?;
     events.sync(world.version()).await?;
 
     let player = events.next_born_bot().await?;
@@ -219,9 +219,9 @@ async fn watch(
         match events.next().await?.event {
             w::Event::BotDied { id } => {
                 if id == player {
-                    board.msg(&PLAYER_DIED_MSG).await?;
+                    view.msg(&PLAYER_DIED_MSG).await?;
                 } else {
-                    board.msg(&GUARD_KILLED_MSG).await?;
+                    view.msg(&GUARD_KILLED_MSG).await?;
                 }
 
                 return Ok(ControlFlow::Continue(()));

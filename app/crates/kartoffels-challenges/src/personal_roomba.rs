@@ -2,7 +2,7 @@ use crate::{CONFIG, Challenge};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{UVec2, ivec2, uvec2};
-use kartoffels_board::{Board, HelpMsg, HelpMsgExt, utils};
+use kartoffels_board::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
 use kartoffels_config::Config;
 use kartoffels_tui::{Msg, MsgBtn, MsgLine, theme};
 use kartoffels_world::prelude as w;
@@ -65,31 +65,31 @@ const SIZE: UVec2 = uvec2(41, 21);
 fn run<'a>(
     config: &'a Config,
     worlds: &'a Worlds,
-    board: Board,
+    view: ViewCtrl,
 ) -> BoxFuture<'a, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = board.msg_ex(&START_MSG).await?;
+        let msg = view.msg_ex(&START_MSG).await?;
 
         if *msg.answer() {
             msg.close().await?;
-            main(config, worlds, board).await
+            main(config, worlds, view).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
-    let (world, mut flags) = init(config, worlds, &board).await?;
+async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
+    let (world, mut flags) = init(config, worlds, &view).await?;
 
-    while let ControlFlow::Continue(_) = watch(&board, &world).await? {
-        flags = reset(config, &board, &world, Some(flags)).await?;
+    while let ControlFlow::Continue(_) = watch(&view, &world).await? {
+        flags = reset(config, &view, &world, Some(flags)).await?;
     }
 
-    board.sync(world.version()).await?;
-    board.msg_ex(&CONGRATS_MSG).await?;
+    view.sync(world.version()).await?;
+    view.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
 }
@@ -97,11 +97,11 @@ async fn main(config: &Config, worlds: &Worlds, board: Board) -> Result<()> {
 async fn init(
     config: &Config,
     worlds: &Worlds,
-    board: &Board,
+    view: &ViewCtrl,
 ) -> Result<(World, Vec<w::ObjectId>)> {
-    board.set_help(Some(&*HELP_MSG)).await?;
-    board.set_config(CONFIG.disabled()).await?;
-    board.set_label(Some("building".into())).await?;
+    view.set_help(Some(&*HELP_MSG)).await?;
+    view.set_config(CONFIG.disabled()).await?;
+    view.set_label(Some("building".into())).await?;
 
     let world = worlds
         .create(w::Config {
@@ -115,11 +115,11 @@ async fn init(
         })
         .await?;
 
-    board.visit(&world).await?;
+    view.visit(&world).await?;
 
     // ---
 
-    utils::draw(config, board, &world, async |mut rng, mut map| {
+    utils::draw(config, view, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_maze(&mut rng, &mut map, SIZE, SIZE.as_ivec2() / 2).await;
@@ -129,25 +129,25 @@ async fn init(
     })
     .await?;
 
-    let flags = reset(config, board, &world, None).await?;
+    let flags = reset(config, view, &world, None).await?;
 
     // ---
 
-    board.sync(world.version()).await?;
-    board.set_config(CONFIG).await?;
-    board.set_label(None).await?;
+    view.sync(world.version()).await?;
+    view.set_config(CONFIG).await?;
+    view.set_label(None).await?;
 
     Ok((world, flags))
 }
 
 async fn reset(
     config: &Config,
-    board: &Board,
+    view: &ViewCtrl,
     world: &w::World,
     flags: Option<Vec<w::ObjectId>>,
 ) -> Result<Vec<w::ObjectId>> {
     if let Some(flags) = flags {
-        board.set_label(Some("building".into())).await?;
+        view.set_label(Some("building".into())).await?;
 
         for flag in flags {
             world.delete_object(flag).await?;
@@ -173,12 +173,15 @@ async fn reset(
     Ok(flags)
 }
 
-async fn watch(board: &Board, world: &w::World) -> Result<ControlFlow<(), ()>> {
+async fn watch(
+    view: &ViewCtrl,
+    world: &w::World,
+) -> Result<ControlFlow<(), ()>> {
     let mut events = world.events()?;
     let mut flags = 4;
 
-    board.sync(world.version()).await?;
-    board.set_label(None).await?;
+    view.sync(world.version()).await?;
+    view.set_label(None).await?;
 
     loop {
         match events.next().await?.event {

@@ -69,7 +69,7 @@ pub fn create(config: Config) -> Handle {
         .map(ChaCha8Rng::from_seed)
         .unwrap_or_else(ChaCha8Rng::from_entropy);
 
-    let (tx, requests) = mpsc::channel(REQUEST_STREAM_CAPACITY);
+    let (tx, rx) = mpsc::channel(REQUEST_STREAM_CAPACITY);
 
     let events = config
         .events
@@ -87,14 +87,7 @@ pub fn create(config: Config) -> Handle {
             tx: snapshots.clone(),
         };
 
-        World::new(
-            config.clock,
-            events,
-            config.policy,
-            requests,
-            rng,
-            snapshots,
-        )
+        World::new(config.clock, events, rx, config.policy, rng, snapshots)
     };
 
     let handle = Handle::new(SharedHandle {
@@ -147,10 +140,10 @@ struct World {
     fuel: Fuel,
     map: Map,
     metronome: Metronome,
+    msgs: mpsc::Receiver<(Span, Msg)>,
     objects: Objects,
     paused: bool,
     policy: Policy,
-    requests: mpsc::Receiver<(Span, Request)>,
     rng: ChaCha8Rng,
     shutdown: Option<Shutdown>,
     snapshots: Snapshots,
@@ -162,8 +155,8 @@ impl World {
     fn new(
         clock: Clock,
         events: Events,
+        msgs: mpsc::Receiver<(Span, Msg)>,
         policy: Policy,
-        requests: mpsc::Receiver<(Span, Request)>,
         rng: ChaCha8Rng,
         snapshots: Snapshots,
     ) -> Self {
@@ -176,10 +169,10 @@ impl World {
             fuel: Default::default(),
             map: Default::default(),
             metronome,
+            msgs,
             objects: Default::default(),
             paused: Default::default(),
             policy,
-            requests,
             rng,
             shutdown: Default::default(),
             snapshots,
@@ -245,13 +238,13 @@ impl World {
 #[cfg(test)]
 impl Default for World {
     fn default() -> Self {
-        let (_, requests) = mpsc::channel(1);
+        let (_, rx) = mpsc::channel(1);
 
         Self::new(
             Clock::default(),
             Events::default(),
+            rx,
             Policy::default(),
-            requests,
             ChaCha8Rng::from_seed(Default::default()),
             Snapshots::default(),
         )

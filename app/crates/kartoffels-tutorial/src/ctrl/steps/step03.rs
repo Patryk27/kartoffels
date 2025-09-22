@@ -31,12 +31,12 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<bool> {
     debug!("run()");
 
     loop {
-        match ctxt.board.msg(&MSG).await? {
+        match ctxt.view.msg(&MSG).await? {
             Action::Prev => {
                 return Ok(false);
             }
             Action::Copy => {
-                ctxt.board.copy(CMD).await?;
+                ctxt.view.copy(CMD).await?;
             }
             Action::Next => {
                 return Ok(true);

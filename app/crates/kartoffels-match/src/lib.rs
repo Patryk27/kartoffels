@@ -20,7 +20,7 @@ use tracing::{Instrument, Span, error, info, instrument};
 
 #[derive(Clone, Debug)]
 pub struct Match {
-    tx: mpsc::Sender<(Span, Request)>,
+    tx: mpsc::Sender<(Span, Msg)>,
     state: watch::Receiver<State>,
 }
 
@@ -93,12 +93,12 @@ impl Match {
     ) -> Result<BotId> {
         let owner = session.user_id_or_err()?;
 
-        self.send(|tx| Request::Submit { tx, owner, src }).await?
+        self.send(|tx| Msg::Submit { tx, owner, src }).await?
     }
 
     async fn send<T>(
         &self,
-        req: impl FnOnce(oneshot::Sender<T>) -> Request,
+        req: impl FnOnce(oneshot::Sender<T>) -> Msg,
     ) -> Result<T> {
         let (tx, rx) = oneshot::channel();
 
@@ -107,7 +107,7 @@ impl Match {
         rx.await.context(Self::ERR)
     }
 
-    async fn send_ex(&self, req: Request) -> Result<()> {
+    async fn send_ex(&self, req: Msg) -> Result<()> {
         self.tx
             .send((Span::current(), req))
             .await
@@ -135,10 +135,7 @@ impl Actor {
     const MAX_QUEUE_LEN: u32 = 256;
 
     #[instrument(skip(self, rx))]
-    async fn main(
-        mut self,
-        mut rx: mpsc::Receiver<(Span, Request)>,
-    ) -> Result<()> {
+    async fn main(mut self, mut rx: mpsc::Receiver<(Span, Msg)>) -> Result<()> {
         loop {
             select! {
                 request = rx.recv() => {
@@ -150,9 +147,9 @@ impl Actor {
         }
     }
 
-    async fn handle(&mut self, request: Request) {
+    async fn handle(&mut self, request: Msg) {
         match request {
-            Request::Submit { tx, owner, src } => {
+            Msg::Submit { tx, owner, src } => {
                 _ = tx.send(self.handle_submit(owner, src).await);
             }
         }
@@ -234,7 +231,7 @@ impl Actor {
 
 #[derive(Derivative)]
 #[derivative(Debug)]
-enum Request {
+enum Msg {
     Submit {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<BotId>>,

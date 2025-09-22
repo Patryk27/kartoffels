@@ -16,8 +16,8 @@ pub async fn run(
 ) -> Result<()> {
     debug!("run()");
 
-    let finished = kartoffels_board::run(config, session, frame, |ctrl| {
-        ctrl::run(worlds, ctrl)
+    let finished = kartoffels_board::run(config, session, frame, |view| {
+        ctrl::run(worlds, view)
     })
     .await?;
 

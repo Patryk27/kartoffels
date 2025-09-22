@@ -39,11 +39,11 @@ pub async fn run<T>(
     config: &Config,
     session: &Session,
     frame: &mut Frame,
-    ctrl: impl AsyncFnOnce(Board) -> Result<T>,
+    ctrl: impl AsyncFnOnce(ViewCtrl) -> Result<T>,
 ) -> Result<Option<T>> {
     debug!("run()");
 
-    let (tx, rx) = Board::new();
+    let (tx, rx) = ViewCtrl::new();
     let mut view = Box::pin(main(config, session, frame, rx));
     let ctrl = Box::pin(ctrl(tx));
 
@@ -70,7 +70,7 @@ async fn main(
     config: &Config,
     session: &Session,
     frame: &mut Frame,
-    mut ctrl: CtrlRx,
+    mut ctrl: ViewRx,
 ) -> Result<()> {
     let mut fade = Fade::new(config, true);
     let mut view = View::default();
@@ -107,7 +107,7 @@ async fn main(
 struct View {
     bot: Option<JoinedBot>,
     camera: Camera,
-    config: BoardConfig,
+    config: ViewConfig,
     events: Option<w::EventStream>,
     help: Option<HelpMsgRef>,
     label: Option<(String, Instant)>,
@@ -219,7 +219,7 @@ impl View {
     async fn poll(
         &mut self,
         frame: &mut Frame,
-        ctrl: &mut CtrlRx,
+        ctrl: &mut ViewRx,
     ) -> Result<()> {
         while let Some(event) = ctrl.recv().now_or_never().flatten() {
             event.handle(self, frame).await?;

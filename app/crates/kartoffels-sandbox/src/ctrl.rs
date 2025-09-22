@@ -1,6 +1,6 @@
 use crate::ThemeDef;
 use anyhow::Result;
-use kartoffels_board::{Board, BoardConfig, HelpMsg, HelpMsgEvent, utils};
+use kartoffels_board::{HelpMsg, HelpMsgEvent, ViewConfig, ViewCtrl, utils};
 use kartoffels_config::Config;
 use kartoffels_tui::Msg;
 use kartoffels_world::prelude as w;
@@ -34,7 +34,7 @@ static HELP: LazyLock<HelpMsg> = LazyLock::new(|| {
         .build()
 });
 
-const CONFIG: BoardConfig = BoardConfig {
+const CONFIG: ViewConfig = ViewConfig {
     enabled: true,
     hero_mode: false,
     sync_pause: true,
@@ -52,12 +52,12 @@ pub async fn run(
     config: &Config,
     worlds: &Worlds,
     theme: ThemeDef,
-    board: Board,
+    view: ViewCtrl,
 ) -> Result<()> {
-    init(config, worlds, theme, &board).await?;
+    init(config, worlds, theme, &view).await?;
 
-    board.set_config(CONFIG).await?;
-    board.set_label(None).await?;
+    view.set_config(CONFIG).await?;
+    view.set_label(None).await?;
 
     future::pending().await
 }
@@ -66,11 +66,11 @@ async fn init(
     config: &Config,
     worlds: &Worlds,
     theme: ThemeDef,
-    board: &Board,
+    view: &ViewCtrl,
 ) -> Result<()> {
-    board.set_help(Some(&*HELP)).await?;
-    board.set_config(CONFIG.disabled()).await?;
-    board.set_label(Some("building".into())).await?;
+    view.set_help(Some(&*HELP)).await?;
+    view.set_config(CONFIG.disabled()).await?;
+    view.set_label(Some("building".into())).await?;
 
     let world = worlds
         .create(w::Config {
@@ -84,9 +84,9 @@ async fn init(
         })
         .await?;
 
-    board.visit(&world).await?;
+    view.visit(&world).await?;
 
-    utils::draw(config, board, &world, |mut rng, map| async move {
+    utils::draw(config, view, &world, |mut rng, map| async move {
         Ok(match theme {
             ThemeDef::Arena(arena) => arena.build(&mut rng, map).await,
             ThemeDef::Cave(cave) => cave.build(&mut rng, map).await,
