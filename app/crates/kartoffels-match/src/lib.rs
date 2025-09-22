@@ -29,7 +29,7 @@ pub struct Match {
 impl Match {
     const ERR: &str = "match has crashed";
 
-    #[instrument(skip(db))]
+    #[instrument(name = "match", skip(db))]
     pub fn new(db: Database, mode: MatchMode, theme: MatchTheme) -> Self {
         info!("creating");
 

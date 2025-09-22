@@ -41,8 +41,8 @@ async fn main(
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
 ) -> Result<Event> {
-    let mut fade = Fade::new(fade_in);
     let mut view = View::new();
+    let mut fade = Fade::new(fade_in);
 
     loop {
         let event = frame

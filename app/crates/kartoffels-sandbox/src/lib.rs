@@ -54,13 +54,13 @@ async fn main(
     size: &mut Size,
     theme: &mut Theme,
 ) -> Result<Option<ThemeDef>> {
-    let mut fade = Fade::new(fade_in);
-
     let mut view = View {
         size,
         theme,
         focus: None,
     };
+
+    let mut fade = Fade::new(fade_in);
 
     loop {
         let event = frame

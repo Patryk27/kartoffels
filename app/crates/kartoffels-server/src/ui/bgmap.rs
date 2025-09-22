@@ -55,11 +55,9 @@ impl<T> UiWidget<T> for &BgMap {
     fn render(self, ui: &mut Ui<T>) -> Self::Response {
         let map = self.stream.borrow().clone();
 
-        for x in 0..ui.area.width {
-            for y in 0..ui.area.height {
+        for y in 0..ui.area.height {
+            for x in 0..ui.area.width {
                 let pos = self.camera + ivec2(x as i32, y as i32);
-
-                ui.buf[(x, y)].reset();
 
                 ui.buf[(x, y)]
                     .set_bg(theme::BG)

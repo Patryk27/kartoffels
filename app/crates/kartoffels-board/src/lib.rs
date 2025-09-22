@@ -23,7 +23,7 @@ use anyhow::Result;
 use futures_util::FutureExt;
 use glam::{IVec2, UVec2};
 use kartoffels_auth::Session;
-use kartoffels_tui::{Clear, Fade, Frame, Ui, theme};
+use kartoffels_tui::{Fade, Frame, Ui, theme};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::World;
 use ratatui::layout::{Constraint, Layout};
@@ -69,8 +69,8 @@ async fn main(
     frame: &mut Frame,
     mut ctrl: ViewRx,
 ) -> Result<()> {
-    let mut fade = Fade::new(true);
     let mut view = View::default();
+    let mut fade = Fade::new(true);
 
     loop {
         let event = frame
@@ -169,8 +169,6 @@ impl View {
                 }
             }
         }
-
-        ui.add(Clear);
 
         for area in [side_area, bottom_area] {
             for y in area.top()..area.bottom() {

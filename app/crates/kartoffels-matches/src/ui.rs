@@ -3,7 +3,7 @@ use anyhow::Result;
 use jiff::Timestamp;
 use kartoffels_auth::Session;
 use kartoffels_match::{Match as MatchHandle, MatchMode, MatchTheme};
-use kartoffels_tui::{Frame, Ui, UiWidget};
+use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
 use ratatui::layout::Size;
 use termwiz::input::KeyCode;
 use tracing::debug;
@@ -14,16 +14,20 @@ pub async fn run(
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
+    let mut fade_in = false;
+
     loop {
         debug!("run()");
 
-        match main(matches, frame, parent).await? {
+        match main(matches, frame, parent, fade_in).await? {
             TopEvent::GoBack => {
                 return Ok(());
             }
 
             TopEvent::Visit(mat) => {
                 kartoffels_match::run(session, frame, mat).await?;
+
+                fade_in = true;
             }
         }
     }
@@ -33,8 +37,10 @@ async fn main(
     matches: &Matches,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
+    fade_in: bool,
 ) -> Result<TopEvent> {
     let mut view = View::new(matches).await?;
+    let mut fade = Fade::new(fade_in);
 
     loop {
         let event = frame
@@ -44,6 +50,7 @@ async fn main(
                 });
 
                 view.render(ui);
+                fade.render(ui);
             })
             .await?;
 
@@ -61,12 +68,16 @@ async fn main(
             }
 
             Some(Event::Visit(mat)) => {
-                return Ok(TopEvent::Visit(mat));
+                fade.out(TopEvent::Visit(mat));
             }
 
             None => {
                 //
             }
+        }
+
+        if let Some(event) = fade.poll() {
+            return Ok(event);
         }
     }
 }

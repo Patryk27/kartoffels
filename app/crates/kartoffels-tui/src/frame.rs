@@ -1,4 +1,4 @@
-use crate::{Abort, Clear, Ui, UiDir, UiLayout, theme};
+use crate::{Abort, Ui, UiDir, UiLayout, theme};
 use anyhow::{Context, Error, Result};
 use bytes::Bytes;
 use glam::{UVec2, uvec2};
@@ -162,8 +162,6 @@ impl Frame {
             self.term.draw(|frame| {
                 let area = frame.area();
                 let buf = frame.buffer_mut();
-
-                Clear::render_ex(area, buf);
 
                 let msg = Paragraph::new(
                     "ouch, your terminal is too small to play kartoffels - try \
