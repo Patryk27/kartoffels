@@ -9,6 +9,7 @@ anyhow.workspace = true
 derivative.workspace = true
 jiff.workspace = true
 kartoffels-auth.workspace = true
+kartoffels-config.workspace = true
 kartoffels-database.workspace = true
 kartoffels-match.workspace = true
 kartoffels-tui.workspace = true

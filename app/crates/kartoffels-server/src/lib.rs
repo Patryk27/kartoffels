@@ -2,8 +2,8 @@
 #![feature(try_blocks)]
 
 mod config;
-mod session;
 mod system;
+mod ui;
 
 pub mod admin;
 pub mod http;
@@ -101,7 +101,7 @@ impl Cmd {
     async fn start(self) -> Result<()> {
         info!("starting");
 
-        session::init();
+        ui::init();
 
         let system = System::new(Some(&self.store)).await?;
         let shutdown = CancellationToken::new();

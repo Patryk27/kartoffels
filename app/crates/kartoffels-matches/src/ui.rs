@@ -1,0 +1,226 @@
+use crate::Matches;
+use anyhow::Result;
+use jiff::Timestamp;
+use kartoffels_auth::Session;
+use kartoffels_config::Config;
+use kartoffels_match::{Match as MatchHandle, MatchMode, MatchTheme};
+use kartoffels_tui::{Frame, Ui, UiWidget};
+use ratatui::layout::Size;
+use termwiz::input::KeyCode;
+use tracing::debug;
+
+pub async fn run(
+    config: &Config,
+    matches: &Matches,
+    session: &Session,
+    frame: &mut Frame,
+    parent: impl UiWidget<()> + Copy,
+) -> Result<()> {
+    loop {
+        debug!("run()");
+
+        match main(matches, frame, parent).await? {
+            TopEvent::GoBack => {
+                return Ok(());
+            }
+
+            TopEvent::Join(mat) => {
+                kartoffels_match::run(config, session, frame, mat).await?;
+            }
+        }
+    }
+}
+
+async fn main(
+    matches: &Matches,
+    frame: &mut Frame,
+    parent: impl UiWidget<()> + Copy,
+) -> Result<TopEvent> {
+    let mut view = View::new(matches).await?;
+
+    loop {
+        let event = frame
+            .render(|ui| {
+                ui.catching(|ui| {
+                    parent.render(ui);
+                });
+
+                view.render(ui);
+            })
+            .await?;
+
+        match event {
+            Some(Event::GoBack) => {
+                if view.focus.is_some() {
+                    view.focus = None;
+                } else {
+                    return Ok(TopEvent::GoBack);
+                }
+            }
+
+            Some(Event::FocusOn(focus)) => {
+                view.focus = Some(focus);
+            }
+
+            Some(Event::Join(mat)) => {
+                return Ok(TopEvent::Join(mat));
+            }
+
+            None => {
+                //
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+enum TopEvent {
+    GoBack,
+    Join(MatchHandle),
+}
+
+#[derive(Clone, Debug)]
+struct View {
+    size: Size,
+    matches: Vec<Match>,
+    focus: Option<Focus>,
+}
+
+impl View {
+    async fn new(matches: &Matches) -> Result<Self> {
+        let matches = Match::new(matches);
+
+        let mut size = matches
+            .iter()
+            .map(|mat| mat.size())
+            .reduce(|lhs, rhs| Size {
+                width: lhs.width.max(rhs.width),
+                height: lhs.height + rhs.height + 1,
+            })
+            .unwrap_or_default();
+
+        size.height += 2;
+
+        Ok(Self {
+            size,
+            matches,
+            focus: None,
+        })
+    }
+
+    fn render(&mut self, ui: &mut Ui<Event>) {
+        ui.imodal(self.size, "matches", |ui| {
+            for mat in &self.matches {
+                mat.render(ui, self.focus);
+                ui.space(1);
+            }
+
+            ui.btn("back", KeyCode::Escape, |btn| btn.throwing(Event::GoBack));
+        });
+    }
+}
+
+#[derive(Clone, Debug)]
+enum Event {
+    GoBack,
+    FocusOn(Focus),
+    Join(MatchHandle),
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Focus {
+    Mode(MatchMode),
+}
+
+#[derive(Clone, Debug)]
+struct Match {
+    handle: MatchHandle,
+    mode: MatchMode,
+    theme: MatchTheme,
+    best_bot: Option<MatchBot>,
+    user_bot: Option<MatchBot>,
+    next_round_at: Timestamp,
+}
+
+impl Match {
+    fn new(matches: &Matches) -> Vec<Self> {
+        matches
+            .entries
+            .iter()
+            .map(|mat| Self {
+                handle: mat.clone(),
+                mode: mat.mode(),
+                theme: mat.theme(),
+                best_bot: None,
+                user_bot: None,
+                next_round_at: mat.next_round_at(),
+            })
+            .collect()
+    }
+
+    fn size(&self) -> Size {
+        Size {
+            width: 4
+                + self.mode.label().len() as u16
+                + 3
+                + self.theme.label().len() as u16,
+
+            height: 2
+                + self.best_bot.is_some() as u16
+                + self.user_bot.is_some() as u16,
+        }
+    }
+
+    fn render(&self, ui: &mut Ui<Event>, focus: Option<Focus>) {
+        let label = format!("{} @ {}", self.mode.label(), self.theme.label());
+
+        let key = match focus {
+            None => self.mode.key(),
+
+            Some(Focus::Mode(mode)) => {
+                if self.mode == mode {
+                    self.theme.key()
+                } else {
+                    KeyCode::Meta
+                }
+            }
+        };
+
+        let enabled = match focus {
+            None => true,
+            Some(Focus::Mode(mode)) => self.mode == mode,
+        };
+
+        ui.enabled(enabled, |ui| {
+            ui.btn(label, key, |btn| {
+                let btn = match focus {
+                    None => {
+                        // TODO if mouse-pressed, always throw Event::Join
+                        btn.throwing(Event::FocusOn(Focus::Mode(self.mode)))
+                    }
+
+                    Some(Focus::Mode(mode)) => {
+                        if self.mode == mode {
+                            btn.throwing(Event::Join(self.handle.clone()))
+                        } else {
+                            btn
+                        }
+                    }
+                };
+
+                let next_round_in = Timestamp::now()
+                    .duration_until(self.next_round_at)
+                    .as_secs()
+                    .max(0);
+
+                btn.help(format!("next round in {next_round_in}s"))
+            });
+        });
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct MatchBot {
+    name: String,
+    score: u32,
+}

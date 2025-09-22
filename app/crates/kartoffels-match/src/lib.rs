@@ -1,8 +1,10 @@
 mod mode;
 mod theme;
+mod ui;
 
 pub use self::mode::*;
 pub use self::theme::*;
+pub use self::ui::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
 use jiff::Timestamp;
@@ -68,6 +70,10 @@ impl Match {
             tx,
             state: state_rx,
         }
+    }
+
+    pub fn id(&self) -> (MatchMode, MatchTheme) {
+        (self.mode(), self.theme())
     }
 
     pub fn mode(&self) -> MatchMode {

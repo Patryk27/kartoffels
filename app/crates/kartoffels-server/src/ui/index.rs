@@ -29,7 +29,10 @@ pub async fn run(
 
         match main(config, frame, parent, fade_in).await? {
             Event::Matches => {
-                kartoffels_matches::run(matches, frame, parent).await?;
+                kartoffels_matches::run(
+                    config, matches, session, frame, parent,
+                )
+                .await?;
 
                 fade_in = false;
             }

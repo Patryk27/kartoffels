@@ -1,4 +1,4 @@
-use crate::{System, session};
+use crate::{System, ui};
 use anyhow::{Result, anyhow};
 use glam::UVec2;
 use kartoffels_auth::UserPublicKey;
@@ -88,8 +88,7 @@ impl AppChannel {
             Self::create_frame(handle.clone(), id, size, self.span.clone())?;
 
         task::spawn(
-            session::run(system, term, shutdown, key)
-                .instrument(self.span.clone()),
+            ui::run(system, term, shutdown, key).instrument(self.span.clone()),
         );
 
         self.state = AppChannelState::Ready { stdin };

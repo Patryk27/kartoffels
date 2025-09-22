@@ -7,12 +7,16 @@ authors.workspace = true
 [dependencies]
 anyhow.workspace = true
 derivative.workspace = true
-jiff.workspace = true
+futures.workspace = true
 jiff-sqlx.workspace = true
+jiff.workspace = true
 kartoffels-auth.workspace = true
+kartoffels-board.workspace = true
+kartoffels-config.workspace = true
 kartoffels-cpu.workspace = true
 kartoffels-database.workspace = true
 kartoffels-prefabs.workspace = true
+kartoffels-tui.workspace = true
 kartoffels-world.workspace = true
 rand.workspace = true
 sqlx.workspace = true
