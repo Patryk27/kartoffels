@@ -121,10 +121,13 @@ base64.workspace = true
 flate2.workspace = true
 futures-util.workspace = true
 kartoffels-auth.workspace = true
+kartoffels-board = { workspace = true, features = ["testing"] }
 kartoffels-prefabs.workspace = true
+kartoffels-server = { workspace = true, features = ["testing"] }
+kartoffels-tui = { workspace = true, features = ["testing"] }
 kartoffels-utils.workspace = true
 kartoffels-world.workspace = true
-kartoffels-worlds.workspace = true
+kartoffels-worlds = { workspace = true, features = ["testing"] }
 reqwest.workspace = true
 russh.workspace = true
 termwiz.workspace = true

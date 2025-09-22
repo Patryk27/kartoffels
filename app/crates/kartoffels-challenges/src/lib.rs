@@ -7,7 +7,6 @@ pub use self::ui::*;
 use anyhow::Result;
 use futures::future::BoxFuture;
 use kartoffels_board::{ViewConfig, ViewCtrl};
-use kartoffels_config::Config;
 use kartoffels_worlds::Worlds;
 use termwiz::input::KeyCode;
 
@@ -36,9 +35,5 @@ struct Challenge {
     name: &'static str,
     desc: &'static str,
     key: KeyCode,
-    run: for<'a> fn(
-        &'a Config,
-        &'a Worlds,
-        ViewCtrl,
-    ) -> BoxFuture<'a, Result<()>>,
+    run: fn(&Worlds, ViewCtrl) -> BoxFuture<Result<()>>,
 }

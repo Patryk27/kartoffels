@@ -10,7 +10,6 @@ base64.workspace = true
 futures-util.workspace = true
 glam.workspace = true
 kartoffels-auth.workspace = true
-kartoffels-config.workspace = true
 kartoffels-cpu.workspace = true
 kartoffels-prefabs.workspace = true
 kartoffels-tui.workspace = true
@@ -23,6 +22,9 @@ ratatui.workspace = true
 termwiz.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+
+[features]
+testing = []
 
 [lints]
 workspace = true

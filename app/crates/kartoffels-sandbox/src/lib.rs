@@ -9,7 +9,6 @@ pub(crate) use self::theme_def::*;
 use anyhow::Result;
 use glam::uvec2;
 use kartoffels_auth::Session;
-use kartoffels_config::Config;
 use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::Worlds;
@@ -18,7 +17,6 @@ use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub async fn run(
-    config: &Config,
     worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
@@ -35,10 +33,10 @@ pub async fn run(
         debug!("run()");
 
         if let Some(theme) =
-            main(config, frame, parent, fade_in, &mut size, &mut theme).await?
+            main(frame, parent, fade_in, &mut size, &mut theme).await?
         {
-            kartoffels_board::run(config, session, frame, |view| {
-                ctrl::run(config, worlds, theme, view)
+            kartoffels_board::run(session, frame, |view| {
+                ctrl::run(worlds, theme, view)
             })
             .await?;
 
@@ -50,14 +48,13 @@ pub async fn run(
 }
 
 async fn main(
-    config: &Config,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
     size: &mut Size,
     theme: &mut Theme,
 ) -> Result<Option<ThemeDef>> {
-    let mut fade = Fade::new(config, fade_in);
+    let mut fade = Fade::new(fade_in);
 
     let mut view = View {
         size,

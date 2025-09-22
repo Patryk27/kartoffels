@@ -2,7 +2,6 @@ use crate::Matches;
 use anyhow::Result;
 use jiff::Timestamp;
 use kartoffels_auth::Session;
-use kartoffels_config::Config;
 use kartoffels_match::{Match as MatchHandle, MatchMode, MatchTheme};
 use kartoffels_tui::{Frame, Ui, UiWidget};
 use ratatui::layout::Size;
@@ -10,7 +9,6 @@ use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub async fn run(
-    config: &Config,
     matches: &Matches,
     session: &Session,
     frame: &mut Frame,
@@ -25,7 +23,7 @@ pub async fn run(
             }
 
             TopEvent::Visit(mat) => {
-                kartoffels_match::run(config, session, frame, mat).await?;
+                kartoffels_match::run(session, frame, mat).await?;
             }
         }
     }

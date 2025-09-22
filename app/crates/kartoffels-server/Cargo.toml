@@ -43,5 +43,8 @@ tower-http.workspace = true
 tracing-subscriber.workspace = true
 tracing.workspace = true
 
+[features]
+testing = []
+
 [lints]
 workspace = true

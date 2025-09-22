@@ -1,7 +1,6 @@
 use crate::{CHALLENGES, Challenge};
 use anyhow::Result;
 use kartoffels_auth::Session;
-use kartoffels_config::Config;
 use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
 use kartoffels_worlds::Worlds;
 use ratatui::layout::Size;
@@ -10,7 +9,6 @@ use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub async fn run(
-    config: &Config,
     worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
@@ -21,10 +19,10 @@ pub async fn run(
     loop {
         debug!("run()");
 
-        match main(config, frame, parent, fade_in).await? {
+        match main(frame, parent, fade_in).await? {
             Event::Play(challenge) => {
-                kartoffels_board::run(config, session, frame, |view| {
-                    (challenge.run)(config, worlds, view)
+                kartoffels_board::run(session, frame, |view| {
+                    (challenge.run)(worlds, view)
                 })
                 .await?;
 
@@ -39,12 +37,11 @@ pub async fn run(
 }
 
 async fn main(
-    config: &Config,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
 ) -> Result<Event> {
-    let mut fade = Fade::new(config, fade_in);
+    let mut fade = Fade::new(fade_in);
     let mut view = View::new();
 
     loop {

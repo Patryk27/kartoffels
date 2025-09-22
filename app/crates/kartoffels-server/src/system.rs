@@ -21,9 +21,9 @@ impl System {
             .context("couldn't initialize database")?;
 
         let auth = Auth::new(db.clone());
-        let config = Config::new(db.clone(), false);
+        let config = Config::new(db.clone());
         let matches = Matches::new(db);
-        let worlds = Worlds::new(&config, 128);
+        let worlds = Worlds::new(128);
 
         Ok(Self {
             auth,

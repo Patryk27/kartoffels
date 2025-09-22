@@ -1,7 +1,6 @@
 use crate::ThemeDef;
 use anyhow::Result;
 use kartoffels_board::{HelpMsg, HelpMsgEvent, ViewConfig, ViewCtrl, utils};
-use kartoffels_config::Config;
 use kartoffels_tui::Msg;
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::Worlds;
@@ -49,12 +48,11 @@ const CONFIG: ViewConfig = ViewConfig {
 };
 
 pub async fn run(
-    config: &Config,
     worlds: &Worlds,
     theme: ThemeDef,
     view: ViewCtrl,
 ) -> Result<()> {
-    init(config, worlds, theme, &view).await?;
+    init(worlds, theme, &view).await?;
 
     view.set_config(CONFIG).await?;
     view.set_label(None).await?;
@@ -62,12 +60,7 @@ pub async fn run(
     future::pending().await
 }
 
-async fn init(
-    config: &Config,
-    worlds: &Worlds,
-    theme: ThemeDef,
-    view: &ViewCtrl,
-) -> Result<()> {
+async fn init(worlds: &Worlds, theme: ThemeDef, view: &ViewCtrl) -> Result<()> {
     view.set_help(Some(&*HELP)).await?;
     view.set_config(CONFIG.disabled()).await?;
     view.set_label(Some("building".into())).await?;
@@ -86,7 +79,7 @@ async fn init(
 
     view.visit(&world).await?;
 
-    utils::draw(config, view, &world, |mut rng, map| async move {
+    utils::draw(view, &world, |mut rng, map| async move {
         Ok(match theme {
             ThemeDef::Arena(arena) => arena.build(&mut rng, map).await,
             ThemeDef::Cave(cave) => cave.build(&mut rng, map).await,

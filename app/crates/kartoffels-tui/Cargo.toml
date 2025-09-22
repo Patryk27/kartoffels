@@ -10,12 +10,14 @@ bytes.workspace = true
 glam.workspace = true
 indoc.workspace = true
 itertools.workspace = true
-kartoffels-config.workspace = true
 kartoffels-world.workspace = true
 ratatui.workspace = true
 termwiz.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+
+[features]
+testing = []
 
 [lints]
 workspace = true

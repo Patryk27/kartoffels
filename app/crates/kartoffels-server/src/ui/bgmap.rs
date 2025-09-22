@@ -1,6 +1,5 @@
 use futures::FutureExt;
 use glam::{IVec2, UVec2, ivec2, uvec2};
-use kartoffels_config::Config;
 use kartoffels_tui::{Frame, Ui, UiWidget, theme};
 use kartoffels_world::prelude as w;
 use rand::{Rng, SeedableRng};
@@ -19,12 +18,12 @@ pub struct BgMap {
 impl BgMap {
     const MAP_SIZE: UVec2 = uvec2(256, 256);
 
-    pub fn new(config: &Config, frame: &Frame) -> Self {
-        let stream = if config.testing() {
-            watch::channel(Default::default()).1
-        } else {
-            STREAM.subscribe()
-        };
+    pub fn new(frame: &Frame) -> Self {
+        #[cfg(feature = "testing")]
+        let stream = watch::channel(Default::default()).1;
+
+        #[cfg(not(feature = "testing"))]
+        let stream = STREAM.subscribe();
 
         // Sample the camera position, so that every time the user opens the
         // menu, we show them a different piece of map.

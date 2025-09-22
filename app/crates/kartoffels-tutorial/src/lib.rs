@@ -3,26 +3,23 @@ mod end;
 
 use anyhow::Result;
 use kartoffels_auth::Session;
-use kartoffels_config::Config;
 use kartoffels_tui::Frame;
 use kartoffels_worlds::Worlds;
 use tracing::debug;
 
 pub async fn run(
-    config: &Config,
     worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
 ) -> Result<()> {
     debug!("run()");
 
-    let finished = kartoffels_board::run(config, session, frame, |view| {
-        ctrl::run(worlds, view)
-    })
-    .await?;
+    let finished =
+        kartoffels_board::run(session, frame, |view| ctrl::run(worlds, view))
+            .await?;
 
     if finished.unwrap_or(false) {
-        end::run(config, frame).await?;
+        end::run(frame).await?;
     }
 
     Ok(())

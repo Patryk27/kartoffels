@@ -23,7 +23,6 @@ use anyhow::Result;
 use futures_util::FutureExt;
 use glam::{IVec2, UVec2};
 use kartoffels_auth::Session;
-use kartoffels_config::Config;
 use kartoffels_tui::{Clear, Fade, Frame, Ui, theme};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::World;
@@ -36,7 +35,6 @@ use tokio::sync::oneshot;
 use tracing::{debug, trace};
 
 pub async fn run<T>(
-    config: &Config,
     session: &Session,
     frame: &mut Frame,
     ctrl: impl AsyncFnOnce(ViewCtrl) -> Result<T>,
@@ -44,7 +42,7 @@ pub async fn run<T>(
     debug!("run()");
 
     let (tx, rx) = ViewCtrl::new();
-    let mut view = Box::pin(main(config, session, frame, rx));
+    let mut view = Box::pin(main(session, frame, rx));
     let ctrl = Box::pin(ctrl(tx));
 
     select! {
@@ -67,19 +65,18 @@ pub async fn run<T>(
 }
 
 async fn main(
-    config: &Config,
     session: &Session,
     frame: &mut Frame,
     mut ctrl: ViewRx,
 ) -> Result<()> {
-    let mut fade = Fade::new(config, true);
+    let mut fade = Fade::new(true);
     let mut view = View::default();
 
     loop {
         let event = frame
             .render(|ui| {
-                view.tick(config);
-                view.render(ui, session, config);
+                view.tick();
+                view.render(ui, session);
                 fade.render(ui);
             })
             .await?;
@@ -122,25 +119,17 @@ struct View {
 }
 
 impl View {
-    fn tick(&mut self, config: &Config) {
-        // If we're following a bot, adjust the camera to the bot's current
-        // position - unless we're under test, in which case we don't want to
-        // move the camera since that makes tests less reproducible.
+    fn tick(&mut self) {
+        #[cfg(not(feature = "testing"))] // makes assertions more fragile
         if let Some(bot) = &self.bot
             && bot.follow
             && let Some(bot) = self.snapshot.bots.alive.get(bot.id)
-            && !config.testing()
         {
             self.camera.look_at(bot.pos);
         }
     }
 
-    fn render(
-        &mut self,
-        ui: &mut Ui<Event>,
-        session: &Session,
-        config: &Config,
-    ) {
+    fn render(&mut self, ui: &mut Ui<Event>, session: &Session) {
         let [main_area, bottom_area] =
             Layout::vertical([Constraint::Fill(1), Constraint::Length(1)])
                 .areas(ui.area);
@@ -208,7 +197,7 @@ impl View {
                 });
             }
 
-            Overlay::render(ui, config, self);
+            Overlay::render(ui, self);
         });
 
         if let Some(modal) = &mut self.modal {

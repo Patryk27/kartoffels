@@ -9,7 +9,6 @@ anyhow.workspace = true
 glam.workspace = true
 kartoffels-auth.workspace = true
 kartoffels-board.workspace = true
-kartoffels-config.workspace = true
 kartoffels-tui.workspace = true
 kartoffels-prefabs.workspace = true
 kartoffels-world.workspace = true

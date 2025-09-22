@@ -7,12 +7,14 @@ authors.workspace = true
 [dependencies]
 anyhow.workspace = true
 derivative.workspace = true
-kartoffels-config.workspace = true
 kartoffels-utils.workspace = true
 kartoffels-world.workspace = true
 rand.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+
+[features]
+testing = []
 
 [lints]
 workspace = true

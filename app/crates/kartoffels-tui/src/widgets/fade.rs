@@ -1,19 +1,16 @@
 use crate::{Ui, UiWidget};
-use kartoffels_config::Config;
 use ratatui::style::Color;
 use std::task::Poll;
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
 pub struct Fade<T> {
-    testing: bool,
     stage: Option<FadeStage<T>>,
 }
 
 impl<T> Fade<T> {
-    pub fn new(config: &Config, fade_in: bool) -> Self {
+    pub fn new(fade_in: bool) -> Self {
         Self {
-            testing: config.testing(),
             stage: fade_in.then(|| FadeStage::FadingIn {
                 fade: FadeBackdrop::new(FadeDir::In),
             }),
@@ -54,7 +51,14 @@ impl<T> Fade<T> {
             }
 
             Some(FadeStage::FadingOut { fade, ready, .. }) => {
-                if ui.add(&*fade).is_ready() || self.testing {
+                #[cfg(feature = "testing")]
+                {
+                    _ = fade;
+                    *ready = true;
+                }
+
+                #[cfg(not(feature = "testing"))]
+                if ui.add(&*fade).is_ready() {
                     *ready = true;
                 }
             }

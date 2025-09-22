@@ -8,16 +8,11 @@ use tracing::{debug, instrument};
 #[derive(Clone, Debug)]
 pub struct Config {
     db: Database,
-    testing: bool,
 }
 
 impl Config {
-    pub fn new(db: Database, testing: bool) -> Self {
-        Self { db, testing }
-    }
-
-    pub fn testing(&self) -> bool {
-        self.testing
+    pub fn new(db: Database) -> Self {
+        Self { db }
     }
 
     #[instrument(skip(self))]
@@ -135,7 +130,7 @@ mod tests {
 
     #[tokio::test]
     async fn smoke() {
-        let target = Config::new(Database::test().await, false);
+        let target = Config::new(Database::test().await);
 
         assert!(target.get::<Foo>().await.unwrap().is_none());
         assert!(target.get::<Bar>().await.unwrap().is_none());

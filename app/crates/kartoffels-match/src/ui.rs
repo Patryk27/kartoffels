@@ -3,7 +3,6 @@ use anyhow::Result;
 use futures::future::BoxFuture;
 use kartoffels_auth::Session;
 use kartoffels_board::ViewCtrl;
-use kartoffels_config::Config;
 use kartoffels_tui::Frame;
 use ratatui::layout::Size;
 use std::future::pending;
@@ -11,15 +10,13 @@ use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub async fn run(
-    config: &Config,
     session: &Session,
     frame: &mut Frame,
     mat: Match,
 ) -> Result<()> {
     debug!(id=?mat.id(), "run()");
 
-    kartoffels_board::run(config, session, frame, |view| main(mat, view))
-        .await?;
+    kartoffels_board::run(session, frame, |view| main(mat, view)).await?;
 
     Ok(())
 }

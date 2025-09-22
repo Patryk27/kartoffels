@@ -3,7 +3,6 @@ use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{IVec2, UVec2, ivec2, uvec2};
 use kartoffels_board::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
-use kartoffels_config::Config;
 use kartoffels_prefabs::DUMMY;
 use kartoffels_tui::{Msg, MsgBtn, MsgLine};
 use kartoffels_world::prelude as w;
@@ -61,11 +60,7 @@ const SIZE: UVec2 = uvec2(AREA.x + ENTRANCE_LEN, AREA.y);
 const TIMMY_POS: IVec2 = ivec2(1, 1);
 const SPAWN_POS: IVec2 = ivec2(35 + (ENTRANCE_LEN as i32), 17);
 
-fn run<'a>(
-    config: &'a Config,
-    worlds: &'a Worlds,
-    view: ViewCtrl,
-) -> BoxFuture<'a, Result<()>> {
+fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -73,15 +68,15 @@ fn run<'a>(
 
         if *msg.answer() {
             msg.close().await?;
-            main(config, worlds, view).await
+            main(worlds, view).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
-    let (world, timmy) = init(config, worlds, &view).await?;
+async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
+    let (world, timmy) = init(worlds, &view).await?;
 
     watch(&world, timmy).await?;
 
@@ -91,11 +86,7 @@ async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
     Ok(())
 }
 
-async fn init(
-    config: &Config,
-    worlds: &Worlds,
-    view: &ViewCtrl,
-) -> Result<(World, w::BotId)> {
+async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, w::BotId)> {
     view.set_help(Some(&*HELP_MSG)).await?;
     view.set_config(CONFIG.disabled()).await?;
     view.set_label(Some("building".into())).await?;
@@ -135,7 +126,7 @@ async fn init(
 
     // ---
 
-    utils::draw(config, view, &world, async |mut rng, mut map| {
+    utils::draw(view, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_borders(&mut map, AREA).await;

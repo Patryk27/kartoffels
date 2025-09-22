@@ -7,7 +7,6 @@ use self::header::*;
 use self::menu::*;
 use anyhow::Result;
 use kartoffels_auth::Session;
-use kartoffels_config::Config;
 use kartoffels_matches::Matches;
 use kartoffels_tui::{Fade, Frame, UiWidget};
 use kartoffels_worlds::Worlds;
@@ -15,7 +14,6 @@ use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
 
 pub async fn run(
-    config: &Config,
     matches: &Matches,
     worlds: &Worlds,
     session: &Session,
@@ -27,35 +25,29 @@ pub async fn run(
     loop {
         debug!("run()");
 
-        match main(config, frame, parent, fade_in).await? {
+        match main(frame, parent, fade_in).await? {
             Event::Matches => {
-                kartoffels_matches::run(
-                    config, matches, session, frame, parent,
-                )
-                .await?;
+                kartoffels_matches::run(matches, session, frame, parent)
+                    .await?;
 
                 fade_in = false;
             }
 
             Event::Challenges => {
-                kartoffels_challenges::run(
-                    config, worlds, session, frame, parent,
-                )
-                .await?;
+                kartoffels_challenges::run(worlds, session, frame, parent)
+                    .await?;
 
                 fade_in = false;
             }
 
             Event::Sandbox => {
-                kartoffels_sandbox::run(config, worlds, session, frame, parent)
-                    .await?;
+                kartoffels_sandbox::run(worlds, session, frame, parent).await?;
 
                 fade_in = false;
             }
 
             Event::Tutorial => {
-                kartoffels_tutorial::run(config, worlds, session, frame)
-                    .await?;
+                kartoffels_tutorial::run(worlds, session, frame).await?;
 
                 fade_in = true;
             }
@@ -68,12 +60,11 @@ pub async fn run(
 }
 
 async fn main(
-    config: &Config,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
     fade_in: bool,
 ) -> Result<Event> {
-    let mut fade = Fade::new(config, fade_in);
+    let mut fade = Fade::new(fade_in);
 
     loop {
         let event = frame
@@ -115,7 +106,7 @@ async fn main(
                     menu.render(ui);
                 });
 
-                Footer::render(config, ui);
+                Footer::render(ui);
 
                 fade.render(ui);
             })

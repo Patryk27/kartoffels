@@ -3,15 +3,13 @@ use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{UVec2, ivec2, uvec2};
 use kartoffels_board::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
-use kartoffels_config::Config;
-use kartoffels_tui::{Msg, MsgBtn, MsgLine, theme};
+use kartoffels_tui::{Msg, MsgBtn, MsgLine};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::{World, Worlds};
 use ratatui::style::Stylize;
 use std::ops::ControlFlow;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
-use tokio::time;
 use tracing::debug;
 
 pub const CHALLENGE: Challenge = Challenge {
@@ -62,11 +60,7 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
 
 const SIZE: UVec2 = uvec2(41, 21);
 
-fn run<'a>(
-    config: &'a Config,
-    worlds: &'a Worlds,
-    view: ViewCtrl,
-) -> BoxFuture<'a, Result<()>> {
+fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -74,18 +68,18 @@ fn run<'a>(
 
         if *msg.answer() {
             msg.close().await?;
-            main(config, worlds, view).await
+            main(worlds, view).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
-    let (world, mut flags) = init(config, worlds, &view).await?;
+async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
+    let (world, mut flags) = init(worlds, &view).await?;
 
     while let ControlFlow::Continue(_) = watch(&view, &world).await? {
-        flags = reset(config, &view, &world, Some(flags)).await?;
+        flags = reset(&view, &world, Some(flags)).await?;
     }
 
     view.sync(world.version()).await?;
@@ -95,7 +89,6 @@ async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
 }
 
 async fn init(
-    config: &Config,
     worlds: &Worlds,
     view: &ViewCtrl,
 ) -> Result<(World, Vec<w::ObjectId>)> {
@@ -119,7 +112,7 @@ async fn init(
 
     // ---
 
-    utils::draw(config, view, &world, async |mut rng, mut map| {
+    utils::draw(view, &world, async |mut rng, mut map| {
         map.begin(SIZE);
 
         utils::draw_maze(&mut rng, &mut map, SIZE, SIZE.as_ivec2() / 2).await;
@@ -129,7 +122,7 @@ async fn init(
     })
     .await?;
 
-    let flags = reset(config, view, &world, None).await?;
+    let flags = reset(view, &world, None).await?;
 
     // ---
 
@@ -141,7 +134,6 @@ async fn init(
 }
 
 async fn reset(
-    config: &Config,
     view: &ViewCtrl,
     world: &w::World,
     flags: Option<Vec<w::ObjectId>>,
@@ -158,10 +150,6 @@ async fn reset(
 
     for x in [0, SIZE.x as i32 - 1] {
         for y in [0, SIZE.y as i32 - 1] {
-            if !config.testing() {
-                time::sleep(theme::FRAME_TIME * 15).await;
-            }
-
             let id = world
                 .create_object(w::Object::new(w::ObjectKind::FLAG), ivec2(x, y))
                 .await?;

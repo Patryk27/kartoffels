@@ -4,7 +4,6 @@ use futures::future::BoxFuture;
 use glam::IVec2;
 use indoc::indoc;
 use kartoffels_board::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
-use kartoffels_config::Config;
 use kartoffels_prefabs::CHL_DIAMOND_HEIST_GUARD;
 use kartoffels_tui::{Msg, MsgBtn, MsgLine};
 use kartoffels_world::prelude as w;
@@ -80,11 +79,7 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
         .build()
 });
 
-fn run<'a>(
-    config: &'a Config,
-    worlds: &'a Worlds,
-    view: ViewCtrl,
-) -> BoxFuture<'a, Result<()>> {
+fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
@@ -92,19 +87,19 @@ fn run<'a>(
 
         if *msg.answer() {
             msg.close().await?;
-            main(config, worlds, view).await
+            main(worlds, view).await
         } else {
             Ok(())
         }
     })
 }
 
-async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
+async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
     let mut world;
     let mut finish;
 
     loop {
-        (world, finish) = init(config, worlds, &view).await?;
+        (world, finish) = init(worlds, &view).await?;
 
         match watch(&view, &world, finish).await? {
             ControlFlow::Continue(_) => {
@@ -121,11 +116,7 @@ async fn main(config: &Config, worlds: &Worlds, view: ViewCtrl) -> Result<()> {
     Ok(())
 }
 
-async fn init(
-    config: &Config,
-    worlds: &Worlds,
-    view: &ViewCtrl,
-) -> Result<(World, IVec2)> {
+async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, IVec2)> {
     view.set_help(Some(&*HELP_MSG)).await?;
     view.set_config(CONFIG).await?;
     view.set_label(Some("building".into())).await?;
@@ -168,7 +159,7 @@ async fn init(
         .create_object(w::Object::new(w::ObjectKind::GEM), anchors.get('b'))
         .await?;
 
-    utils::draw(config, view, &world, async |mut rng, mut mapb| {
+    utils::draw(view, &world, async |mut rng, mut mapb| {
         mapb.reveal(&mut rng, map).await;
 
         Ok(mapb.commit())

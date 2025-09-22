@@ -7,7 +7,6 @@ use crate::System;
 use anyhow::Result;
 use futures_util::FutureExt;
 use kartoffels_auth::{Session, UserPublicKey};
-use kartoffels_config::Config;
 use kartoffels_matches::Matches;
 use kartoffels_tui::{Abort, Frame};
 use kartoffels_worlds::Worlds;
@@ -37,7 +36,6 @@ pub async fn run(
 
         async {
             let session = main(
-                &system.config,
                 &system.matches,
                 &system.worlds,
                 &session,
@@ -99,16 +97,15 @@ pub async fn run(
 }
 
 async fn main(
-    config: &Config,
     matches: &Matches,
     worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
 ) -> Result<()> {
-    let bg = BgMap::new(config, frame);
+    let bg = BgMap::new(frame);
 
     loop {
-        match index::run(config, matches, worlds, session, frame, &bg).await {
+        match index::run(matches, worlds, session, frame, &bg).await {
             Ok(_) => {
                 return Ok(());
             }

@@ -2,8 +2,6 @@ mod world;
 
 pub use self::world::*;
 use anyhow::{Result, anyhow};
-use kartoffels_config::Config;
-use kartoffels_utils::Id;
 use kartoffels_world::prelude as w;
 use std::collections::{HashMap, hash_map};
 use std::sync::Arc;
@@ -11,39 +9,40 @@ use tokio::sync::Mutex;
 use tokio::task;
 use tracing::{Span, debug, info, info_span, instrument};
 
+#[cfg(feature = "testing")]
+use kartoffels_utils::Id;
+
 #[derive(Clone, Debug)]
 pub struct Worlds {
     state: Arc<Mutex<State>>,
-    testing: bool,
 }
 
 impl Worlds {
-    pub fn new(config: &Config, max_worlds: usize) -> Self {
+    pub fn new(max_worlds: usize) -> Self {
         let state = Arc::new(Mutex::new(State {
             max_worlds,
-            next_id: Id::new(1),
             worlds: Default::default(),
+
+            #[cfg(feature = "testing")]
+            next_id: Id::new(1),
         }));
 
-        Self {
-            state,
-            testing: config.testing(),
-        }
+        Self { state }
     }
 
     pub fn config(&self) -> w::Config {
-        if self.testing {
-            w::Config {
-                clock: w::Clock::manual(),
-                events: true,
-                seed: Some(Default::default()),
-                ..Default::default()
-            }
-        } else {
-            w::Config {
-                events: true,
-                ..Default::default()
-            }
+        #[cfg(feature = "testing")]
+        return w::Config {
+            clock: w::Clock::manual(),
+            events: true,
+            seed: Some(Default::default()),
+            ..Default::default()
+        };
+
+        #[cfg(not(feature = "testing"))]
+        w::Config {
+            events: true,
+            ..Default::default()
         }
     }
 
@@ -58,11 +57,11 @@ impl Worlds {
         }
 
         let (id, entry) = loop {
-            let id = WorldId::new(if self.testing {
-                state.next_id.fetch_inc()
-            } else {
-                rand::random()
-            });
+            #[cfg(feature = "testing")]
+            let id = WorldId::new(state.next_id.fetch_inc());
+
+            #[cfg(not(feature = "testing"))]
+            let id = WorldId::new(rand::random());
 
             if let hash_map::Entry::Vacant(entry) = state.worlds.entry(id) {
                 break (id, entry);
@@ -124,6 +123,8 @@ impl Worlds {
 #[derive(Debug)]
 struct State {
     max_worlds: usize,
-    next_id: Id,
     worlds: HashMap<WorldId, w::World>,
+
+    #[cfg(feature = "testing")]
+    next_id: Id,
 }
