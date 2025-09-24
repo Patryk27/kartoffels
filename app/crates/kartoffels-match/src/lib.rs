@@ -16,8 +16,10 @@ use kartoffels_world::prelude::{self as w, BotId};
 use rand::Rng;
 use sqlx::Row;
 use sqlx::sqlite::SqliteRow;
+use std::pin::Pin;
 use tokio::sync::{mpsc, oneshot, watch};
-use tokio::{select, task};
+use tokio::time::{Instant, Sleep};
+use tokio::{select, task, time};
 use tracing::{Instrument, Span, error, info, instrument};
 
 #[derive(Clone, Debug)]
@@ -52,19 +54,23 @@ impl Match {
             mode,
             theme,
             world,
-            next_round_at: Actor::next_round(),
+            next_round_at: Actor::next_round_at(),
         });
 
         let this = Actor {
             db,
             state: state_tx,
+            next_round: Box::pin(time::sleep_until(Instant::now())),
         };
 
-        task::spawn(async move {
-            if let Err(err) = this.main(rx).await {
-                error!(?mode, ?theme, ?err, "match crashed");
+        task::spawn(
+            async move {
+                if let Err(err) = this.main(rx).await {
+                    error!(?mode, ?theme, ?err, "match crashed");
+                }
             }
-        });
+            .in_current_span(),
+        );
 
         Self {
             tx,
@@ -88,7 +94,7 @@ impl Match {
         self.state.borrow().world.clone()
     }
 
-    pub fn next_round_at(&self) -> Timestamp {
+    pub fn next_round_at(&self) -> Instant {
         self.state.borrow().next_round_at
     }
 
@@ -128,33 +134,48 @@ struct State {
     mode: MatchMode,
     theme: MatchTheme,
     world: w::World,
-    next_round_at: Timestamp,
+    next_round_at: Instant,
 }
 
 #[derive(Debug)]
 struct Actor {
     db: Database,
     state: watch::Sender<State>,
+    next_round: Pin<Box<Sleep>>,
 }
 
 impl Actor {
     const MAX_QUEUE_LEN: u32 = 256;
 
-    #[instrument(skip(self, rx))]
     async fn main(mut self, mut rx: mpsc::Receiver<(Span, Msg)>) -> Result<()> {
-        loop {
-            select! {
-                request = rx.recv() => {
-                    let (span, request) = request.context("match abandoned")?;
+        enum Event {
+            Request((Span, Msg)),
+            StartNextRound,
+        }
 
-                    self.handle(request).instrument(span).await;
+        loop {
+            let event = select! {
+                request = rx.recv() => {
+                    Event::Request(request.context("match abandoned")?)
+                }
+                _ = &mut self.next_round => {
+                    Event::StartNextRound
+                }
+            };
+
+            match event {
+                Event::Request((span, msg)) => {
+                    self.handle(msg).instrument(span).await;
+                }
+                Event::StartNextRound => {
+                    self.next_round().await;
                 }
             }
         }
     }
 
-    async fn handle(&mut self, request: Msg) {
-        match request {
+    async fn handle(&mut self, msg: Msg) {
+        match msg {
             Msg::Submit { tx, owner, src } => {
                 _ = tx.send(self.handle_submit(owner, src).await);
             }
@@ -172,9 +193,9 @@ impl Actor {
 
         let queue_len: u32 = sqlx::query(
             "select count(*) \
-                   from match_queue \
-                  where match_mode = ? and \
-                        match_theme = ?",
+               from match_queue \
+              where match_mode = ? and \
+                    match_theme = ?",
         )
         .bind(mode)
         .bind(theme)
@@ -234,14 +255,32 @@ impl Actor {
         Ok(id)
     }
 
-    fn next_round() -> Timestamp {
-        Timestamp::now()
+    async fn next_round(&mut self) {
+        info!("next round");
+
+        let next_round_at = Self::next_round_at();
+
+        self.state.send_modify(|state| {
+            state.next_round_at = next_round_at;
+        });
+
+        self.next_round = Box::pin(time::sleep_until(next_round_at));
+    }
+
+    fn next_round_at() -> Instant {
+        let now = Timestamp::now();
+
+        let then = now
             .round(
                 TimestampRound::new()
-                    .smallest(Unit::Minute)
                     .mode(RoundMode::Ceil)
+                    .smallest(Unit::Minute)
                     .increment(5),
             )
+            .unwrap();
+
+        Instant::now()
+            .checked_add(then.duration_since(now).try_into().unwrap())
             .unwrap()
     }
 }

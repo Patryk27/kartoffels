@@ -30,14 +30,16 @@ fn main(_mat: Match, view: ViewCtrl) -> BoxFuture<'static, Result<()>> {
                     height: 8,
                 };
 
-                ui.imodal(size, "challenge", |ui| {
+                ui.imodal(size, "match", |ui| {
                     ui.row(|ui| {
                         ui.btn("go-back", KeyCode::Escape, |btn| {
                             btn.throwing(Event::GoBack)
                         });
 
-                        ui.btn("visit", KeyCode::Enter, |btn| {
-                            btn.throwing(Event::Visit)
+                        ui.rtl(|ui| {
+                            ui.btn("visit", KeyCode::Enter, |btn| {
+                                btn.throwing(Event::Visit)
+                            });
                         });
                     });
                 });

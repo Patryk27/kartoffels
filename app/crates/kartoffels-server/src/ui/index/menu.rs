@@ -45,9 +45,9 @@ impl Menu {
             .padding(Padding::horizontal(1));
 
         ui.block(block, |ui| {
-            ui.btn("matches", KeyCode::Char('m'), |btn| {
-                btn.help("fight against other players (multi-player)")
-                    .throwing(Event::Matches)
+            ui.btn("tutorial", KeyCode::Char('t'), |btn| {
+                btn.help("learn how to play the game, quick & cheap")
+                    .throwing(Event::Tutorial)
             });
 
             if self.variant.is_tall() {
@@ -63,9 +63,9 @@ impl Menu {
                 ui.space(1);
             }
 
-            ui.btn("tutorial", KeyCode::Char('t'), |btn| {
-                btn.help("learn how to play the game, quick & cheap")
-                    .throwing(Event::Tutorial)
+            ui.btn("matches", KeyCode::Char('m'), |btn| {
+                btn.help("fight against other players (multi-player)")
+                    .throwing(Event::Matches)
             });
 
             if self.variant.is_tall() {

@@ -1,10 +1,10 @@
 use crate::Matches;
 use anyhow::Result;
-use jiff::Timestamp;
 use kartoffels_auth::Session;
 use kartoffels_match::{Match as MatchHandle, MatchMode, MatchTheme};
 use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
 use ratatui::layout::Size;
+use std::time::Instant;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
@@ -148,7 +148,7 @@ struct Match {
     theme: MatchTheme,
     best_bot: Option<MatchBot>,
     user_bot: Option<MatchBot>,
-    next_round_at: Timestamp,
+    next_round_at: Instant,
 }
 
 impl Match {
@@ -162,7 +162,7 @@ impl Match {
                 theme: mat.theme(),
                 best_bot: None,
                 user_bot: None,
-                next_round_at: mat.next_round_at(),
+                next_round_at: mat.next_round_at().into(),
             })
             .collect()
     }
@@ -217,10 +217,11 @@ impl Match {
                     }
                 };
 
-                let next_round_in = Timestamp::now()
-                    .duration_until(self.next_round_at)
-                    .as_secs()
-                    .max(0);
+                let next_round_in = self
+                    .next_round_at
+                    .checked_duration_since(Instant::now())
+                    .map(|dur| dur.as_secs())
+                    .unwrap_or_default();
 
                 btn.help(format!("next round in {next_round_in}s"))
             });
