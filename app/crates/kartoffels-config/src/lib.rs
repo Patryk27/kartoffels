@@ -62,7 +62,7 @@ impl Config {
 
         let row = sqlx::query("select value from config where key = ?")
             .bind(key)
-            .fetch_optional(&mut **tx)
+            .fetch_optional(tx.as_mut())
             .await?;
 
         Ok(row.map(|row| row.get(0)))
@@ -79,7 +79,7 @@ impl Config {
         sqlx::query("insert into config (key, value) values (?, ?)")
             .bind(key)
             .bind(value)
-            .execute(&mut **tx)
+            .execute(tx.as_mut())
             .await?;
 
         Ok(())

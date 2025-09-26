@@ -3,8 +3,6 @@ use anyhow::{Result, anyhow};
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
 use kartoffels_database::Database;
-use sqlx::Row;
-use sqlx::sqlite::SqliteRow;
 use tracing::{debug, info, instrument};
 
 #[derive(Debug)]
@@ -29,10 +27,9 @@ impl Users {
         let mut tx = self.db.begin().await?;
 
         let user: Option<(UserId, UserRole)> =
-            sqlx::query("select id, role from user where key = ?")
+            sqlx::query_as("select id, role from user where key = ?")
                 .bind(key)
-                .map(|row: SqliteRow| (row.get(0), row.get(1)))
-                .fetch_optional(&mut *tx)
+                .fetch_optional(tx.as_mut())
                 .await?;
 
         if let Some((id, role)) = user {
@@ -58,7 +55,7 @@ impl Users {
         .bind(name)
         .bind(role)
         .bind(Timestamp::now().to_sqlx())
-        .execute(&mut *tx)
+        .execute(tx.as_mut())
         .await?;
 
         tx.commit().await?;

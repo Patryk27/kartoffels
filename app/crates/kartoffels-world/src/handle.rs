@@ -133,6 +133,10 @@ impl Handle {
         self.send(|tx| Msg::Overclock { clock, tx }).await
     }
 
+    pub async fn reset(&self) -> Result<()> {
+        self.send(|tx| Msg::Reset { tx }).await
+    }
+
     async fn send<T>(
         &self,
         req: impl FnOnce(oneshot::Sender<T>) -> Msg,
@@ -249,6 +253,11 @@ pub enum Msg {
 
     Overclock {
         clock: Clock,
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<()>,
+    },
+
+    Reset {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<()>,
     },

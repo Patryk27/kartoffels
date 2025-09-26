@@ -1,0 +1,193 @@
+use crate::{MatchId, MatchMode, MatchTheme};
+use anyhow::Result;
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
+use kartoffels_auth::UserId;
+use kartoffels_world::prelude::BotId;
+use sqlx::SqliteTransaction;
+use sqlx::prelude::FromRow;
+
+#[derive(Clone, Debug, FromRow)]
+pub struct BotToRequeue {
+    pub id: BotId,
+    pub src: Vec<u8>,
+}
+
+pub async fn find_active_match(
+    tx: &mut SqliteTransaction<'_>,
+    mode: MatchMode,
+    theme: MatchTheme,
+) -> Result<Option<(MatchId, Vec<u8>)>> {
+    sqlx::query_as(
+        "select id, seed
+           from match
+          where mode = ? and
+                theme = ? and
+                finished_at is null",
+    )
+    .bind(mode)
+    .bind(theme)
+    .fetch_optional(tx.as_mut())
+    .await
+    .map_err(Into::into)
+}
+
+pub async fn count_queued_bots(
+    tx: &mut SqliteTransaction<'_>,
+    mode: MatchMode,
+    theme: MatchTheme,
+) -> Result<u32> {
+    let (len,) = sqlx::query_as(
+        "select count(*) \
+           from match_queue \
+          where match_mode = ? and \
+                match_theme = ?",
+    )
+    .bind(mode)
+    .bind(theme)
+    .fetch_optional(tx.as_mut())
+    .await?
+    .unwrap_or_default();
+
+    Ok(len)
+}
+
+pub async fn queue_bot(
+    tx: &mut SqliteTransaction<'_>,
+    id: BotId,
+    name: &str,
+    hash: &str,
+    owner: UserId,
+    src: &[u8],
+    match_mode: MatchMode,
+    match_theme: MatchTheme,
+) -> Result<()> {
+    sqlx::query(
+        "insert into bot
+         (id, name, hash, owner, created_at) values \
+         (?, ?, ?, ?, ?)",
+    )
+    .bind(id)
+    .bind(name)
+    .bind(hash)
+    .bind(owner)
+    .bind(Timestamp::now().to_sqlx())
+    .execute(tx.as_mut())
+    .await?;
+
+    sqlx::query(
+        "insert into match_queue \
+         (match_mode, match_theme, bot_id, bot_src, uploaded_at) values \
+         (?, ?, ?, ?, ?)",
+    )
+    .bind(match_mode)
+    .bind(match_theme)
+    .bind(id)
+    .bind(src)
+    .bind(Timestamp::now().to_sqlx())
+    .execute(tx.as_mut())
+    .await?;
+
+    Ok(())
+}
+
+pub async fn start_match(
+    tx: &mut SqliteTransaction<'_>,
+    id: MatchId,
+    mode: MatchMode,
+    theme: MatchTheme,
+    seed: &[u8],
+) -> Result<()> {
+    sqlx::query(
+        "insert into match (
+             id,
+             mode,
+             theme,
+             seed,
+             started_at
+         ) values (
+             ?,
+             ?,
+             ?,
+             ?,
+             ?
+         )",
+    )
+    .bind(id)
+    .bind(mode)
+    .bind(theme)
+    .bind(seed.to_vec())
+    .bind(Timestamp::now().to_sqlx())
+    .execute(tx.as_mut())
+    .await?;
+
+    sqlx::query(
+        "insert into match_bot (match_id, bot_id, bot_src, bot_score)
+              select ?, bot_id, bot_src, 0
+                from match_queue
+               where match_mode = ?
+                 and match_theme = ?
+            order by uploaded_at asc nulls first
+               limit 64",
+    )
+    .bind(id)
+    .bind(mode)
+    .bind(theme)
+    .execute(tx.as_mut())
+    .await?;
+
+    sqlx::query(
+        "delete from match_queue
+               where match_mode = ?
+                 and match_theme = ?
+                 and bot_id in (
+                         select bot_id
+                           from match_bot
+                          where match_id = ?
+                     )",
+    )
+    .bind(mode)
+    .bind(theme)
+    .bind(id)
+    .execute(tx.as_mut())
+    .await?;
+
+    Ok(())
+}
+
+pub async fn finish_match(
+    tx: &mut SqliteTransaction<'_>,
+    id: MatchId,
+) -> Result<Vec<BotToRequeue>> {
+    sqlx::query(
+        "update match
+            set finished_at = ?
+          where id = ?",
+    )
+    .bind(Timestamp::now().to_sqlx())
+    .bind(id)
+    .execute(tx.as_mut())
+    .await?;
+
+    let bots = sqlx::query_as(
+        "  select bot_id, bot_src
+             from match_bot
+            where match_id = ?
+         order by bot_score desc
+            limit 32",
+    )
+    .bind(id)
+    .fetch_all(tx.as_mut())
+    .await?;
+
+    sqlx::query(
+        "update match_bot
+            set bot_src = null
+          where match_id = ?",
+    )
+    .bind(id)
+    .execute(tx.as_mut())
+    .await?;
+
+    Ok(bots)
+}

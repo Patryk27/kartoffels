@@ -84,7 +84,7 @@ impl Worlds {
 
         info!(?id, "world created");
 
-        let world = World::new(id, entry.clone()).on_drop({
+        let world = World::new(Some(id), entry.clone()).on_drop({
             let state = Arc::downgrade(&self.state);
 
             move |id| {
@@ -115,7 +115,7 @@ impl Worlds {
             .await
             .worlds
             .iter()
-            .map(|(id, entry)| World::new(*id, entry.clone()))
+            .map(|(id, entry)| World::new(Some(*id), entry.clone()))
             .collect()
     }
 }

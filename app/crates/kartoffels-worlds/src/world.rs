@@ -9,7 +9,7 @@ use std::sync::Arc;
 #[derive(Clone, Derivative)]
 #[derivative(Debug)]
 pub struct World {
-    id: WorldId,
+    id: Option<WorldId>,
     entry: w::World,
 
     #[allow(clippy::type_complexity)]
@@ -18,7 +18,7 @@ pub struct World {
 }
 
 impl World {
-    pub(crate) fn new(id: WorldId, entry: w::World) -> Self {
+    pub fn new(id: Option<WorldId>, entry: w::World) -> Self {
         Self {
             id,
             entry,
@@ -26,7 +26,7 @@ impl World {
         }
     }
 
-    pub fn id(&self) -> WorldId {
+    pub fn id(&self) -> Option<WorldId> {
         self.id
     }
 
@@ -34,6 +34,9 @@ impl World {
         mut self,
         f: impl FnOnce(WorldId) + Send + Sync + 'static,
     ) -> Self {
+        // See the destructor
+        assert!(self.id.is_some());
+
         self.on_drop = Some(Arc::new(Box::new(f)));
         self
     }
@@ -52,7 +55,7 @@ impl Drop for World {
         if let Some(f) = self.on_drop.take()
             && let Some(f) = Arc::into_inner(f)
         {
-            f(self.id);
+            f(self.id.unwrap());
         }
     }
 }

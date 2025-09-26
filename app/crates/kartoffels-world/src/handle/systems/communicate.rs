@@ -120,6 +120,15 @@ pub fn communicate(world: &mut World) {
                 _ = tx.send(world.objects.remove(id));
             }
 
+            Msg::Reset { tx } => {
+                world.bots = Default::default();
+                world.clock = Default::default();
+                world.map = Default::default();
+                world.objects = Default::default();
+
+                _ = tx.send(());
+            }
+
             Msg::Overclock { clock, tx } => {
                 world.clock = clock;
 

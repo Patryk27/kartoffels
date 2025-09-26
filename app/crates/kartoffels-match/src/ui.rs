@@ -21,8 +21,10 @@ pub async fn run(
     Ok(())
 }
 
-fn main(_mat: Match, view: ViewCtrl) -> BoxFuture<'static, Result<()>> {
+fn main(mat: Match, view: ViewCtrl) -> BoxFuture<'static, Result<()>> {
     Box::pin(async move {
+        view.visit(&mat.world()).await?;
+
         let event = view
             .open_modal(move |ui| {
                 let size = Size {

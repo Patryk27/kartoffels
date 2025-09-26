@@ -10,7 +10,8 @@ pub enum MatchMode {
 
 impl MatchMode {
     pub fn all() -> impl Iterator<Item = Self> {
-        [Self::Deathmatch, Self::LastBotStanding].into_iter()
+        [Self::Deathmatch].into_iter()
+        // [Self::Deathmatch, Self::LastBotStanding].into_iter()
     }
 
     pub fn label(&self) -> &'static str {

@@ -1,6 +1,7 @@
 mod ui;
 
 pub use self::ui::*;
+use jiff::SignedDuration;
 use kartoffels_database::Database;
 use kartoffels_match::{Match, MatchMode, MatchTheme};
 use std::sync::Arc;
@@ -13,10 +14,12 @@ pub struct Matches {
 impl Matches {
     pub fn new(db: Database) -> Self {
         let mut entries = Vec::new();
+        let mut jitter = SignedDuration::ZERO;
 
         for mode in MatchMode::all() {
             for theme in MatchTheme::all() {
-                entries.push(Match::new(db.clone(), mode, theme));
+                entries.push(Match::new(db.clone(), mode, theme, jitter));
+                jitter += SignedDuration::new(60, 0);
             }
         }
 

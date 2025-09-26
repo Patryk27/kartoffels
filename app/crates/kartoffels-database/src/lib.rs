@@ -1,5 +1,3 @@
-#![feature(try_blocks)]
-
 use anyhow::Result;
 use sqlx::SqlitePool;
 use sqlx::sqlite::{
