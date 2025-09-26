@@ -45,7 +45,7 @@ impl MatchTheme {
             MatchTheme::Arena => todo!(),
 
             MatchTheme::Cave => {
-                let map = Cave::new(uvec2(64, 32))
+                let map = Cave::new(uvec2(128, 64))
                     .build(rng, MapBuilder::detached())
                     .await;
 

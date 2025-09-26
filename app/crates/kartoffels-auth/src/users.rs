@@ -41,7 +41,7 @@ impl Users {
         }
 
         let id = UserId::new();
-        let name = format!("user-{id:?}"); // TODO use a dictionary randomizer
+        let name = names_generator::get_random(&mut rand::thread_rng());
         let role = UserRole::default();
 
         info!(?id, ?name, "creating user");

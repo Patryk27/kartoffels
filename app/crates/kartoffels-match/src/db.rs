@@ -1,4 +1,4 @@
-use crate::{MatchId, MatchMode, MatchTheme};
+use crate::{MatchId, MatchMode, MatchSeed, MatchTheme};
 use anyhow::Result;
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
@@ -161,7 +161,7 @@ pub async fn start_match(
                where match_mode = ?
                  and match_theme = ?
             order by uploaded_at asc
-               limit 64",
+               limit 128",
     )
     .bind(id)
     .bind(mode)
@@ -184,6 +184,40 @@ pub async fn start_match(
     .bind(id)
     .execute(tx.as_mut())
     .await?;
+
+    Ok(find_match_bots(tx, id).await?)
+}
+
+#[instrument(skip(tx))]
+pub async fn resume_match(
+    tx: &mut SqliteTransaction<'_>,
+    id: MatchId,
+) -> Result<(MatchSeed, Vec<Bot>)> {
+    debug!("running query");
+
+    let (seed,): (Vec<u8>,) = sqlx::query_as(
+        "    update match
+                set started_at = ?
+              where id = ?
+          returning seed ",
+    )
+    .bind(Timestamp::now().to_sqlx())
+    .bind(id)
+    .fetch_one(tx.as_mut())
+    .await?;
+
+    let seed = seed.try_into().unwrap();
+    let bots = find_match_bots(tx, id).await?;
+
+    Ok((seed, bots))
+}
+
+#[instrument(skip(tx))]
+async fn find_match_bots(
+    tx: &mut SqliteTransaction<'_>,
+    id: MatchId,
+) -> Result<Vec<Bot>> {
+    debug!("running query");
 
     let bots = sqlx::query_as(
         "  select bot_id as id,
@@ -221,7 +255,7 @@ pub async fn finish_match(
              from match_bot
             where match_id = ?
          order by bot_score desc
-            limit 32",
+            limit 64",
     )
     .bind(id)
     .fetch_all(tx.as_mut())

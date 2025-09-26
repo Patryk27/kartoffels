@@ -1854,6 +1854,7 @@ dependencies = [
  "jiff-sqlx",
  "kartoffels-database",
  "kartoffels-utils",
+ "names-generator",
  "parking_lot",
  "rand 0.8.5",
  "russh",

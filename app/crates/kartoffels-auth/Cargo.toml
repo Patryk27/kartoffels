@@ -11,6 +11,7 @@ jiff-sqlx.workspace = true
 jiff.workspace = true
 kartoffels-database.workspace = true
 kartoffels-utils.workspace = true
+names-generator.workspace = true
 parking_lot.workspace = true
 rand.workspace = true
 russh.workspace = true
