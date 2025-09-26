@@ -20,6 +20,7 @@ kartoffels-utils.workspace = true
 kartoffels-world-ui.workspace = true
 kartoffels-world.workspace = true
 kartoffels-worlds.workspace = true
+names-generator.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
 ratatui.workspace = true

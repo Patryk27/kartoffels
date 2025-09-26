@@ -1948,6 +1948,7 @@ dependencies = [
  "kartoffels-world",
  "kartoffels-world-ui",
  "kartoffels-worlds",
+ "names-generator",
  "rand 0.8.5",
  "rand_chacha 0.3.1",
  "ratatui",
@@ -2378,6 +2379,15 @@ dependencies = [
  "log",
  "wasi 0.11.0+wasi-snapshot-preview1",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "names-generator"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1447e757e2e3fad649581dca03dd10b2792ccd832c134d0ad2a3852157ba1f7e"
+dependencies = [
+ "rand_core 0.6.4",
 ]
 
 [[package]]

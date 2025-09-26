@@ -13,18 +13,6 @@ create table user (
     deleted_at datetime
 );
 
-insert into user (
-    id,
-    name,
-    role,
-    created_at
-) values (
-    '0000-0000-0000-0001',
-    'system',
-    'player',
-    '2000-01-01T12:00:00Z[UTC]'
-);
-
 create unique index user_key
                  on user (key);
 
@@ -35,7 +23,7 @@ create table bot (
     id string not null primary key,
     name string not null,
     hash string not null,
-    owner integer not null,
+    owner integer,
     created_at datetime not null,
     deleted_at datetime,
     foreign key (owner) references user (id)
@@ -58,12 +46,11 @@ create unique index match_active
               where finished_at is null;
 
 create table match_bot (
-    id integer not null primary key autoincrement,
     match_id string not null,
     bot_id string not null,
     bot_src blob,
     bot_score integer not null,
-    foreign key (match_id) references bot (id),
+    foreign key (match_id) references match (id),
     foreign key (bot_id) references bot (id)
 );
 
@@ -71,12 +58,11 @@ create unique index match_bot_entry
                  on match_bot (match_id, bot_id);
 
 create table match_queue (
-    id integer not null primary key autoincrement,
     match_mode string not null,
     match_theme string not null,
     bot_id string not null,
     bot_src blob not null,
-    uploaded_at datetime,
+    uploaded_at datetime not null,
     foreign key (bot_id) references bot (id)
 );
 

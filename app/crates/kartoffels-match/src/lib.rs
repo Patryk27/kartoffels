@@ -13,15 +13,17 @@ use jiff::{RoundMode, SignedDuration, Timestamp, TimestampRound, Unit};
 use kartoffels_auth::{Session, UserId};
 use kartoffels_cpu::Firmware;
 use kartoffels_database::Database;
-use kartoffels_world::prelude::{self as w, BotId};
+use kartoffels_prefabs as prefabs;
+use kartoffels_world::prelude::{self as w, BotId, CreateBotRequest};
 use kartoffels_worlds::World;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+use sqlx::SqliteTransaction;
 use std::pin::Pin;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, Sleep};
 use tokio::{select, task, time};
-use tracing::{Instrument, Span, debug, error, info, instrument};
+use tracing::{Instrument, Span, debug, error, info, instrument, warn};
 
 pub type MatchSeed = <ChaCha8Rng as SeedableRng>::Seed;
 
@@ -232,6 +234,25 @@ impl Actor {
     }
 
     async fn boot_init(&mut self) -> Result<()> {
+        info!("initializing match");
+
+        let mut tx = self.db.begin().await?;
+        let (mode, theme) = self.shared.borrow().id();
+
+        if db::count_queued_bots(&mut tx, mode, theme).await? == 0 {
+            for _ in 0..32 {
+                let src = prefabs::ROBERTO.src().to_vec();
+
+                Self::submit(&mut tx, mode, theme, None, src).await?;
+            }
+
+            tx.commit().await?;
+        } else {
+            warn!("it seems this match has been already partially initialized");
+
+            tx.rollback().await?;
+        }
+
         self.step().await?;
 
         Ok(())
@@ -274,6 +295,21 @@ impl Actor {
             ));
         }
 
+        let id = Self::submit(&mut tx, mode, theme, Some(owner), src).await?;
+
+        tx.commit().await?;
+
+        Ok(id)
+    }
+
+    #[instrument(skip_all)]
+    async fn submit(
+        tx: &mut SqliteTransaction<'_>,
+        mode: MatchMode,
+        theme: MatchTheme,
+        owner: Option<UserId>,
+        src: Vec<u8>,
+    ) -> Result<BotId> {
         let id: BotId = rand::thread_rng().r#gen();
 
         let (fw, src) = task::spawn_blocking(move || {
@@ -281,15 +317,13 @@ impl Actor {
         })
         .await??;
 
-        let name = fw
-            .name()
-            .map(|name| name.to_owned())
-            .unwrap_or_else(|| String::from("todo-randomize"));
+        let name = fw.name().map(|name| name.to_owned()).unwrap_or_else(|| {
+            names_generator::get_random(&mut rand::thread_rng())
+        });
 
-        db::queue_bot(&mut tx, id, &name, fw.hash(), owner, &src, mode, theme)
-            .await?;
-
-        tx.commit().await?;
+        db::queue_bot(tx, mode, theme, id, &name, fw.hash(), owner, &src)
+            .await
+            .context("couldn't queue bot")?;
 
         Ok(id)
     }
@@ -298,8 +332,6 @@ impl Actor {
     async fn step(&mut self) -> Result<()> {
         if self.id.is_some() {
             info!("advancing match");
-        } else {
-            info!("initializing match");
         }
 
         let mut tx = self.db.begin().await?;
@@ -308,19 +340,18 @@ impl Actor {
         let _carried_bots = if let Some(id) = self.id.take() {
             info!(?id, "finishing ongoing match");
 
-            Some(db::finish_match(&mut tx, id).await?)
+            db::finish_match(&mut tx, id).await?
         } else {
-            // TODO add robertos
-            todo!()
+            Vec::new()
         };
 
         let (mode, theme) = self.shared.borrow().id();
         let id: MatchId = rand::thread_rng().r#gen();
         let seed: MatchSeed = rand::thread_rng().r#gen(); // TODO newtype
 
-        info!(?id, "starting new match");
+        info!(?id, "starting match");
 
-        db::start_match(&mut tx, id, mode, theme, &seed).await?;
+        let bots = db::start_match(&mut tx, id, mode, theme, &seed).await?;
 
         tx.commit().await?;
 
@@ -334,6 +365,30 @@ impl Actor {
             .await
             .context("couldn't initialize the world")?;
 
+        let bots_len = bots.len();
+
+        for (idx, db::Bot { id, src }) in bots.into_iter().enumerate() {
+            debug!(?id, "creating bot {}/{}", idx + 1, bots_len);
+
+            let src = task::spawn_blocking(move || {
+                Firmware::parse(&src).context("couldn't parse firmware")
+            })
+            .await
+            .context("couldn't parse firmware")
+            .flatten();
+
+            let src = match src {
+                Ok(src) => src,
+
+                Err(err) => {
+                    warn!(?id, ?err, "couldn't create bot, continuing");
+                    continue;
+                }
+            };
+
+            world.create_bot(CreateBotRequest::new(src)).await?;
+        }
+
         // ---
 
         let next_round_at = Self::next_round_at(self.jitter);
@@ -345,7 +400,7 @@ impl Actor {
         self.id = Some(id);
         self.step = Box::pin(time::sleep_until(next_round_at));
 
-        info!(?id, "next round started");
+        info!(?id, "match started");
 
         Ok(())
     }

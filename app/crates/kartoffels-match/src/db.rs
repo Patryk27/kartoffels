@@ -6,18 +6,22 @@ use kartoffels_auth::UserId;
 use kartoffels_world::prelude::BotId;
 use sqlx::SqliteTransaction;
 use sqlx::prelude::FromRow;
+use tracing::{debug, instrument};
 
 #[derive(Clone, Debug, FromRow)]
-pub struct CarriedBot {
+pub struct Bot {
     pub id: BotId,
     pub src: Vec<u8>,
 }
 
+#[instrument(skip(tx))]
 pub async fn find_active_match(
     tx: &mut SqliteTransaction<'_>,
     mode: MatchMode,
     theme: MatchTheme,
 ) -> Result<Option<(MatchId, Vec<u8>)>> {
+    debug!("running query");
+
     sqlx::query_as(
         "select id, seed
            from match
@@ -32,16 +36,19 @@ pub async fn find_active_match(
     .map_err(Into::into)
 }
 
+#[instrument(skip(tx))]
 pub async fn count_queued_bots(
     tx: &mut SqliteTransaction<'_>,
     mode: MatchMode,
     theme: MatchTheme,
 ) -> Result<u32> {
+    debug!("running query");
+
     let (len,) = sqlx::query_as(
-        "select count(*) \
-           from match_queue \
-          where match_mode = ? and \
-                match_theme = ?",
+        "select count(*)
+           from match_queue
+          where match_mode = ?
+            and match_theme = ?",
     )
     .bind(mode)
     .bind(theme)
@@ -52,20 +59,33 @@ pub async fn count_queued_bots(
     Ok(len)
 }
 
+#[instrument(skip(tx, src))]
 pub async fn queue_bot(
     tx: &mut SqliteTransaction<'_>,
+    mode: MatchMode,
+    theme: MatchTheme,
     id: BotId,
     name: &str,
     hash: &str,
-    owner: UserId,
+    owner: Option<UserId>,
     src: &[u8],
-    match_mode: MatchMode,
-    match_theme: MatchTheme,
 ) -> Result<()> {
+    debug!("running query");
+
     sqlx::query(
-        "insert into bot
-         (id, name, hash, owner, created_at) values \
-         (?, ?, ?, ?, ?)",
+        "insert into bot (
+             id,
+             name,
+             hash,
+             owner,
+             created_at
+         ) values (
+             ?,
+             ?,
+             ?,
+             ?,
+             ?
+         )",
     )
     .bind(id)
     .bind(name)
@@ -76,12 +96,22 @@ pub async fn queue_bot(
     .await?;
 
     sqlx::query(
-        "insert into match_queue \
-         (match_mode, match_theme, bot_id, bot_src, uploaded_at) values \
-         (?, ?, ?, ?, ?)",
+        "insert into match_queue (
+             match_mode,
+             match_theme,
+             bot_id,
+             bot_src,
+             uploaded_at
+         ) values (
+             ?,
+             ?,
+             ?,
+             ?,
+             ?
+         )",
     )
-    .bind(match_mode)
-    .bind(match_theme)
+    .bind(mode)
+    .bind(theme)
     .bind(id)
     .bind(src)
     .bind(Timestamp::now().to_sqlx())
@@ -91,13 +121,16 @@ pub async fn queue_bot(
     Ok(())
 }
 
+#[instrument(skip(tx, seed))]
 pub async fn start_match(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
     mode: MatchMode,
     theme: MatchTheme,
     seed: &[u8],
-) -> Result<()> {
+) -> Result<Vec<Bot>> {
+    debug!("running query");
+
     sqlx::query(
         "insert into match (
              id,
@@ -127,7 +160,7 @@ pub async fn start_match(
                 from match_queue
                where match_mode = ?
                  and match_theme = ?
-            order by uploaded_at asc nulls first
+            order by uploaded_at asc
                limit 64",
     )
     .bind(id)
@@ -152,13 +185,27 @@ pub async fn start_match(
     .execute(tx.as_mut())
     .await?;
 
-    Ok(())
+    let bots = sqlx::query_as(
+        "  select bot_id as id,
+                  bot_src as src
+             from match_bot
+            where match_id = ?
+         order by rowid asc",
+    )
+    .bind(id)
+    .fetch_all(tx.as_mut())
+    .await?;
+
+    Ok(bots)
 }
 
+#[instrument(skip(tx))]
 pub async fn finish_match(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
-) -> Result<Vec<CarriedBot>> {
+) -> Result<Vec<Bot>> {
+    debug!("running query");
+
     sqlx::query(
         "update match
             set finished_at = ?
