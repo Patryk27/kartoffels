@@ -131,8 +131,9 @@ impl Cmd {
             }
 
             Err(err) => {
-                error!(?err, "whoopsie");
-                error!("shutting down");
+                error!("whoopsie, shutting down");
+
+                // TODO shut down system
 
                 Err(err)
             }
