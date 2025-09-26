@@ -1,6 +1,6 @@
 use crate::Event;
 use anyhow::Error;
-use kartoffels_tui::{ErrorExt, Ui};
+use kartoffels_ui::{ErrorExt, Ui};
 use ratatui::layout::{Constraint, Layout, Size};
 use ratatui::widgets::Paragraph;
 use termwiz::input::KeyCode;

@@ -9,7 +9,7 @@ pub(crate) use self::theme_def::*;
 use anyhow::Result;
 use glam::uvec2;
 use kartoffels_auth::Session;
-use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
+use kartoffels_ui::{Fade, Frame, Ui, UiWidget};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::Worlds;
 use ratatui::layout::Size as RSize;
@@ -35,7 +35,7 @@ pub async fn run(
         if let Some(theme) =
             main(frame, parent, fade_in, &mut size, &mut theme).await?
         {
-            kartoffels_board::run(session, frame, |view| {
+            kartoffels_world_ui::run(session, frame, |view| {
                 ctrl::run(worlds, theme, view)
             })
             .await?;

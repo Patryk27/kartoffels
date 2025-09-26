@@ -1,4 +1,4 @@
-use kartoffels_tui::{Ui, theme};
+use kartoffels_ui::{Ui, theme};
 use ratatui::layout::Rect;
 use ratatui::style::Stylize;
 use ratatui::text::Span;

@@ -32,4 +32,10 @@ impl System {
             worlds,
         })
     }
+
+    pub async fn ping(&self) -> Result<()> {
+        self.matches.ping().await.context("couldn't ping matches")?;
+
+        Ok(())
+    }
 }

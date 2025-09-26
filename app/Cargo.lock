@@ -1826,13 +1826,13 @@ dependencies = [
  "flate2",
  "futures-util",
  "kartoffels-auth",
- "kartoffels-board",
  "kartoffels-prefabs",
  "kartoffels-server",
  "kartoffels-toolbox",
- "kartoffels-tui",
+ "kartoffels-ui",
  "kartoffels-utils",
  "kartoffels-world",
+ "kartoffels-world-ui",
  "kartoffels-worlds",
  "reqwest",
  "russh",
@@ -1865,29 +1865,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kartoffels-board"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "base64",
- "futures-util",
- "glam",
- "kartoffels-auth",
- "kartoffels-cpu",
- "kartoffels-prefabs",
- "kartoffels-tui",
- "kartoffels-world",
- "kartoffels-worlds",
- "ordinal",
- "rand 0.8.5",
- "rand_chacha 0.3.1",
- "ratatui",
- "termwiz",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "kartoffels-challenges"
 version = "0.7.0"
 dependencies = [
@@ -1896,10 +1873,10 @@ dependencies = [
  "glam",
  "indoc",
  "kartoffels-auth",
- "kartoffels-board",
  "kartoffels-prefabs",
- "kartoffels-tui",
+ "kartoffels-ui",
  "kartoffels-world",
+ "kartoffels-world-ui",
  "kartoffels-worlds",
  "ratatui",
  "termwiz",
@@ -1963,13 +1940,13 @@ dependencies = [
  "jiff",
  "jiff-sqlx",
  "kartoffels-auth",
- "kartoffels-board",
  "kartoffels-cpu",
  "kartoffels-database",
  "kartoffels-prefabs",
- "kartoffels-tui",
+ "kartoffels-ui",
  "kartoffels-utils",
  "kartoffels-world",
+ "kartoffels-world-ui",
  "kartoffels-worlds",
  "rand 0.8.5",
  "rand_chacha 0.3.1",
@@ -1990,7 +1967,7 @@ dependencies = [
  "kartoffels-auth",
  "kartoffels-database",
  "kartoffels-match",
- "kartoffels-tui",
+ "kartoffels-ui",
  "kartoffels-world",
  "ratatui",
  "termwiz",
@@ -2013,9 +1990,9 @@ dependencies = [
  "anyhow",
  "glam",
  "kartoffels-auth",
- "kartoffels-board",
- "kartoffels-tui",
+ "kartoffels-ui",
  "kartoffels-world",
+ "kartoffels-world-ui",
  "kartoffels-worlds",
  "ratatui",
  "termwiz",
@@ -2042,8 +2019,8 @@ dependencies = [
  "kartoffels-database",
  "kartoffels-matches",
  "kartoffels-sandbox",
- "kartoffels-tui",
  "kartoffels-tutorial",
+ "kartoffels-ui",
  "kartoffels-utils",
  "kartoffels-world",
  "kartoffels-worlds",
@@ -2082,7 +2059,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "kartoffels-tui"
+name = "kartoffels-tutorial"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "glam",
+ "kartoffels-auth",
+ "kartoffels-prefabs",
+ "kartoffels-ui",
+ "kartoffels-world",
+ "kartoffels-world-ui",
+ "kartoffels-worlds",
+ "rand_chacha 0.3.1",
+ "ratatui",
+ "termwiz",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "kartoffels-ui"
 version = "0.7.0"
 dependencies = [
  "anyhow",
@@ -2091,25 +2087,6 @@ dependencies = [
  "indoc",
  "itertools 0.14.0",
  "kartoffels-world",
- "ratatui",
- "termwiz",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "kartoffels-tutorial"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "glam",
- "kartoffels-auth",
- "kartoffels-board",
- "kartoffels-prefabs",
- "kartoffels-tui",
- "kartoffels-world",
- "kartoffels-worlds",
- "rand_chacha 0.3.1",
  "ratatui",
  "termwiz",
  "tokio",
@@ -2158,6 +2135,29 @@ dependencies = [
  "test-case",
  "tokio",
  "tokio-stream",
+ "tracing",
+]
+
+[[package]]
+name = "kartoffels-world-ui"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "futures-util",
+ "glam",
+ "kartoffels-auth",
+ "kartoffels-cpu",
+ "kartoffels-prefabs",
+ "kartoffels-ui",
+ "kartoffels-world",
+ "kartoffels-worlds",
+ "ordinal",
+ "rand 0.8.5",
+ "rand_chacha 0.3.1",
+ "ratatui",
+ "termwiz",
+ "tokio",
  "tracing",
 ]
 

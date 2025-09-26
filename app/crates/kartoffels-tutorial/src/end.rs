@@ -1,5 +1,5 @@
 use anyhow::Result;
-use kartoffels_tui::{Clear, Fade, Frame, Msg, MsgBtn, MsgLine, theme};
+use kartoffels_ui::{Clear, Fade, Frame, Msg, MsgBtn, MsgLine, theme};
 use ratatui::style::Stylize;
 use std::sync::LazyLock;
 

@@ -1,6 +1,6 @@
-mod ui;
+pub mod ui;
 
-pub use self::ui::*;
+use anyhow::{Context, Result};
 use jiff::SignedDuration;
 use kartoffels_database::Database;
 use kartoffels_match::{Match, MatchMode, MatchTheme};
@@ -8,23 +8,33 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 pub struct Matches {
-    entries: Arc<Vec<Match>>,
+    matches: Arc<Vec<Match>>,
 }
 
 impl Matches {
     pub fn new(db: Database) -> Self {
-        let mut entries = Vec::new();
+        let mut matches = Vec::new();
         let mut jitter = SignedDuration::ZERO;
 
         for mode in MatchMode::all() {
             for theme in MatchTheme::all() {
-                entries.push(Match::new(db.clone(), mode, theme, jitter));
+                matches.push(Match::new(db.clone(), mode, theme, jitter));
                 jitter += SignedDuration::new(60, 0);
             }
         }
 
         Self {
-            entries: Arc::new(entries),
+            matches: Arc::new(matches),
         }
+    }
+
+    pub async fn ping(&self) -> Result<()> {
+        for mat in self.matches.iter() {
+            mat.ping().await.with_context(|| {
+                format!("couldn't ping match `{:?}`", mat.id())
+            })?;
+        }
+
+        Ok(())
     }
 }

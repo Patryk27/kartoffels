@@ -2,12 +2,11 @@ mod db;
 mod id;
 mod mode;
 mod theme;
-mod ui;
+pub mod ui;
 
 pub use self::id::*;
 pub use self::mode::*;
 pub use self::theme::*;
-pub use self::ui::*;
 use anyhow::{Context, Result, anyhow};
 use derivative::Derivative;
 use jiff::{RoundMode, SignedDuration, Timestamp, TimestampRound, Unit};
@@ -108,6 +107,11 @@ impl Match {
     }
 
     #[instrument(skip_all)]
+    pub async fn ping(&self) -> Result<()> {
+        self.send(|tx| Msg::Ping { tx }).await?
+    }
+
+    #[instrument(skip_all)]
     pub async fn submit(
         &self,
         session: &Session,
@@ -159,7 +163,7 @@ struct Actor {
     jitter: SignedDuration,
     shared: watch::Sender<Shared>,
     id: Option<MatchId>,
-    advance: Pin<Box<Sleep>>,
+    step: Pin<Box<Sleep>>,
 }
 
 impl Actor {
@@ -170,17 +174,19 @@ impl Actor {
         jitter: SignedDuration,
         shared: watch::Sender<Shared>,
     ) -> Self {
+        let step = time::sleep_until(shared.borrow().next_round_at);
+
         Self {
             db,
             jitter,
             shared,
             id: None,
-            advance: Box::pin(time::sleep_until(Instant::now())), // TODO
+            step: Box::pin(step),
         }
     }
 
     async fn main(mut self, mut rx: mpsc::Receiver<(Span, Msg)>) -> Result<()> {
-        self.resume().await?;
+        self.boot().await?;
 
         info!("ready");
 
@@ -192,41 +198,64 @@ impl Actor {
                     self.handle(msg).instrument(span).await;
                 }
 
-                _ = &mut self.advance => {
-                    self.advance().await?;
+                _ = &mut self.step => {
+                    self.step().await?;
                 }
             }
         }
     }
 
-    async fn resume(&mut self) -> Result<()> {
-        debug!("checking if there's a match to resume");
+    async fn boot(&mut self) -> Result<()> {
+        debug!("booting");
 
         let mut tx = self.db.begin().await?;
         let (mode, theme) = self.shared.borrow().id();
 
-        let Some((id, _seed)) =
+        if let Some((id, _seed)) =
             db::find_active_match(&mut tx, mode, theme).await?
-        else {
-            return Ok(());
-        };
+        {
+            self.boot_resume(id).await?;
+        } else {
+            self.boot_init().await?;
+        }
 
-        // ---
-        // TODO
+        Ok(())
+    }
 
-        info!(?id, "match resumed");
+    // TODO
+    async fn boot_resume(&mut self, id: MatchId) -> Result<()> {
+        info!(?id, "resuming match");
 
         self.id = Some(id);
 
         Ok(())
     }
 
+    async fn boot_init(&mut self) -> Result<()> {
+        self.step().await?;
+
+        Ok(())
+    }
+
     async fn handle(&mut self, msg: Msg) {
         match msg {
+            Msg::Ping { tx } => {
+                _ = tx.send(self.handle_ping().await);
+            }
+
             Msg::Submit { tx, owner, src } => {
                 _ = tx.send(self.handle_submit(owner, src).await);
             }
         }
+    }
+
+    async fn handle_ping(&self) -> Result<()> {
+        { self.shared.borrow().world.clone() }
+            .ping()
+            .await
+            .context("couldn't ping world")?;
+
+        Ok(())
     }
 
     async fn handle_submit(
@@ -266,21 +295,30 @@ impl Actor {
     }
 
     #[instrument(skip_all)]
-    async fn advance(&mut self) -> Result<()> {
-        info!("advancing to the next round");
+    async fn step(&mut self) -> Result<()> {
+        if self.id.is_some() {
+            info!("advancing match");
+        } else {
+            info!("initializing match");
+        }
 
         let mut tx = self.db.begin().await?;
 
-        if let Some(id) = self.id.take() {
-            // TODO
-            let _bots = db::finish_match(&mut tx, id).await?;
+        // TODO
+        let _carried_bots = if let Some(id) = self.id.take() {
+            info!(?id, "finishing ongoing match");
 
-            info!(?id, "finished");
-        }
+            Some(db::finish_match(&mut tx, id).await?)
+        } else {
+            // TODO add robertos
+            todo!()
+        };
 
         let (mode, theme) = self.shared.borrow().id();
         let id: MatchId = rand::thread_rng().r#gen();
         let seed: MatchSeed = rand::thread_rng().r#gen(); // TODO newtype
+
+        info!(?id, "starting new match");
 
         db::start_match(&mut tx, id, mode, theme, &seed).await?;
 
@@ -305,7 +343,7 @@ impl Actor {
         });
 
         self.id = Some(id);
-        self.advance = Box::pin(time::sleep_until(next_round_at));
+        self.step = Box::pin(time::sleep_until(next_round_at));
 
         info!(?id, "next round started");
 
@@ -335,6 +373,11 @@ impl Actor {
 #[derive(Derivative)]
 #[derivative(Debug)]
 enum Msg {
+    Ping {
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<Result<()>>,
+    },
+
     Submit {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<BotId>>,

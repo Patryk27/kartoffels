@@ -1,8 +1,8 @@
 use crate::ThemeDef;
 use anyhow::Result;
-use kartoffels_board::{HelpMsg, HelpMsgEvent, ViewConfig, ViewCtrl, utils};
-use kartoffels_tui::Msg;
+use kartoffels_ui::Msg;
 use kartoffels_world::prelude as w;
+use kartoffels_world_ui::{HelpMsg, HelpMsgEvent, ViewConfig, ViewCtrl, utils};
 use kartoffels_worlds::Worlds;
 use std::future;
 use std::sync::LazyLock;

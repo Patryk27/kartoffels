@@ -1,7 +1,7 @@
 use crate::{CHALLENGES, Challenge};
 use anyhow::Result;
 use kartoffels_auth::Session;
-use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
+use kartoffels_ui::{Fade, Frame, Ui, UiWidget};
 use kartoffels_worlds::Worlds;
 use ratatui::layout::Size;
 use ratatui::widgets::{Paragraph, Wrap};
@@ -21,7 +21,7 @@ pub async fn run(
 
         match main(frame, parent, fade_in).await? {
             Event::Play(challenge) => {
-                kartoffels_board::run(session, frame, |view| {
+                kartoffels_world_ui::run(session, frame, |view| {
                     (challenge.run)(worlds, view)
                 })
                 .await?;

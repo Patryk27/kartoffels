@@ -35,7 +35,7 @@ pub async fn draw(
     #[cfg(not(feature = "testing"))]
     {
         use anyhow::Error;
-        use kartoffels_tui::theme;
+        use kartoffels_ui::theme;
         use tokio::{time, try_join};
 
         let mut rx = rx;

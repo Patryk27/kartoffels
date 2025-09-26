@@ -4,7 +4,7 @@ mod joined;
 use self::idle::*;
 use self::joined::*;
 use crate::{Event, View};
-use kartoffels_tui::Ui;
+use kartoffels_ui::Ui;
 
 #[derive(Debug)]
 pub struct SidePanel;

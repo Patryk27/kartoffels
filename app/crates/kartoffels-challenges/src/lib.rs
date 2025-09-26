@@ -1,12 +1,11 @@
 mod acyclic_maze;
 mod diamond_heist;
 mod personal_roomba;
-mod ui;
+pub mod ui;
 
-pub use self::ui::*;
 use anyhow::Result;
 use futures::future::BoxFuture;
-use kartoffels_board::{ViewConfig, ViewCtrl};
+use kartoffels_world_ui::{ViewConfig, ViewCtrl};
 use kartoffels_worlds::Worlds;
 use termwiz::input::KeyCode;
 

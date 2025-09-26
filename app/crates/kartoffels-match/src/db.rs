@@ -8,7 +8,7 @@ use sqlx::SqliteTransaction;
 use sqlx::prelude::FromRow;
 
 #[derive(Clone, Debug, FromRow)]
-pub struct BotToRequeue {
+pub struct CarriedBot {
     pub id: BotId,
     pub src: Vec<u8>,
 }
@@ -158,7 +158,7 @@ pub async fn start_match(
 pub async fn finish_match(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
-) -> Result<Vec<BotToRequeue>> {
+) -> Result<Vec<CarriedBot>> {
     sqlx::query(
         "update match
             set finished_at = ?

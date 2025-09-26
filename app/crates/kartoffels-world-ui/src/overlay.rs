@@ -1,10 +1,10 @@
 use crate::{Event, Mode, View};
-use kartoffels_tui::{FromMarkdown, Ui, theme};
+use kartoffels_ui::{FromMarkdown, Ui, theme};
 use ratatui::style::Stylize;
 use ratatui::text::Line;
 
 #[cfg(feature = "testing")]
-use kartoffels_tui::UiWidget;
+use kartoffels_ui::UiWidget;
 
 #[cfg(feature = "testing")]
 use kartoffels_world::prelude as w;

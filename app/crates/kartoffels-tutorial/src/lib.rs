@@ -3,7 +3,7 @@ mod end;
 
 use anyhow::Result;
 use kartoffels_auth::Session;
-use kartoffels_tui::Frame;
+use kartoffels_ui::Frame;
 use kartoffels_worlds::Worlds;
 use tracing::debug;
 
@@ -14,9 +14,10 @@ pub async fn run(
 ) -> Result<()> {
     debug!("run()");
 
-    let finished =
-        kartoffels_board::run(session, frame, |view| ctrl::run(worlds, view))
-            .await?;
+    let finished = kartoffels_world_ui::run(session, frame, |view| {
+        ctrl::run(worlds, view)
+    })
+    .await?;
 
     if finished.unwrap_or(false) {
         end::run(frame).await?;

@@ -1,5 +1,5 @@
 use crate::{Event as ParentEvent, Modal};
-use kartoffels_tui::{Button, Ui, UiWidget, theme};
+use kartoffels_ui::{Button, Ui, UiWidget, theme};
 use kartoffels_world::prelude as w;
 use ratatui::layout::{Constraint, Layout, Size};
 use ratatui::style::Stylize;

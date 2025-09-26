@@ -1,16 +1,23 @@
 [package]
-name = "kartoffels-tui"
+name = "kartoffels-world-ui"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-bytes.workspace = true
+base64.workspace = true
+futures-util.workspace = true
 glam.workspace = true
-indoc.workspace = true
-itertools.workspace = true
+kartoffels-auth.workspace = true
+kartoffels-cpu.workspace = true
+kartoffels-prefabs.workspace = true
+kartoffels-ui.workspace = true
 kartoffels-world.workspace = true
+kartoffels-worlds.workspace = true
+ordinal.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
 ratatui.workspace = true
 termwiz.workspace = true
 tokio.workspace = true

@@ -4,22 +4,22 @@ resolver = "2"
 members = [
     "crates/kartoffel",
     "crates/kartoffels-auth",
-    "crates/kartoffels-board",
     "crates/kartoffels-challenges",
     "crates/kartoffels-config",
     "crates/kartoffels-cpu",
     "crates/kartoffels-cpu-tests",
     "crates/kartoffels-database",
-    "crates/kartoffels-tui",
     "crates/kartoffels-match",
     "crates/kartoffels-matches",
     "crates/kartoffels-prefabs",
     "crates/kartoffels-sandbox",
     "crates/kartoffels-server",
     "crates/kartoffels-toolbox",
+    "crates/kartoffels-ui",
     "crates/kartoffels-tutorial",
     "crates/kartoffels-utils",
     "crates/kartoffels-world",
+    "crates/kartoffels-world-ui",
     "crates/kartoffels-worlds",
 ]
 
@@ -81,22 +81,22 @@ uuid = { version = "1.16.0", features = ["v4"] }
 
 kartoffel = { path = "./crates/kartoffel" }
 kartoffels-auth = { path = "./crates/kartoffels-auth" }
-kartoffels-board = { path = "./crates/kartoffels-board" }
 kartoffels-challenges = { path = "./crates/kartoffels-challenges" }
 kartoffels-config = { path = "./crates/kartoffels-config" }
 kartoffels-cpu = { path = "./crates/kartoffels-cpu" }
 kartoffels-cpu-tests = { path = "./crates/kartoffels-cpu-tests" }
 kartoffels-database = { path = "./crates/kartoffels-database" }
-kartoffels-tui = { path = "./crates/kartoffels-tui" }
 kartoffels-match = { path = "./crates/kartoffels-match" }
 kartoffels-matches = { path = "./crates/kartoffels-matches" }
 kartoffels-prefabs = { path = "./crates/kartoffels-prefabs" }
 kartoffels-sandbox = { path = "./crates/kartoffels-sandbox" }
 kartoffels-server = { path = "./crates/kartoffels-server" }
 kartoffels-toolbox = { path = "./crates/kartoffels-toolbox" }
+kartoffels-ui = { path = "./crates/kartoffels-ui" }
 kartoffels-tutorial = { path = "./crates/kartoffels-tutorial" }
 kartoffels-utils = { path = "./crates/kartoffels-utils" }
 kartoffels-world = { path = "./crates/kartoffels-world" }
+kartoffels-world-ui = { path = "./crates/kartoffels-world-ui" }
 kartoffels-worlds = { path = "./crates/kartoffels-worlds" }
 
 [workspace.lints.clippy]
@@ -121,10 +121,10 @@ base64.workspace = true
 flate2.workspace = true
 futures-util.workspace = true
 kartoffels-auth.workspace = true
-kartoffels-board = { workspace = true, features = ["testing"] }
+kartoffels-world-ui = { workspace = true, features = ["testing"] }
 kartoffels-prefabs.workspace = true
 kartoffels-server = { workspace = true, features = ["testing"] }
-kartoffels-tui = { workspace = true, features = ["testing"] }
+kartoffels-ui = { workspace = true, features = ["testing"] }
 kartoffels-utils.workspace = true
 kartoffels-world.workspace = true
 kartoffels-worlds = { workspace = true, features = ["testing"] }

@@ -1,6 +1,6 @@
 use super::{Event, Focus};
 use kartoffels_prefabs::{DUMMY, ROBERTO};
-use kartoffels_tui::Ui;
+use kartoffels_ui::Ui;
 use termwiz::input::KeyCode;
 
 #[derive(Clone, Copy, Debug)]

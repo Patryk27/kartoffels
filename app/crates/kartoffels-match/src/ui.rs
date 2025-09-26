@@ -2,8 +2,8 @@ use crate::Match;
 use anyhow::Result;
 use futures::future::BoxFuture;
 use kartoffels_auth::Session;
-use kartoffels_board::ViewCtrl;
-use kartoffels_tui::Frame;
+use kartoffels_ui::Frame;
+use kartoffels_world_ui::ViewCtrl;
 use ratatui::layout::Size;
 use std::future::pending;
 use termwiz::input::KeyCode;
@@ -16,7 +16,7 @@ pub async fn run(
 ) -> Result<()> {
     debug!(id=?mat.id(), "run()");
 
-    kartoffels_board::run(session, frame, |view| main(mat, view)).await?;
+    kartoffels_world_ui::run(session, frame, |view| main(mat, view)).await?;
 
     Ok(())
 }

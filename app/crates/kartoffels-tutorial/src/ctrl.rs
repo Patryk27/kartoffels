@@ -4,7 +4,7 @@ mod steps;
 use self::step::*;
 use self::steps::*;
 use anyhow::Result;
-use kartoffels_board::ViewCtrl;
+use kartoffels_world_ui::ViewCtrl;
 use kartoffels_worlds::Worlds;
 
 pub async fn run(worlds: &Worlds, view: ViewCtrl) -> Result<bool> {

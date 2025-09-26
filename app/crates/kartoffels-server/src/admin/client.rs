@@ -4,7 +4,7 @@ use crate::System;
 use anyhow::{Context, Error, Result, anyhow};
 use clap::Parser;
 use kartoffels_auth::{Session as AuthSession, UserPublicKey};
-use kartoffels_tui::ErrorExt;
+use kartoffels_ui::ErrorExt;
 use russh::keys::PublicKey;
 use russh::server::{Auth, Handler, Msg, Session};
 use russh::{Channel, ChannelId, CryptoVec, Pty};

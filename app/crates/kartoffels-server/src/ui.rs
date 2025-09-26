@@ -8,7 +8,7 @@ use anyhow::Result;
 use futures_util::FutureExt;
 use kartoffels_auth::{Session, UserPublicKey};
 use kartoffels_matches::Matches;
-use kartoffels_tui::{Abort, Frame};
+use kartoffels_ui::{Abort, Frame};
 use kartoffels_worlds::Worlds;
 use std::panic::AssertUnwindSafe;
 use std::pin::pin;

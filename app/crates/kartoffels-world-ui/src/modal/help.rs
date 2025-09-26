@@ -1,4 +1,4 @@
-use kartoffels_tui::{Msg, MsgBtn, MsgLine};
+use kartoffels_ui::{Msg, MsgBtn, MsgLine};
 use termwiz::input::KeyCode;
 
 pub type HelpMsg = Msg<HelpMsgEvent>;

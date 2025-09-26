@@ -6,7 +6,7 @@ pub use self::bot_count::*;
 pub use self::bot_position::*;
 pub use self::bot_source::*;
 use super::{Event as ParentEvent, UploadBotRequest};
-use kartoffels_tui::Ui;
+use kartoffels_ui::Ui;
 use ratatui::layout::Size;
 use termwiz::input::KeyCode;
 

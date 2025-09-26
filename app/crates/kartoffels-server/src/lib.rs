@@ -18,8 +18,9 @@ use russh::keys::PrivateKey;
 use std::env;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::time::Duration;
 use tokio::net::TcpListener;
-use tokio::{select, signal, try_join};
+use tokio::{select, signal, time, try_join};
 use tokio_util::sync::CancellationToken;
 use tracing::{error, info, warn};
 use tracing_subscriber::fmt;
@@ -113,14 +114,13 @@ impl Cmd {
             .parse()?;
 
         let result = {
-            let admin =
-                self.admin(system.clone(), shutdown.clone(), key.clone());
-
-            let http = self.http(system.clone(), shutdown.clone());
-            let ssh = self.ssh(system, shutdown.clone(), key.clone());
+            let admin = self.admin(&system, &shutdown, &key);
+            let http = self.http(&system, &shutdown);
+            let ssh = self.ssh(&system, &shutdown, &key);
+            let watchdog = self.watchdog(&system, &shutdown);
             let terminate = self.terminate(&shutdown);
 
-            try_join!(admin, http, ssh, terminate)
+            try_join!(admin, http, ssh, watchdog, terminate)
         };
 
         match result {
@@ -141,9 +141,9 @@ impl Cmd {
 
     async fn admin(
         &self,
-        system: System,
-        shutdown: CancellationToken,
-        key: PrivateKey,
+        system: &System,
+        shutdown: &CancellationToken,
+        key: &PrivateKey,
     ) -> Result<()> {
         let Some(addr) = self.admin else {
             return Ok(());
@@ -151,13 +151,14 @@ impl Cmd {
 
         let socket = TcpListener::bind(addr).await?;
 
-        admin::start(socket, system, shutdown, key).await
+        admin::start(socket, system.clone(), shutdown.clone(), key.clone())
+            .await
     }
 
     async fn http(
         &self,
-        system: System,
-        shutdown: CancellationToken,
+        system: &System,
+        shutdown: &CancellationToken,
     ) -> Result<()> {
         let Some(addr) = self.http else {
             return Ok(());
@@ -165,14 +166,14 @@ impl Cmd {
 
         let socket = TcpListener::bind(addr).await?;
 
-        http::start(socket, system, shutdown).await
+        http::start(socket, system.clone(), shutdown.clone()).await
     }
 
     async fn ssh(
         &self,
-        system: System,
-        shutdown: CancellationToken,
-        key: PrivateKey,
+        system: &System,
+        shutdown: &CancellationToken,
+        key: &PrivateKey,
     ) -> Result<()> {
         let Some(addr) = self.ssh else {
             return Ok(());
@@ -180,7 +181,44 @@ impl Cmd {
 
         let socket = TcpListener::bind(addr).await?;
 
-        ssh::start(socket, system, shutdown, key).await
+        ssh::start(socket, system.clone(), shutdown.clone(), key.clone()).await
+    }
+
+    async fn watchdog(
+        &self,
+        system: &System,
+        shutdown: &CancellationToken,
+    ) -> Result<()> {
+        let watchdog = async {
+            time::sleep(Duration::from_secs(1)).await;
+            time::timeout(Duration::from_secs(1), system.ping()).await??;
+
+            // ---
+
+            loop {
+                let result =
+                    time::timeout(Duration::from_secs(1), system.ping()).await;
+
+                match result {
+                    Ok(Ok(_)) => {
+                        //
+                    }
+                    Ok(Err(err)) => {
+                        error!(?err, "ping failed");
+                    }
+                    Err(err) => {
+                        error!(?err, "ping failed");
+                    }
+                }
+
+                time::sleep(Duration::from_secs(10)).await;
+            }
+        };
+
+        shutdown
+            .run_until_cancelled(watchdog)
+            .await
+            .unwrap_or(Ok(()))
     }
 
     async fn terminate(&self, shutdown: &CancellationToken) -> Result<()> {

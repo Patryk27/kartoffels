@@ -2,7 +2,7 @@ use crate::Matches;
 use anyhow::Result;
 use kartoffels_auth::Session;
 use kartoffels_match::{Match as MatchHandle, MatchMode, MatchTheme};
-use kartoffels_tui::{Fade, Frame, Ui, UiWidget};
+use kartoffels_ui::{Fade, Frame, Ui, UiWidget};
 use ratatui::layout::Size;
 use std::time::Instant;
 use termwiz::input::KeyCode;
@@ -25,7 +25,7 @@ pub async fn run(
             }
 
             TopEvent::Visit(mat) => {
-                kartoffels_match::run(session, frame, mat).await?;
+                kartoffels_match::ui::run(session, frame, mat).await?;
 
                 fade_in = true;
             }
@@ -154,7 +154,7 @@ struct Match {
 impl Match {
     fn new(matches: &Matches) -> Vec<Self> {
         matches
-            .entries
+            .matches
             .iter()
             .map(|mat| Self {
                 handle: mat.clone(),

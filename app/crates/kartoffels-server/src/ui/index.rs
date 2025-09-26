@@ -8,7 +8,7 @@ use self::menu::*;
 use anyhow::Result;
 use kartoffels_auth::Session;
 use kartoffels_matches::Matches;
-use kartoffels_tui::{Fade, Frame, UiWidget};
+use kartoffels_ui::{Fade, Frame, UiWidget};
 use kartoffels_worlds::Worlds;
 use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
@@ -27,14 +27,14 @@ pub async fn run(
 
         match main(frame, parent, fade_in).await? {
             Event::Matches => {
-                kartoffels_matches::run(matches, session, frame, parent)
+                kartoffels_matches::ui::run(matches, session, frame, parent)
                     .await?;
 
                 fade_in = false;
             }
 
             Event::Challenges => {
-                kartoffels_challenges::run(worlds, session, frame, parent)
+                kartoffels_challenges::ui::run(worlds, session, frame, parent)
                     .await?;
 
                 fade_in = false;
