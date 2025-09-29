@@ -29,7 +29,7 @@ impl Clock {
 
     pub fn manual() -> Self {
         Self::Manual {
-            now: "20180101T120000[UTC]".parse().unwrap(),
+            now: "20180101T120000Z[UTC]".parse().unwrap(),
         }
     }
 

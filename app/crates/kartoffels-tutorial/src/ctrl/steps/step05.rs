@@ -40,7 +40,7 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<bool> {
     }
 
     ctxt.view.set_help(Some(&HELP)).await?;
-    ctxt.events.next_born_bot().await?;
+    ctxt.events.next_deployed_bot().await?;
     ctxt.sync().await?;
     ctxt.view.set_help(None).await?;
     ctxt.view.pause().await?;

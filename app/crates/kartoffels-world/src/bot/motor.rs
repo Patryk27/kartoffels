@@ -1,4 +1,4 @@
-use super::AliveBotBody;
+use super::BotBody;
 use crate::{Event, RelDir, TileKind, World};
 use kartoffel as api;
 
@@ -8,7 +8,7 @@ pub struct BotMotor {
 }
 
 impl BotMotor {
-    pub(super) fn tick(bot: &mut AliveBotBody) {
+    pub(super) fn tick(bot: &mut BotBody) {
         if bot.motor.cooldown == 1 {
             bot.irq.raise(api::IRQ_MOTOR_IDLE, [0x00, 0x00, 0x00]);
         }
@@ -16,7 +16,7 @@ impl BotMotor {
         bot.motor.cooldown = bot.motor.cooldown.saturating_sub(1);
     }
 
-    pub(super) fn load(bot: &AliveBotBody, addr: u32) -> Result<u32, ()> {
+    pub(super) fn load(bot: &BotBody, addr: u32) -> Result<u32, ()> {
         match addr {
             api::MOTOR_MEM => Ok((bot.motor.cooldown == 0) as u32),
             _ => Err(()),
@@ -24,7 +24,7 @@ impl BotMotor {
     }
 
     pub(super) fn store(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         world: &mut World,
         addr: u32,
         val: u32,
@@ -51,7 +51,7 @@ impl BotMotor {
         }
     }
 
-    fn do_move(bot: &mut AliveBotBody, world: &mut World, dir: RelDir) {
+    fn do_move(bot: &mut BotBody, world: &mut World, dir: RelDir) {
         if bot.motor.cooldown > 0 {
             return;
         }
@@ -65,11 +65,11 @@ impl BotMotor {
                 match world.map.get(at).kind {
                     TileKind::VOID => {
                         ok = true;
-                        bot.pos = AliveBotBody::FELL_INTO_VOID;
+                        bot.pos = BotBody::FELL_INTO_VOID;
                     }
 
                     TileKind::FLOOR => {
-                        if world.bots.alive.lookup_at(at).is_none()
+                        if world.bots.lookup_at(at).is_none()
                             && world.objects.lookup_at(at).is_none()
                         {
                             ok = true;
@@ -123,7 +123,7 @@ impl BotMotor {
             let a2 = if ok {
                 let at = bot.pos + bot.dir;
 
-                if world.bots.alive.lookup_at(at).is_some() {
+                if world.bots.lookup_at(at).is_some() {
                     b'@'
                 } else if let Some((_, obj)) = world.objects.get_at(at) {
                     obj.kind
@@ -148,7 +148,7 @@ impl BotMotor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{AbsDir, AliveBot, Map, Object, ObjectId, ObjectKind};
+    use crate::{AbsDir, Bot, Map, Object, ObjectId, ObjectKind};
     use glam::{IVec2, ivec2, uvec2};
     use test_case::test_case;
 
@@ -218,7 +218,7 @@ mod tests {
     #[test_case(TEST_TURN_RIGHT)]
     #[test_case(TEST_BLOCKED)]
     fn smoke(case: TestCase) {
-        let mut bot = AliveBot::default();
+        let mut bot = Bot::default();
         let mut world = World::default();
 
         bot.pos = case.pos;

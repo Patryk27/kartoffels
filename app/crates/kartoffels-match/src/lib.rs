@@ -14,7 +14,7 @@ use kartoffels_auth::{Session, UserId};
 use kartoffels_cpu::Firmware;
 use kartoffels_database::Database;
 use kartoffels_prefabs as prefabs;
-use kartoffels_world::prelude::{self as w, BotId, CreateBotRequest};
+use kartoffels_world::prelude::{self as w, BotId, CreateBot};
 use kartoffels_worlds::World;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -55,8 +55,6 @@ impl Match {
                 policy: w::Policy {
                     allow_breakpoints: false,
                     auto_respawn: false,
-                    max_alive_bots: 128,
-                    max_queued_bots: 128,
                 },
                 seed: None,
             });
@@ -371,7 +369,7 @@ impl Actor {
             };
 
             // TODO this generates a new bot id
-            world.create_bot(CreateBotRequest::new(src)).await?;
+            world.create_bot(CreateBot::new(src)).await?;
         }
 
         Ok(())

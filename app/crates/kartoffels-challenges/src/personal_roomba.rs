@@ -101,8 +101,6 @@ async fn init(
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: false,
-                max_alive_bots: 1,
-                max_queued_bots: 1,
             },
             ..worlds.config()
         })
@@ -173,7 +171,7 @@ async fn watch(
 
     loop {
         match events.next().await?.event {
-            w::Event::BotDied { .. } => {
+            w::Event::BotKilled { .. } => {
                 return Ok(ControlFlow::Continue(()));
             }
 

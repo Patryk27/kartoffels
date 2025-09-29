@@ -1,12 +1,12 @@
-use crate::{AliveBotBody, Event, World};
+use crate::{BotBody, Event, World};
 use kartoffels_cpu::TickError;
 
 pub fn tick(world: &mut World) {
     let mut idx = 0;
-    let len = world.bots.alive.len();
+    let cap = world.bots.capacity();
 
-    while idx < len {
-        let Some(mut bot) = world.bots.alive.begin(idx) else {
+    while idx < cap {
+        let Some(mut bot) = world.bots.begin(idx) else {
             idx += 1;
             continue;
         };
@@ -22,7 +22,7 @@ pub fn tick(world: &mut World) {
 
             match bot.tick(world) {
                 Ok(()) => {
-                    if bot.pos == AliveBotBody::FELL_INTO_VOID {
+                    if bot.pos == BotBody::FELL_INTO_VOID {
                         world.kill_bot(bot, "fell into the void".into(), None);
                         break None;
                     } else {
@@ -51,7 +51,7 @@ pub fn tick(world: &mut World) {
             };
         };
 
-        world.bots.alive.commit(idx, id, pos, bot);
+        world.bots.commit(idx, id, pos, bot);
         idx += 1;
     }
 }

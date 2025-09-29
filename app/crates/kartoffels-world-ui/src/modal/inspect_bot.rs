@@ -49,30 +49,26 @@ impl InspectBotModal {
     }
 
     fn render_body(&self, ui: &mut Ui<Event>, world: &w::Snapshot) {
-        let events = world.bots.get(self.id).map(|bot| match bot {
-            w::BotSnapshot::Alive(bot) => &bot.events,
-            w::BotSnapshot::Dead(bot) => &bot.events,
-            w::BotSnapshot::Queued(bot) => &bot.events,
-        });
+        let rows = world
+            .bots
+            .get(self.id)
+            .map(|bot| &bot.events)
+            .into_iter()
+            .flat_map(|event| event.iter())
+            .map(|event| {
+                let date = event
+                    .at
+                    .in_tz("UTC")
+                    .unwrap()
+                    .strftime(theme::DATETIME_FORMAT)
+                    .to_string()
+                    .fg(theme::GRAY);
 
-        let rows =
-            events
-                .into_iter()
-                .flat_map(|event| event.iter())
-                .map(|event| {
-                    let date = event
-                        .at
-                        .in_tz("UTC")
-                        .unwrap()
-                        .strftime(theme::DATETIME_FORMAT)
-                        .to_string()
-                        .fg(theme::GRAY);
-
-                    Row::new(vec![
-                        Cell::new(date),
-                        Cell::new(event.msg.to_string()),
-                    ])
-                });
+                Row::new(vec![
+                    Cell::new(date),
+                    Cell::new(event.msg.to_string()),
+                ])
+            });
 
         let widths = vec![
             Constraint::Length(theme::DATETIME_LENGTH),

@@ -74,7 +74,7 @@ impl Handle {
         self.send(|tx| Msg::SetPolicy { policy, tx }).await
     }
 
-    pub async fn create_bot(&self, req: CreateBotRequest) -> Result<BotId> {
+    pub async fn create_bot(&self, req: CreateBot) -> Result<BotId> {
         self.send(|tx| Msg::CreateBot { req, tx }).await?
     }
 
@@ -207,7 +207,7 @@ pub enum Msg {
     },
 
     CreateBot {
-        req: CreateBotRequest,
+        req: CreateBot,
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<BotId>>,
     },
@@ -264,37 +264,37 @@ pub enum Msg {
 }
 
 #[derive(Debug)]
-pub struct CreateBotRequest {
-    pub src: Firmware,
+pub struct CreateBot {
+    pub fw: Firmware,
+    pub id: Option<BotId>,
     pub pos: Option<IVec2>,
     pub dir: Option<AbsDir>,
-    pub instant: bool,
     pub oneshot: bool,
 }
 
-impl CreateBotRequest {
-    pub fn new(src: impl Into<Firmware>) -> Self {
+impl CreateBot {
+    pub fn new(fw: impl Into<Firmware>) -> Self {
         Self {
-            src: src.into(),
+            fw: fw.into(),
+            id: None,
             pos: None,
             dir: None,
-            instant: false,
             oneshot: false,
         }
     }
 
-    pub fn at(mut self, pos: impl Into<Option<IVec2>>) -> Self {
+    pub fn with_id(mut self, id: impl Into<Option<BotId>>) -> Self {
+        self.id = id.into();
+        self
+    }
+
+    pub fn with_pos(mut self, pos: impl Into<Option<IVec2>>) -> Self {
         self.pos = pos.into();
         self
     }
 
-    pub fn facing(mut self, dir: impl Into<Option<AbsDir>>) -> Self {
+    pub fn with_dir(mut self, dir: impl Into<Option<AbsDir>>) -> Self {
         self.dir = dir.into();
-        self
-    }
-
-    pub fn instant(mut self) -> Self {
-        self.instant = true;
         self
     }
 

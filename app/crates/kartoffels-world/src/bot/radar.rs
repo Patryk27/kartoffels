@@ -1,11 +1,14 @@
-use super::AliveBotBody;
+use super::BotBody;
 use crate::{TileKind, World};
+use derivative::Derivative;
 use glam::{IVec2, IVec3, ivec2};
 use kartoffel as api;
 use std::ops::RangeInclusive;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Derivative)]
+#[derivative(Debug)]
 pub struct BotRadar {
+    #[derivative(Debug = "ignore")]
     memory: Vec<u32>,
     cooldown: u32,
 }
@@ -21,7 +24,7 @@ impl BotRadar {
     const COOLDOWN_OPT_IDS: u32 = 8_000;
     const COOLDOWN_OPT_DIRS: u32 = 8_000;
 
-    pub(super) fn tick(bot: &mut AliveBotBody) {
+    pub(super) fn tick(bot: &mut BotBody) {
         if bot.radar.cooldown == 1 {
             bot.irq.raise(api::IRQ_RADAR_IDLE, [0x00, 0x00, 0x00]);
         }
@@ -29,7 +32,7 @@ impl BotRadar {
         bot.radar.cooldown = bot.radar.cooldown.saturating_sub(1);
     }
 
-    pub(super) fn load(bot: &AliveBotBody, addr: u32) -> Result<u32, ()> {
+    pub(super) fn load(bot: &BotBody, addr: u32) -> Result<u32, ()> {
         match addr {
             api::RADAR_MEM => Ok((bot.radar.cooldown == 0) as u32),
 
@@ -46,7 +49,7 @@ impl BotRadar {
     }
 
     pub(super) fn store(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         world: &mut World,
         addr: u32,
         val: u32,
@@ -65,7 +68,7 @@ impl BotRadar {
     }
 
     fn do_scan(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         world: &mut World,
         range: BotRadarRange,
         opts: BotRadarOpts,
@@ -90,11 +93,11 @@ impl BotRadar {
 
     fn scan_one(world: &World, opts: BotRadarOpts, pos: IVec2) -> [u32; 3] {
         if opts.bots
-            && let Some(id) = world.bots.alive.lookup_at(pos)
+            && let Some(id) = world.bots.lookup_at(pos)
         {
             let z0 = {
                 let dir = if opts.dirs
-                    && let Some(bot) = world.bots.alive.get(id)
+                    && let Some(bot) = world.bots.get(id)
                 {
                     bot.dir.as_caret() as u8
                 } else {
@@ -274,7 +277,7 @@ impl BotRadarAddr {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{AbsDir, AliveBot, BotId, Map, Object, ObjectId, ObjectKind};
+    use crate::{AbsDir, Bot, BotId, Map, Object, ObjectId, ObjectKind};
     use glam::{ivec3, uvec2};
     use indoc::indoc;
     use itertools::Itertools;
@@ -614,15 +617,18 @@ mod tests {
     fn test(case: TestCase) {
         let mut world = World::default();
 
-        world.bots.alive.add(Box::new(AliveBot {
-            body: AliveBotBody {
-                id: BotId::new(0xcafed00d),
-                pos: ivec2(3, 2),
-                dir: AbsDir::E,
+        world
+            .bots
+            .add(Box::new(Bot {
+                body: BotBody {
+                    id: BotId::new(0xcafed00d),
+                    pos: ivec2(3, 2),
+                    dir: AbsDir::E,
+                    ..Default::default()
+                },
                 ..Default::default()
-            },
-            ..Default::default()
-        }));
+            }))
+            .unwrap();
 
         world.map = Map::new(uvec2(7, 7));
         world.map.rect(ivec2(0, 0), ivec2(6, 6), TileKind::FLOOR);
@@ -635,7 +641,7 @@ mod tests {
 
         // ---
 
-        let mut bot = AliveBotBody {
+        let mut bot = BotBody {
             pos: case.pos,
             dir: case.dir,
             ..Default::default()
@@ -691,7 +697,7 @@ mod tests {
 
     impl BotRadar {
         fn read_map(
-            bot: &AliveBotBody,
+            bot: &BotBody,
             range: BotRadarRange,
             addr: BotRadarAddr,
         ) -> String {
@@ -711,7 +717,7 @@ mod tests {
         }
 
         fn read_ids(
-            bot: &AliveBotBody,
+            bot: &BotBody,
             range: BotRadarRange,
             addr: BotRadarAddr,
         ) -> impl Iterator<Item = (IVec2, Id)> + '_ {
@@ -729,7 +735,7 @@ mod tests {
         }
 
         fn read_dirs(
-            bot: &AliveBotBody,
+            bot: &BotBody,
             range: BotRadarRange,
             addr: BotRadarAddr,
         ) -> impl Iterator<Item = (IVec2, char)> + '_ {

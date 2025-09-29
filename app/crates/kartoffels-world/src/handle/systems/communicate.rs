@@ -78,7 +78,6 @@ pub fn communicate(world: &mut World) {
                     &mut world.events,
                     &world.map,
                     &world.objects,
-                    &world.policy,
                     &mut world.rng,
                     &world.spawn,
                     req,
@@ -86,7 +85,7 @@ pub fn communicate(world: &mut World) {
             }
 
             Msg::KillBot { id, reason, tx } => {
-                if let Some(bot) = world.bots.alive.remove(id) {
+                if let Some(bot) = world.bots.remove(id) {
                     world.kill_bot(bot, reason, None);
                 }
 
@@ -99,8 +98,8 @@ pub fn communicate(world: &mut World) {
                 _ = tx.send(());
             }
 
-            Msg::SetMap { map: new, tx } => {
-                world.map = new;
+            Msg::SetMap { map, tx } => {
+                world.map = map;
 
                 _ = tx.send(());
             }

@@ -126,8 +126,6 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, IVec2)> {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: false,
-                max_alive_bots: 16,
-                max_queued_bots: 16,
             },
             ..worlds.config()
         })
@@ -178,10 +176,9 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, IVec2)> {
     for (pos, dir) in guards {
         world
             .create_bot(
-                w::CreateBotRequest::new(&*CHL_DIAMOND_HEIST_GUARD)
-                    .at(pos)
-                    .facing(dir)
-                    .instant(),
+                w::CreateBot::new(&*CHL_DIAMOND_HEIST_GUARD)
+                    .with_pos(pos)
+                    .with_dir(dir),
             )
             .await?;
     }
@@ -204,11 +201,11 @@ async fn watch(
     view.set_label(None).await?;
     events.sync(world.version()).await?;
 
-    let player = events.next_born_bot().await?;
+    let player = events.next_deployed_bot().await?;
 
     loop {
         match events.next().await?.event {
-            w::Event::BotDied { id } => {
+            w::Event::BotKilled { id } => {
                 if id == player {
                     view.msg(&PLAYER_DIED_MSG).await?;
                 } else {

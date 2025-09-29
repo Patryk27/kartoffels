@@ -1,4 +1,4 @@
-use super::{AliveBotBody, BotIrq};
+use super::{BotBody, BotIrq};
 use kartoffel as api;
 use rand::{Rng, RngCore};
 
@@ -27,7 +27,7 @@ impl BotClock {
         self.ticks
     }
 
-    pub(super) fn tick(bot: &mut AliveBotBody) {
+    pub(super) fn tick(bot: &mut BotBody) {
         bot.clock.ticks += 1;
 
         if bot.clock.timer0.is_active() {
@@ -43,7 +43,7 @@ impl BotClock {
         }
     }
 
-    pub(super) fn load(bot: &AliveBotBody, addr: u32) -> Result<u32, ()> {
+    pub(super) fn load(bot: &BotBody, addr: u32) -> Result<u32, ()> {
         match addr {
             // Subregion: clock
             api::CLOCK_MEM => Ok(bot.clock.seed),
@@ -78,7 +78,7 @@ impl BotClock {
     }
 
     pub(super) fn store(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         addr: u32,
         val: u32,
     ) -> Result<(), ()> {
@@ -177,12 +177,12 @@ impl BotTimer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{AliveBot, World};
+    use crate::{Bot, World};
     use pretty_assertions as pa;
 
     #[test]
     fn seed() {
-        let mut bot = AliveBot::default();
+        let mut bot = Bot::default();
 
         bot.clock.seed = 1234;
 
@@ -214,7 +214,7 @@ mod tests {
 
     #[test]
     fn timers() {
-        let mut bot = AliveBot::default();
+        let mut bot = Bot::default();
         let mut world = World::default();
 
         bot.store(

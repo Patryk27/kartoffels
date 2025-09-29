@@ -45,8 +45,6 @@ impl TutorialCtxt {
                 policy: w::Policy {
                     allow_breakpoints: false,
                     auto_respawn: false,
-                    max_alive_bots: 16,
-                    max_queued_bots: 16,
                 },
                 ..worlds.config()
             })
@@ -71,22 +69,16 @@ impl TutorialCtxt {
 
     pub async fn delete_bots(&mut self) -> Result<()> {
         let snapshot = self.snapshots.next().await?;
+        let ids: Vec<_> = snapshot.bots.iter().map(|bot| bot.id).collect();
 
-        let alive_ids: Vec<_> =
-            snapshot.bots.alive.iter().map(|bot| bot.id).collect();
-
-        let dead_ids: Vec<_> = snapshot.bots.dead.ids().collect();
-
-        for id in alive_ids.iter().chain(&dead_ids) {
+        for id in &ids {
             self.world.delete_bot(*id).await?;
         }
 
         loop {
             let snapshot = self.snapshots.next().await?;
 
-            if !snapshot.bots.alive.has_any_of(&alive_ids)
-                && !snapshot.bots.dead.has_any_of(&dead_ids)
-            {
+            if !snapshot.bots.has_any_of(&ids) {
                 return Ok(());
             }
         }

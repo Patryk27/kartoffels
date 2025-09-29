@@ -96,8 +96,6 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, w::BotId)> {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: false,
-                max_alive_bots: 2,
-                max_queued_bots: 1,
             },
             ..worlds.config()
         })
@@ -116,9 +114,9 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, w::BotId)> {
 
     let timmy = world
         .create_bot(
-            w::CreateBotRequest::new(&*DUMMY)
-                .at(TIMMY_POS)
-                .facing(w::AbsDir::S),
+            w::CreateBot::new(&*DUMMY)
+                .with_pos(TIMMY_POS)
+                .with_dir(w::AbsDir::S),
         )
         .await?;
 
@@ -180,7 +178,7 @@ async fn watch(world: &w::World, timmy: w::BotId) -> Result<()> {
     let mut events = world.events()?;
 
     loop {
-        if events.next_died_bot().await? == timmy {
+        if events.next_killed_bot().await? == timmy {
             return Ok(());
         }
     }

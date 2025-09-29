@@ -18,6 +18,7 @@ mod object;
 mod objects;
 mod policy;
 mod snapshots;
+mod spawn;
 mod themes;
 mod utils;
 
@@ -28,14 +29,12 @@ pub mod prelude {
         Config, EVENT_STREAM_CAPACITY, REQUEST_STREAM_CAPACITY,
     };
     pub use crate::events::{Event, EventEnvelope, EventStream};
-    pub use crate::handle::{CreateBotRequest, Handle as World};
+    pub use crate::handle::{CreateBot, Handle as World};
     pub use crate::map::{Map, MapBuilder, Tile, TileKind};
     pub use crate::object::{Object, ObjectId, ObjectKind};
     pub use crate::policy::Policy;
     pub use crate::snapshots::{
-        AliveBotSnapshot, AliveBotsSnapshot, BotSnapshot, BotsSnapshot,
-        DeadBotSnapshot, DeadBotsSnapshot, ObjectsSnapshot, QueuedBotSnapshot,
-        QueuedBotsSnapshot, Snapshot, SnapshotStream,
+        BotSnapshot, BotsSnapshot, ObjectsSnapshot, Snapshot, SnapshotStream,
     };
     pub use crate::themes::{Arena, Cave};
     pub use crate::utils::AbsDir;
@@ -53,6 +52,7 @@ pub(crate) use self::object::*;
 pub(crate) use self::objects::*;
 pub(crate) use self::policy::*;
 pub(crate) use self::snapshots::*;
+pub(crate) use self::spawn::*;
 pub(crate) use self::utils::*;
 use ahash::AHashMap;
 use rand::{Rng, SeedableRng};
@@ -87,7 +87,15 @@ pub fn create(config: Config) -> Handle {
             tx: snapshots.clone(),
         };
 
-        World::new(config.clock, events, rx, config.policy, rng, snapshots)
+        World::new(
+            config.clock,
+            events,
+            config.map,
+            rx,
+            config.policy,
+            rng,
+            snapshots,
+        )
     };
 
     let handle = Handle::new(SharedHandle {
@@ -155,6 +163,7 @@ impl World {
     fn new(
         clock: Clock,
         events: Events,
+        map: Map,
         msgs: mpsc::Receiver<(Span, Msg)>,
         policy: Policy,
         rng: ChaCha8Rng,
@@ -167,7 +176,7 @@ impl World {
             clock,
             events,
             fuel: Default::default(),
-            map: Default::default(),
+            map,
             metronome,
             msgs,
             objects: Default::default(),
@@ -185,7 +194,6 @@ impl World {
         handle::communicate(self);
 
         if !self.paused {
-            bots::spawn(self);
             bots::tick(self);
         }
 
@@ -207,7 +215,7 @@ impl World {
 
     fn kill_bot(
         &mut self,
-        killed: Box<AliveBot>,
+        killed: Box<Bot>,
         reason: String,
         killer: Option<BotId>,
     ) {
@@ -243,6 +251,7 @@ impl Default for World {
         Self::new(
             Clock::default(),
             Events::default(),
+            Map::default(),
             rx,
             Policy::default(),
             ChaCha8Rng::from_seed(Default::default()),

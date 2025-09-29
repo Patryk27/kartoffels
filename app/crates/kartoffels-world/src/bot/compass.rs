@@ -1,4 +1,4 @@
-use super::AliveBotBody;
+use super::BotBody;
 use crate::AbsDir;
 use kartoffel as api;
 
@@ -9,7 +9,7 @@ pub struct BotCompass {
 }
 
 impl BotCompass {
-    pub(super) fn tick(bot: &mut AliveBotBody) {
+    pub(super) fn tick(bot: &mut BotBody) {
         if let Some(time) = bot.compass.cooldown.checked_sub(1) {
             bot.compass.cooldown = time;
         } else {
@@ -21,7 +21,7 @@ impl BotCompass {
         }
     }
 
-    pub(super) fn load(bot: &mut AliveBotBody, addr: u32) -> Result<u32, ()> {
+    pub(super) fn load(bot: &mut BotBody, addr: u32) -> Result<u32, ()> {
         match addr {
             api::COMPASS_MEM => Ok(match bot.compass.dir.take() {
                 None => 0,
@@ -36,11 +36,11 @@ impl BotCompass {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::AliveBot;
+    use crate::Bot;
 
     #[test]
     fn smoke() {
-        let mut bot = AliveBot::default();
+        let mut bot = Bot::default();
 
         BotCompass::tick(&mut bot);
 

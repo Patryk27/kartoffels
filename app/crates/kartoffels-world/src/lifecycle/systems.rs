@@ -29,22 +29,11 @@ pub fn log(world: &mut World) {
         return;
     }
 
-    let alive = format!(
-        "{}/{}",
-        world.bots.alive.count(),
-        world.policy.max_alive_bots
-    );
-
-    let queued = format!(
-        "{}/{}",
-        world.bots.queued.len(),
-        world.policy.max_queued_bots
-    );
-
+    let bots = world.bots.len();
     let conns = world.snapshots.tx.receiver_count();
     let vcpu = format!("{} khz", state.ticks / 1_000);
 
-    trace!(?alive, ?queued, ?conns, ?vcpu);
+    trace!(?bots, ?conns, ?vcpu);
 
     state.ticks = 0;
     state.next_run_at = next_run_at();

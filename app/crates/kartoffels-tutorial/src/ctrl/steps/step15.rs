@@ -60,7 +60,7 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
 
     loop {
         let dummies = setup_map(ctxt).await?;
-        let player = ctxt.events.next_born_bot().await?;
+        let player = ctxt.events.next_deployed_bot().await?;
 
         ctxt.view.set_label(Some("watching".into())).await?;
 
@@ -113,7 +113,7 @@ async fn setup_map(ctxt: &mut TutorialCtxt) -> Result<HashSet<w::BotId>> {
     for &pos in DUMMIES {
         dummies.insert(
             ctxt.world
-                .create_bot(w::CreateBotRequest::new(&*DUMMY).at(pos).instant())
+                .create_bot(w::CreateBot::new(&*DUMMY).with_pos(pos))
                 .await?,
         );
     }
@@ -130,7 +130,7 @@ async fn wait(
     player: w::BotId,
 ) -> Result<ControlFlow<(), ()>> {
     loop {
-        let id = ctxt.events.next_died_bot().await?;
+        let id = ctxt.events.next_killed_bot().await?;
 
         if dummies.remove(&id) && dummies.is_empty() {
             return Ok(ControlFlow::Break(()));

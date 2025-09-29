@@ -1,4 +1,5 @@
 #![feature(async_fn_track_caller)]
+#![allow(dead_code)] // TODO
 
 mod acc {
     mod admin;

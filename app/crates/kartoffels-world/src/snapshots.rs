@@ -46,70 +46,18 @@ impl fmt::Display for Snapshot {
 
 #[derive(Debug, Default, PartialEq, Eq, Serialize)]
 pub struct BotsSnapshot {
-    pub alive: AliveBotsSnapshot,
-    pub dead: DeadBotsSnapshot,
-    pub queued: QueuedBotsSnapshot,
-}
-
-impl BotsSnapshot {
-    pub fn has(&self, id: BotId) -> bool {
-        self.get(id).is_some()
-    }
-
-    pub fn get(&self, id: BotId) -> Option<BotSnapshot<'_>> {
-        if let Some(bot) = self.alive.get(id) {
-            return Some(BotSnapshot::Alive(bot));
-        }
-
-        if let Some(bot) = self.dead.get(id) {
-            return Some(BotSnapshot::Dead(bot));
-        }
-
-        if let Some(bot) = self.queued.get(id) {
-            return Some(BotSnapshot::Queued(bot));
-        }
-
-        None
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.alive.is_empty() && self.dead.is_empty() && self.queued.is_empty()
-    }
-}
-
-impl fmt::Display for BotsSnapshot {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        if !self.alive.is_empty() {
-            writeln!(f, "## alive")?;
-            writeln!(f)?;
-            writeln!(f, "{}", self.alive)?;
-        }
-
-        Ok(())
-    }
-}
-
-#[derive(Clone, Copy, Debug, Serialize)]
-pub enum BotSnapshot<'a> {
-    Alive(&'a AliveBotSnapshot),
-    Dead(&'a DeadBotSnapshot),
-    Queued(&'a QueuedBotSnapshot),
-}
-
-#[derive(Debug, Default, PartialEq, Eq, Serialize)]
-pub struct AliveBotsSnapshot {
-    entries: Vec<AliveBotSnapshot>,
+    entries: Vec<BotSnapshot>,
     #[serde(with = "kartoffels_utils::serde::sorted_map")]
     id_to_idx: AHashMap<BotId, u8>,
     idx_by_scores: Vec<u8>,
 }
 
-impl AliveBotsSnapshot {
-    pub fn get(&self, id: BotId) -> Option<&AliveBotSnapshot> {
+impl BotsSnapshot {
+    pub fn get(&self, id: BotId) -> Option<&BotSnapshot> {
         self.get_by_idx(*self.id_to_idx.get(&id)?)
     }
 
-    pub fn get_by_idx(&self, idx: u8) -> Option<&AliveBotSnapshot> {
+    pub fn get_by_idx(&self, idx: u8) -> Option<&BotSnapshot> {
         self.entries.get(idx as usize)
     }
 
@@ -121,19 +69,17 @@ impl AliveBotsSnapshot {
         ids.iter().any(|id| self.has(*id))
     }
 
-    pub fn iter(&self) -> impl Iterator<Item = &AliveBotSnapshot> {
+    pub fn iter(&self) -> impl Iterator<Item = &BotSnapshot> {
         self.entries.iter()
     }
 
-    pub fn iter_by_birth(&self) -> impl Iterator<Item = &AliveBotSnapshot> {
+    pub fn iter_by_birth(&self) -> impl Iterator<Item = &BotSnapshot> {
         self.entries
             .iter()
             .sorted_unstable_by_key(|bot| (Reverse(bot.age), bot.id))
     }
 
-    pub fn iter_by_scores(
-        &self,
-    ) -> impl Iterator<Item = &AliveBotSnapshot> + '_ {
+    pub fn iter_by_scores(&self) -> impl Iterator<Item = &BotSnapshot> + '_ {
         self.idx_by_scores
             .iter()
             .filter_map(|idx| self.get_by_idx(*idx))
@@ -148,7 +94,7 @@ impl AliveBotsSnapshot {
     }
 }
 
-impl fmt::Display for AliveBotsSnapshot {
+impl fmt::Display for BotsSnapshot {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let mut table = Table::init(vec![]);
 
@@ -169,7 +115,7 @@ impl fmt::Display for AliveBotsSnapshot {
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
-pub struct AliveBotSnapshot {
+pub struct BotSnapshot {
     pub age: Ticks,
     pub dir: AbsDir,
     pub events: Arc<VecDeque<Arc<BotEvent>>>,
@@ -179,7 +125,7 @@ pub struct AliveBotSnapshot {
     pub serial: Arc<VecDeque<u32>>,
 }
 
-impl AliveBotSnapshot {
+impl BotSnapshot {
     pub fn serial(&self) -> String {
         self.serial
             .iter()
@@ -191,70 +137,6 @@ impl AliveBotSnapshot {
     pub fn events(&self) -> Vec<BotEvent> {
         self.events.iter().map(|event| (**event).clone()).collect()
     }
-}
-
-#[derive(Debug, Default, PartialEq, Eq, Serialize)]
-pub struct DeadBotsSnapshot {
-    #[serde(with = "kartoffels_utils::serde::sorted_map")]
-    entries: AHashMap<BotId, DeadBotSnapshot>,
-}
-
-impl DeadBotsSnapshot {
-    pub fn get(&self, id: BotId) -> Option<&DeadBotSnapshot> {
-        self.entries.get(&id)
-    }
-
-    pub fn has(&self, id: BotId) -> bool {
-        self.get(id).is_some()
-    }
-
-    pub fn has_any_of(&self, ids: &[BotId]) -> bool {
-        ids.iter().any(|id| self.has(*id))
-    }
-
-    pub fn ids(&self) -> impl Iterator<Item = BotId> + '_ {
-        self.entries.keys().copied()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
-    }
-}
-
-#[derive(Debug, PartialEq, Eq, Serialize)]
-pub struct DeadBotSnapshot {
-    pub events: Arc<VecDeque<Arc<BotEvent>>>,
-    pub serial: Arc<VecDeque<u32>>,
-}
-
-impl DeadBotSnapshot {
-    pub fn events(&self) -> Vec<BotEvent> {
-        self.events.iter().map(|event| (**event).clone()).collect()
-    }
-}
-
-#[derive(Debug, Default, PartialEq, Eq, Serialize)]
-pub struct QueuedBotsSnapshot {
-    #[serde(with = "kartoffels_utils::serde::sorted_map")]
-    entries: AHashMap<BotId, QueuedBotSnapshot>,
-}
-
-impl QueuedBotsSnapshot {
-    pub fn get(&self, id: BotId) -> Option<&QueuedBotSnapshot> {
-        self.entries.get(&id)
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
-    }
-}
-
-#[derive(Debug, PartialEq, Eq, Serialize)]
-pub struct QueuedBotSnapshot {
-    pub events: Arc<VecDeque<Arc<BotEvent>>>,
-    pub place: u8,
-    pub reincarnated: bool,
-    pub serial: Arc<VecDeque<u32>>,
 }
 
 #[derive(Debug, Default, Serialize)]

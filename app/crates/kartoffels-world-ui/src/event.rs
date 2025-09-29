@@ -272,7 +272,7 @@ impl View {
             .world
             .as_ref()
             .unwrap()
-            .create_bot(w::CreateBotRequest::new(src).at(pos))
+            .create_bot(w::CreateBot::new(src).with_pos(pos))
             .await;
 
         let id = match id {

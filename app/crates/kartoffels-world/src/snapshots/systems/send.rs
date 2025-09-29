@@ -1,8 +1,6 @@
 use crate::{
-    AliveBotSnapshot, AliveBots, AliveBotsSnapshot, BotsSnapshot, Clock,
-    DeadBotSnapshot, DeadBots, DeadBotsSnapshot, Map, ObjectSnapshot, Objects,
-    ObjectsSnapshot, QueuedBotSnapshot, QueuedBots, QueuedBotsSnapshot,
-    Snapshot, Tile, TileKind, World,
+    BotSnapshot, Bots, BotsSnapshot, Clock, Map, ObjectSnapshot, Objects,
+    ObjectsSnapshot, Snapshot, Tile, TileKind, World,
 };
 use ahash::AHashMap;
 use std::cmp::Reverse;
@@ -33,12 +31,7 @@ pub fn send(world: &mut World) {
     state.version += 1;
 
     let snapshot = {
-        let bots = BotsSnapshot {
-            alive: prepare_alive_bots(&mut world.bots.alive),
-            dead: prepare_dead_bots(&mut world.bots.dead),
-            queued: prepare_queued_bots(&mut world.bots.queued),
-        };
-
+        let bots = prepare_bots(&mut world.bots);
         let map = prepare_map(&bots, &world.map, &world.objects);
         let objects = prepare_objects(&world.objects);
         let tiles = map.clone();
@@ -62,10 +55,10 @@ pub fn send(world: &mut World) {
     };
 }
 
-fn prepare_alive_bots(bots: &mut AliveBots) -> AliveBotsSnapshot {
+fn prepare_bots(bots: &mut Bots) -> BotsSnapshot {
     let entries: Vec<_> = bots
         .iter_mut()
-        .map(|bot| AliveBotSnapshot {
+        .map(|bot| BotSnapshot {
             age: bot.age(),
             dir: bot.dir,
             events: bot.events.snapshot(),
@@ -94,51 +87,17 @@ fn prepare_alive_bots(bots: &mut AliveBots) -> AliveBotsSnapshot {
         idx
     };
 
-    AliveBotsSnapshot {
+    BotsSnapshot {
         entries,
         id_to_idx,
         idx_by_scores,
     }
 }
 
-fn prepare_dead_bots(bots: &mut DeadBots) -> DeadBotsSnapshot {
-    let entries = bots
-        .iter_mut()
-        .map(|entry| {
-            let bot = DeadBotSnapshot {
-                events: entry.events.clone(),
-                serial: entry.serial.clone(),
-            };
-
-            (entry.id, bot)
-        })
-        .collect();
-
-    DeadBotsSnapshot { entries }
-}
-
-fn prepare_queued_bots(bots: &mut QueuedBots) -> QueuedBotsSnapshot {
-    let entries = bots
-        .iter_mut()
-        .map(|entry| {
-            let bot = QueuedBotSnapshot {
-                events: entry.bot.events.snapshot(),
-                place: entry.place + 1,
-                reincarnated: entry.bot.requeued,
-                serial: entry.bot.serial.snapshot(),
-            };
-
-            (entry.bot.id, bot)
-        })
-        .collect();
-
-    QueuedBotsSnapshot { entries }
-}
-
 fn prepare_map(bots: &BotsSnapshot, map: &Map, objects: &Objects) -> Map {
     let mut map = map.clone();
 
-    for (idx, bot) in bots.alive.iter().enumerate() {
+    for (idx, bot) in bots.iter().enumerate() {
         let tile = Tile {
             kind: TileKind::BOT,
             meta: [idx as u8, 0, 0],

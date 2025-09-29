@@ -1,10 +1,14 @@
-use super::{AliveBot, AliveBotBody};
+use super::{Bot, BotBody};
+use derivative::Derivative;
 use kartoffel as api;
 use kartoffels_cpu::Atomic;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Derivative)]
+#[derivative(Debug)]
 pub struct BotIrq {
+    #[derivative(Debug = "ignore")]
     memory: Vec<u32>,
+    #[derivative(Debug = "ignore")]
     args: Vec<u32>,
     pending: u32,
 }
@@ -37,7 +41,7 @@ impl BotIrq {
         Some(self.take()?.to_le_bytes())
     }
 
-    pub(super) fn tick(bot: &mut AliveBot) {
+    pub(super) fn tick(bot: &mut Bot) {
         if bot.cpu.is_executing_irq() {
             return;
         }
@@ -54,7 +58,7 @@ impl BotIrq {
         }
     }
 
-    pub(super) fn load(bot: &AliveBotBody, addr: u32) -> Result<u32, ()> {
+    pub(super) fn load(bot: &BotBody, addr: u32) -> Result<u32, ()> {
         if (api::IRQ_MEM + 4..api::SERIAL_MEM).contains(&addr) {
             Ok(bot.irq.memory[(addr - api::IRQ_MEM) as usize / 4])
         } else {
@@ -64,7 +68,7 @@ impl BotIrq {
 
     // TODO start, stop, restart?
     pub(super) fn store(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         addr: u32,
         val: u32,
     ) -> Result<(), ()> {
@@ -77,7 +81,7 @@ impl BotIrq {
     }
 
     pub(super) fn atomic(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         addr: u32,
         rhs: u32,
         op: Atomic,

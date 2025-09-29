@@ -1,4 +1,4 @@
-use super::AliveBotBody;
+use super::BotBody;
 use crate::{Event, TileKind, World};
 use kartoffel as api;
 
@@ -8,7 +8,7 @@ pub struct BotArm {
 }
 
 impl BotArm {
-    pub(super) fn tick(bot: &mut AliveBotBody) {
+    pub(super) fn tick(bot: &mut BotBody) {
         if bot.arm.cooldown == 1 {
             bot.irq.raise(api::IRQ_ARM_IDLE, [0x00, 0x00, 0x00]);
         }
@@ -16,7 +16,7 @@ impl BotArm {
         bot.arm.cooldown = bot.arm.cooldown.saturating_sub(1);
     }
 
-    pub(super) fn load(bot: &AliveBotBody, addr: u32) -> Result<u32, ()> {
+    pub(super) fn load(bot: &BotBody, addr: u32) -> Result<u32, ()> {
         match addr {
             api::ARM_MEM => Ok((bot.arm.cooldown == 0) as u32),
             _ => Err(()),
@@ -24,7 +24,7 @@ impl BotArm {
     }
 
     pub(super) fn store(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         world: &mut World,
         addr: u32,
         val: u32,
@@ -47,14 +47,14 @@ impl BotArm {
         }
     }
 
-    fn do_stab(bot: &mut AliveBotBody, world: &mut World) {
+    fn do_stab(bot: &mut BotBody, world: &mut World) {
         if bot.arm.cooldown > 0 {
             return;
         }
 
         let at = bot.pos + bot.dir;
 
-        let Some(killed) = world.bots.alive.remove_at(at) else {
+        let Some(killed) = world.bots.remove_at(at) else {
             bot.irq.raise(
                 api::IRQ_ARM_BUSY,
                 [
@@ -90,7 +90,7 @@ impl BotArm {
         bot.arm.cooldown = world.cooldown(60_000);
     }
 
-    fn do_pick(bot: &mut AliveBotBody, world: &mut World) {
+    fn do_pick(bot: &mut BotBody, world: &mut World) {
         if bot.arm.cooldown > 0 {
             return;
         }
@@ -153,7 +153,7 @@ impl BotArm {
         bot.arm.cooldown = world.cooldown(60_000);
     }
 
-    fn do_drop(bot: &mut AliveBotBody, world: &mut World, idx: u8) {
+    fn do_drop(bot: &mut BotBody, world: &mut World, idx: u8) {
         if bot.arm.cooldown > 0 {
             return;
         }
@@ -224,26 +224,29 @@ impl BotArm {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{AbsDir, AliveBot, BotId, Map, Object, ObjectId, ObjectKind};
+    use crate::{AbsDir, Bot, BotId, Map, Object, ObjectId, ObjectKind};
     use glam::{ivec2, uvec2};
 
     #[test]
     fn stab() {
-        let mut bot = AliveBot::default();
+        let mut bot = Bot::default();
         let mut world = World::default();
 
         bot.id = BotId::new(1234);
         bot.pos = ivec2(0, 0);
         bot.dir = AbsDir::E;
 
-        world.bots.alive.add(Box::new(AliveBot {
-            body: AliveBotBody {
-                id: BotId::new(4321),
-                pos: ivec2(1, 0),
+        world
+            .bots
+            .add(Box::new(Bot {
+                body: BotBody {
+                    id: BotId::new(4321),
+                    pos: ivec2(1, 0),
+                    ..Default::default()
+                },
                 ..Default::default()
-            },
-            ..Default::default()
-        }));
+            }))
+            .unwrap();
 
         // ---
 
@@ -261,7 +264,7 @@ mod tests {
             bot.events.newest(),
         );
 
-        assert!(world.bots.dead.contains(BotId::new(4321)));
+        assert!(!world.bots.contains(BotId::new(4321)));
 
         assert_eq!(
             [api::IRQ_ARM_BUSY, api::ARM_CMD_STAB, api::ARM_STAT_OK, 0x00],
@@ -299,7 +302,7 @@ mod tests {
 
     #[test]
     fn pick_and_drop() {
-        let mut bot = AliveBot::default();
+        let mut bot = Bot::default();
         let mut world = World::default();
 
         bot.pos = ivec2(0, 0);

@@ -49,7 +49,7 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
         ctxt.view.set_label(Some("watching".into())).await?;
 
         let result = time::timeout(Duration::from_secs(10), async {
-            ctxt.events.next_died_bot().await?;
+            ctxt.events.next_killed_bot().await?;
 
             Ok(())
         })
@@ -66,7 +66,7 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
             Err(_) => {
                 ctxt.view.msg(&MSG_RETRY).await?;
                 ctxt.view.set_help(Some(&HELP_RETRY)).await?;
-                ctxt.events.next_born_bot().await?;
+                ctxt.events.next_deployed_bot().await?;
                 ctxt.view.set_help(None).await?;
             }
         }

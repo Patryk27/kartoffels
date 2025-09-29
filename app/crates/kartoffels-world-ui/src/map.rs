@@ -87,7 +87,6 @@ impl Map {
                 fg = view
                     .snapshot
                     .bots
-                    .alive
                     .get_by_idx(tile.meta[0])
                     .map(|bot| bot.id.color())
                     .unwrap();
@@ -106,7 +105,6 @@ impl Map {
                 fg = view
                     .snapshot
                     .bots
-                    .alive
                     .get_by_idx(tile.meta[0])
                     .map(|bot| bot.id.color())
                     .unwrap();
@@ -173,7 +171,6 @@ impl Map {
                 let id = view
                     .snapshot
                     .bots
-                    .alive
                     .get_by_idx(tile.meta[0])
                     .map(|bot| bot.id)
                     .unwrap();

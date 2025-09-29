@@ -1,4 +1,4 @@
-use super::AliveBotBody;
+use super::BotBody;
 use kartoffel as api;
 use std::collections::VecDeque;
 use std::mem;
@@ -22,7 +22,7 @@ impl BotSerial {
     }
 
     pub(super) fn store(
-        bot: &mut AliveBotBody,
+        bot: &mut BotBody,
         addr: u32,
         val: u32,
     ) -> Result<(), ()> {

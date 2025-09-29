@@ -220,7 +220,6 @@ impl Table {
         self.rows.extend(
             world
                 .bots
-                .alive
                 .iter_by_scores()
                 .enumerate()
                 .filter(move |(_, bot)| {
@@ -267,7 +266,7 @@ impl Table {
             {
                 ui.focused(idx == selected, |ui| {
                     ui.at(area, |ui| {
-                        let bot = world.bots.alive.get(*id).unwrap();
+                        let bot = world.bots.get(*id).unwrap();
 
                         self.render_row(ui, *nth, bot);
                     });
@@ -276,12 +275,7 @@ impl Table {
         });
     }
 
-    fn render_row(
-        &self,
-        ui: &mut Ui<Event>,
-        nth: usize,
-        bot: &w::AliveBotSnapshot,
-    ) {
+    fn render_row(&self, ui: &mut Ui<Event>, nth: usize, bot: &w::BotSnapshot) {
         if ui.focused {
             ui.buf.set_style(ui.area, Style::new().bg(theme::DARK_GRAY));
         }

@@ -23,10 +23,7 @@ async fn smoke() {
     let mut asserter = asserter("smoke");
 
     for _ in 0..16 {
-        world
-            .create_bot(CreateBotRequest::new(&*ROBERTO))
-            .await
-            .unwrap();
+        world.create_bot(CreateBot::new(&*ROBERTO)).await.unwrap();
     }
 
     world.assert(&mut asserter, "1.md").await;
@@ -53,8 +50,6 @@ fn config() -> Config {
         policy: Policy {
             allow_breakpoints: true,
             auto_respawn: true,
-            max_alive_bots: 16,
-            max_queued_bots: 16,
         },
         seed: Some(Default::default()),
     }
@@ -82,6 +77,9 @@ trait WorldExt {
 
 impl WorldExt for World {
     async fn snapshot(&self) -> Arc<Snapshot> {
+        // Wait for a new snapshot to appear
+        self.tick(1).await.unwrap();
+
         self.snapshots().next().await.unwrap()
     }
 

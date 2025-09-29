@@ -19,53 +19,48 @@ pub use self::irq::*;
 pub use self::motor::*;
 pub use self::radar::*;
 pub use self::serial::*;
-use crate::{AbsDir, Clock, Ticks, World};
+use crate::{AbsDir, Ticks, World};
 use glam::{IVec2, ivec2};
 use kartoffels_cpu::{Atomic, Cpu, Firmware, Mmio, TickError};
 use rand::RngCore;
-use std::collections::VecDeque;
 use std::ops;
-use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 #[cfg_attr(test, derive(Default))]
-pub struct AliveBot {
-    pub body: AliveBotBody,
+pub struct Bot {
+    pub body: BotBody,
     pub cpu: Cpu,
-    pub src: Firmware,
 }
 
-impl AliveBot {
+impl Bot {
     pub fn new(
         rng: &mut impl RngCore,
-        clock: &Clock,
-        pos: IVec2,
         dir: AbsDir,
-        mut bot: QueuedBot,
-    ) -> Self {
-        bot.events
-            .add(clock, if bot.requeued { "reincarnated" } else { "born" });
-
-        Self {
-            body: AliveBotBody {
+        events: BotEvents,
+        fw: Firmware,
+        id: BotId,
+        oneshot: bool,
+        pos: IVec2,
+    ) -> Box<Self> {
+        Box::new(Self {
+            body: BotBody {
                 arm: Default::default(),
                 clock: BotClock::new(rng),
                 compass: Default::default(),
                 dir,
-                events: bot.events,
-                id: bot.id,
+                events,
+                id,
                 inventory: Default::default(),
                 irq: Default::default(),
                 motor: Default::default(),
-                oneshot: bot.oneshot,
+                oneshot,
                 pos,
                 radar: Default::default(),
                 serial: Default::default(),
             },
 
-            cpu: Cpu::new(&bot.src),
-            src: bot.src,
-        }
+            cpu: Cpu::new(&fw),
+        })
     }
 
     pub fn age(&self) -> Ticks {
@@ -89,15 +84,15 @@ impl AliveBot {
     }
 }
 
-impl ops::Deref for AliveBot {
-    type Target = AliveBotBody;
+impl ops::Deref for Bot {
+    type Target = BotBody;
 
     fn deref(&self) -> &Self::Target {
         &self.body
     }
 }
 
-impl ops::DerefMut for AliveBot {
+impl ops::DerefMut for Bot {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.body
     }
@@ -105,7 +100,7 @@ impl ops::DerefMut for AliveBot {
 
 #[derive(Clone, Debug)]
 #[cfg_attr(test, derive(Default))]
-pub struct AliveBotBody {
+pub struct BotBody {
     pub arm: BotArm,
     pub clock: BotClock,
     pub compass: BotCompass,
@@ -121,7 +116,7 @@ pub struct AliveBotBody {
     pub serial: BotSerial,
 }
 
-impl AliveBotBody {
+impl BotBody {
     pub(crate) const FELL_INTO_VOID: IVec2 = ivec2(i32::MAX, i32::MAX);
 
     fn load(&mut self, addr: u32) -> Result<u32, ()> {
@@ -152,27 +147,8 @@ impl AliveBotBody {
     }
 }
 
-#[derive(Clone, Debug)]
-pub struct DeadBot {
-    pub events: Arc<VecDeque<Arc<BotEvent>>>,
-    pub id: BotId,
-    pub serial: Arc<VecDeque<u32>>,
-}
-
-#[derive(Clone, Debug)]
-pub struct QueuedBot {
-    pub dir: Option<AbsDir>,
-    pub events: BotEvents,
-    pub id: BotId,
-    pub oneshot: bool,
-    pub pos: Option<IVec2>,
-    pub requeued: bool, // TODO rename to `reincarnated`
-    pub serial: BotSerial,
-    pub src: Firmware,
-}
-
 struct BotMmio<'a> {
-    bot: &'a mut AliveBotBody,
+    bot: &'a mut BotBody,
     world: &'a mut World,
 }
 

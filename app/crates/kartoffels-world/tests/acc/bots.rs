@@ -11,7 +11,7 @@ async fn breakpoint() {
         .unwrap();
 
     let bot = world
-        .create_bot(CreateBotRequest::new(&*ACC_BREAKPOINT))
+        .create_bot(CreateBot::new(&*ACC_BREAKPOINT))
         .await
         .unwrap();
 
@@ -20,7 +20,7 @@ async fn breakpoint() {
     // ---
 
     assert_eq!(
-        Event::BotBorn { id: bot },
+        Event::BotDeployed { id: bot },
         events.next().await.unwrap().event,
     );
     assert_eq!(
@@ -34,7 +34,7 @@ async fn breakpoint() {
             BotEvent::test("born"),
             BotEvent::test("uploaded"),
         ],
-        world.snapshot().await.bots.alive.get(bot).unwrap().events(),
+        world.snapshot().await.bots.get(bot).unwrap().events(),
     );
 
     world.resume().await.unwrap();
@@ -48,7 +48,7 @@ async fn breakpoint() {
     );
 
     let snap = world.snapshot().await;
-    let bot = snap.bots.alive.get(bot).unwrap();
+    let bot = snap.bots.get(bot).unwrap();
 
     pa::assert_eq!(
         vec![
@@ -79,7 +79,7 @@ async fn breakpoint_off() {
         .unwrap();
 
     let bot = world
-        .create_bot(CreateBotRequest::new(&*ACC_BREAKPOINT))
+        .create_bot(CreateBot::new(&*ACC_BREAKPOINT))
         .await
         .unwrap();
 
@@ -87,7 +87,7 @@ async fn breakpoint_off() {
 
     pa::assert_eq!(
         vec![BotEvent::test("born"), BotEvent::test("uploaded")],
-        world.snapshot().await.bots.alive.get(bot).unwrap().events()
+        world.snapshot().await.bots.get(bot).unwrap().events()
     );
 }
 
@@ -100,11 +100,11 @@ async fn fall() {
         .await
         .unwrap();
 
-    let bot = world
+    world
         .create_bot(
-            CreateBotRequest::new(&*ACC_FALL)
-                .at(ivec2(1, 1))
-                .facing(AbsDir::N)
+            CreateBot::new(&*ACC_FALL)
+                .with_pos(ivec2(1, 1))
+                .with_dir(AbsDir::N)
                 .oneshot(),
         )
         .await
@@ -114,20 +114,7 @@ async fn fall() {
 
     let snap = world.snapshot().await;
 
-    assert!(snap.bots.alive.is_empty());
-    assert!(snap.bots.queued.is_empty());
-    assert!(!snap.bots.dead.is_empty());
-
-    let bot = snap.bots.dead.get(bot).unwrap();
-
-    pa::assert_eq!(
-        vec![
-            BotEvent::test("fell into the void"),
-            BotEvent::test("born"),
-            BotEvent::test("uploaded"),
-        ],
-        bot.events(),
-    );
+    assert!(snap.bots.is_empty());
 }
 
 #[tokio::test]
@@ -141,9 +128,9 @@ async fn irq() {
 
     let bot = world
         .create_bot(
-            CreateBotRequest::new(&*ACC_IRQ)
-                .at(ivec2(2, 2))
-                .facing(AbsDir::N),
+            CreateBot::new(&*ACC_IRQ)
+                .with_pos(ivec2(2, 2))
+                .with_dir(AbsDir::N),
         )
         .await
         .unwrap();
@@ -151,7 +138,7 @@ async fn irq() {
     world.tick(25000).await.unwrap();
 
     let snap = world.snapshot().await;
-    let bot = snap.bots.alive.get(bot).unwrap();
+    let bot = snap.bots.get(bot).unwrap();
 
     assert_eq!(
         "boot mtr mtr2 tmr0 tmr1 tmr2a tmr2b mtr mtr2 done",
@@ -164,16 +151,12 @@ async fn irq() {
 #[tokio::test]
 async fn panic() {
     let world = kartoffels_world::create(config());
-
-    let bot = world
-        .create_bot(CreateBotRequest::new(&*ACC_PANIC))
-        .await
-        .unwrap();
+    let bot = world.create_bot(CreateBot::new(&*ACC_PANIC)).await.unwrap();
 
     world.tick(2000).await.unwrap();
 
     let snap = world.snapshot().await;
-    let bot = snap.bots.alive.get(bot).unwrap();
+    let bot = snap.bots.get(bot).unwrap();
 
     assert_eq!(
         "\n\
@@ -194,9 +177,9 @@ async fn radar() {
 
     let bot = world
         .create_bot(
-            CreateBotRequest::new(&*ACC_RADAR)
-                .at(ivec2(0, 0))
-                .facing(AbsDir::S),
+            CreateBot::new(&*ACC_RADAR)
+                .with_pos(ivec2(0, 0))
+                .with_dir(AbsDir::S),
         )
         .await
         .unwrap();
@@ -204,7 +187,7 @@ async fn radar() {
     world.tick(5000).await.unwrap();
 
     let snap = world.snapshot().await;
-    let bot = snap.bots.alive.get(bot).unwrap();
+    let bot = snap.bots.get(bot).unwrap();
 
     #[rustfmt::skip]
     let expected = vec![
@@ -224,14 +207,14 @@ async fn serial() {
     let world = kartoffels_world::create(config());
 
     let bot = world
-        .create_bot(CreateBotRequest::new(&*ACC_SERIAL))
+        .create_bot(CreateBot::new(&*ACC_SERIAL))
         .await
         .unwrap();
 
     world.tick(500).await.unwrap();
 
     let snap = world.snapshot().await;
-    let bot = snap.bots.alive.get(bot).unwrap();
+    let bot = snap.bots.get(bot).unwrap();
 
     assert_eq!("Hello, World!\n115\n", bot.serial());
 }

@@ -825,10 +825,7 @@ impl Cpu {
 
 impl fmt::Debug for Cpu {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Cpu")
-            .field("pc", &self.pc)
-            .field("regs", &self.regs)
-            .finish()
+        f.debug_struct("Cpu").field("pc", &self.pc).finish()
     }
 }
 

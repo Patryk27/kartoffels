@@ -1,27 +1,23 @@
-mod alive;
-mod dead;
-mod queued;
 mod systems;
 
-pub use self::alive::*;
-pub use self::dead::*;
-pub use self::queued::*;
 pub use self::systems::*;
 use crate::{
-    AbsDir, AliveBot, BotEvents, BotId, Clock, CreateBotRequest, DeadBot,
-    Event, Events, Map, Objects, Policy, QueuedBot,
+    Bot, BotEvents, BotId, Clock, CreateBot, Event, Events, Map, Objects,
+    Policy, Spawn,
 };
-use anyhow::{Error, Result, anyhow};
-use glam::{IVec2, UVec2};
-use rand::{Rng, RngCore};
+use ahash::AHashMap;
+use anyhow::{Context, Result, anyhow};
+use glam::IVec2;
+use rand::Rng;
 use rand_chacha::ChaCha8Rng;
 use tracing::{debug, trace};
 
 #[derive(Clone, Debug, Default)]
 pub struct Bots {
-    pub alive: AliveBots,
-    pub dead: DeadBots,
-    pub queued: QueuedBots,
+    entries: Vec<Option<Box<Bot>>>,
+    id_to_idx: AHashMap<BotId, u8>,
+    pos_to_id: AHashMap<IVec2, BotId>,
+    count: usize,
 }
 
 impl Bots {
@@ -31,176 +27,62 @@ impl Bots {
         events: &mut Events,
         map: &Map,
         objects: &Objects,
-        policy: &Policy,
         rng: &mut ChaCha8Rng,
         spawn: &Spawn,
-        req: CreateBotRequest,
+        bot: CreateBot,
     ) -> Result<BotId> {
-        let CreateBotRequest {
-            src,
+        let CreateBot {
+            id,
+            fw,
             pos,
             dir,
-            instant,
             oneshot,
-        } = req;
+        } = bot;
 
-        debug!(?src, ?pos, ?dir, ?instant, ?oneshot, "creating bot");
+        debug!(?id, ?fw, ?pos, ?dir, ?oneshot, "creating bot");
 
-        let id = loop {
-            let id = rng.r#gen();
+        let id = match id {
+            Some(id) => {
+                if self.contains(id) {
+                    return Err(anyhow!("bot `{id}` already exists"));
+                }
 
-            if !self.contains(id) {
-                break id;
+                id
             }
+
+            None => loop {
+                let id = rng.r#gen();
+
+                if !self.contains(id) {
+                    break id;
+                }
+            },
         };
 
-        let bot = {
-            let mut events = BotEvents::default();
+        let (pos, dir) = spawn
+            .get(self, map, objects, rng, pos, dir)
+            .with_context(|| {
+                if pos.is_some() {
+                    "bot's spawn point is taken"
+                } else {
+                    "couldn't determine bot's spawn point"
+                }
+            })?;
 
-            if !instant {
-                events.add(clock, "uploaded");
-            }
+        let id = self.add({
+            let events = {
+                let mut events = BotEvents::default();
 
-            Box::new(QueuedBot {
-                dir,
-                events,
-                src,
-                id,
-                oneshot,
-                pos,
-                requeued: false,
-                serial: Default::default(),
-            })
-        };
+                events.add(clock, "deployed");
+                events
+            };
 
-        if instant {
-            self.spawn(clock, events, map, objects, rng, spawn, bot)
-                .map_err(|(err, _)| err)?;
-        } else {
-            if self.queued.len() >= policy.max_queued_bots as usize {
-                return Err(anyhow!(
-                    "too many bots queued, try again in a moment"
-                ));
-            }
+            Bot::new(rng, dir, events, fw, id, oneshot, pos)
+        })?;
 
-            self.queued.push_back(bot);
-        }
+        events.add(Event::BotDeployed { id });
 
         Ok(id)
-    }
-
-    pub fn spawn(
-        &mut self,
-        clock: &Clock,
-        events: &mut Events,
-        map: &Map,
-        objects: &Objects,
-        rng: &mut impl RngCore,
-        spawn: &Spawn,
-        bot: Box<QueuedBot>,
-    ) -> Result<(), (Error, Box<QueuedBot>)> {
-        let Some((pos, dir)) =
-            self.determine_spawn_point(map, objects, rng, spawn, &bot)
-        else {
-            return Err((anyhow!("couldn't determine spawn point"), bot));
-        };
-
-        let bot = Box::new(AliveBot::new(rng, clock, pos, dir, *bot));
-        let id = bot.id;
-
-        trace!(?id, ?pos, ?dir, "spawning bot");
-
-        events.add(Event::BotBorn { id });
-        self.alive.add(bot);
-
-        Ok(())
-    }
-
-    fn determine_spawn_point(
-        &self,
-        map: &Map,
-        objects: &Objects,
-        rng: &mut impl RngCore,
-        spawn: &Spawn,
-        bot: &QueuedBot,
-    ) -> Option<(IVec2, AbsDir)> {
-        if let Some(pos) = bot.pos {
-            let dir = bot.dir.unwrap_or_else(|| rng.r#gen());
-
-            return if self.is_pos_legal(map, objects, pos, false) {
-                Some((pos, dir))
-            } else {
-                None
-            };
-        }
-
-        if let Some(pos) = spawn.pos {
-            let dir = spawn.dir.unwrap_or_else(|| rng.r#gen());
-
-            return if self.is_pos_legal(map, objects, pos, false) {
-                Some((pos, dir))
-            } else {
-                None
-            };
-        }
-
-        self.sample_map(map, objects, rng, bot)
-    }
-
-    fn sample_map(
-        &self,
-        map: &Map,
-        objects: &Objects,
-        rng: &mut impl RngCore,
-        bot: &QueuedBot,
-    ) -> Option<(IVec2, AbsDir)> {
-        if map.size() == UVec2::ZERO {
-            return None;
-        }
-
-        let mut idx = 0;
-
-        loop {
-            let pos = map.sample_pos(rng);
-
-            if self.is_pos_legal(map, objects, pos, true) {
-                let dir = bot.dir.unwrap_or_else(|| rng.r#gen());
-
-                return Some((pos, dir));
-            }
-
-            idx += 1;
-
-            if idx >= 1024 {
-                return None;
-            }
-        }
-    }
-
-    fn is_pos_legal(
-        &self,
-        map: &Map,
-        objects: &Objects,
-        pos: IVec2,
-        check_neighborhood: bool,
-    ) -> bool {
-        if !map.get(pos).is_floor() || objects.lookup_at(pos).is_some() {
-            return false;
-        }
-
-        if !check_neighborhood {
-            return self.alive.lookup_at(pos).is_none();
-        }
-
-        for x in -1..=1 {
-            for y in -1..=1 {
-                if self.alive.lookup_at(pos + IVec2::new(x, y)).is_some() {
-                    return false;
-                }
-            }
-        }
-
-        true
     }
 
     pub fn kill(
@@ -208,80 +90,188 @@ impl Bots {
         clock: &Clock,
         events: &mut Events,
         policy: &Policy,
-        mut killed: Box<AliveBot>,
+        mut killed: Box<Bot>,
         reason: String,
         killer: Option<BotId>,
     ) {
         trace!(id=?killed.id, ?reason, ?killer, "killing bot");
 
-        events.add(Event::BotDied { id: killed.id });
-
-        if let Some(id) = killer {
-            events.add(Event::BotScored { id });
-        }
+        events.add(Event::BotKilled { id: killed.id });
 
         killed.events.add(clock, &*reason);
 
-        let decision = if !killed.oneshot
-            && policy.auto_respawn
-            && self.queued.len() < policy.max_queued_bots as usize
-        {
-            Decision::Requeue
-        } else {
-            Decision::Discard
-        };
+        if policy.auto_respawn && !killed.oneshot {
+            events.add(Event::BotDeployed { id: killed.id });
 
-        match decision {
-            Decision::Requeue => {
-                killed.events.add(clock, "awaiting reincarnation");
-
-                self.queued.push_back(Box::new(QueuedBot {
-                    dir: None,
-                    events: killed.body.events,
-                    src: killed.src,
-                    id: killed.body.id,
-                    oneshot: false,
-                    pos: None,
-                    requeued: true,
-                    serial: killed.body.serial,
-                }));
-            }
-
-            Decision::Discard => {
-                let bot = DeadBot {
-                    events: killed.events.snapshot(),
-                    id: killed.id,
-                    serial: killed.serial.snapshot(),
-                };
-
-                if let Some(id) = self.dead.add(bot) {
-                    events.add(Event::BotDiscarded { id });
-                }
-            }
+            self.add(killed).unwrap();
         }
     }
 
+    pub fn add(&mut self, bot: Box<Bot>) -> Result<BotId> {
+        let id = bot.id;
+
+        for (idx, slot) in self.entries.iter_mut().enumerate() {
+            let idx = idx as u8;
+
+            if slot.is_none() {
+                self.id_to_idx.insert(bot.id, idx);
+                self.pos_to_id.insert(bot.pos, bot.id);
+                self.count += 1;
+
+                *slot = Some(bot);
+
+                return Ok(id);
+            }
+        }
+
+        let idx = u8::try_from(self.entries.len()).context("too many bots")?;
+
+        self.id_to_idx.insert(bot.id, idx);
+        self.pos_to_id.insert(bot.pos, bot.id);
+        self.entries.push(Some(bot));
+        self.count += 1;
+
+        Ok(id)
+    }
+
+    pub fn get(&self, id: BotId) -> Option<&Bot> {
+        let idx = *self.id_to_idx.get(&id)?;
+        let bot = self.entries[idx as usize].as_ref()?;
+
+        Some(bot)
+    }
+
+    pub fn remove(&mut self, id: BotId) -> Option<Box<Bot>> {
+        let idx = self.id_to_idx.remove(&id)?;
+        let bot = self.entries[idx as usize].take().unwrap();
+
+        self.pos_to_id.remove(&bot.pos).unwrap();
+        self.count -= 1;
+
+        Some(bot)
+    }
+
+    pub fn remove_at(&mut self, pos: IVec2) -> Option<Box<Bot>> {
+        self.remove(self.lookup_at(pos)?)
+    }
+
+    pub fn lookup_at(&self, pos: IVec2) -> Option<BotId> {
+        self.pos_to_id.get(&pos).copied()
+    }
+
+    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut Bot> {
+        self.entries.iter_mut().flatten().map(|bot| &mut **bot)
+    }
+
     pub fn contains(&self, id: BotId) -> bool {
-        self.alive.contains(id)
-            || self.dead.contains(id)
-            || self.queued.contains(id)
+        self.id_to_idx.contains_key(&id)
     }
 
-    pub fn remove(&mut self, id: BotId) {
-        self.alive.remove(id);
-        self.dead.remove(id);
-        self.queued.remove(id);
+    pub fn len(&self) -> usize {
+        self.count
+    }
+
+    pub fn capacity(&self) -> usize {
+        self.entries.len()
+    }
+
+    /// Removes bot with the specified index.
+    ///
+    /// This function is meant to be used in tandem with [`Self::commit()`] -
+    /// together both functions allow to modify a bot while also retaining
+    /// access to `self`.
+    ///
+    /// i.e. they allow to do something like `self.get_mut()` paired with
+    /// `self.iter()`, which comes handy for radar and whatnot.
+    pub fn begin(&mut self, idx: usize) -> Option<Box<Bot>> {
+        self.entries[idx].take()
+    }
+
+    /// See [`Self::begin()`].
+    pub fn commit(
+        &mut self,
+        idx: usize,
+        id: BotId,
+        pos: IVec2,
+        bot: Option<Box<Bot>>,
+    ) {
+        if let Some(bot) = bot {
+            if bot.pos != pos {
+                self.pos_to_id.remove(&pos).unwrap();
+                self.pos_to_id.insert(bot.pos, bot.id);
+            }
+
+            self.entries[idx] = Some(bot);
+        } else {
+            self.id_to_idx.remove(&id);
+            self.pos_to_id.remove(&pos);
+            self.count -= 1;
+        }
     }
 }
 
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Spawn {
-    pub pos: Option<IVec2>,
-    pub dir: Option<AbsDir>,
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::BotBody;
+    use glam::ivec2;
 
-#[derive(Clone, Copy, Debug)]
-enum Decision {
-    Requeue,
-    Discard,
+    fn bot(id: u64, pos: IVec2) -> Box<Bot> {
+        Box::new(Bot {
+            body: BotBody {
+                id: BotId::new(id),
+                pos,
+                ..Default::default()
+            },
+            ..Default::default()
+        })
+    }
+
+    #[test]
+    fn smoke() {
+        let mut target = Bots::default();
+
+        target.add(bot(1, ivec2(10, 10))).unwrap();
+        target.add(bot(2, ivec2(20, 20))).unwrap();
+        target.add(bot(3, ivec2(30, 30))).unwrap();
+        target.add(bot(4, ivec2(40, 40))).unwrap();
+        target.add(bot(5, ivec2(50, 50))).unwrap();
+
+        assert_eq!(5, target.len());
+        assert_eq!(5, target.capacity());
+
+        assert_eq!(Some(BotId::new(1)), target.lookup_at(ivec2(10, 10)));
+        assert_eq!(Some(BotId::new(2)), target.lookup_at(ivec2(20, 20)));
+        assert_eq!(Some(BotId::new(3)), target.lookup_at(ivec2(30, 30)));
+        assert_eq!(Some(BotId::new(4)), target.lookup_at(ivec2(40, 40)));
+        assert_eq!(Some(BotId::new(5)), target.lookup_at(ivec2(50, 50)));
+        assert_eq!(None, target.lookup_at(ivec2(10, 20)));
+
+        assert!(target.contains(BotId::new(1)));
+        assert!(target.contains(BotId::new(2)));
+        assert!(target.contains(BotId::new(3)));
+        assert!(target.contains(BotId::new(4)));
+        assert!(target.contains(BotId::new(5)));
+        assert!(!target.contains(BotId::new(6)));
+
+        // ---
+
+        assert_eq!(BotId::new(4), target.remove(BotId::new(4)).unwrap().id);
+        assert!(target.remove(BotId::new(4)).is_none());
+
+        assert_eq!(4, target.len());
+        assert_eq!(5, target.capacity());
+
+        assert_eq!(Some(BotId::new(1)), target.lookup_at(ivec2(10, 10)));
+        assert_eq!(Some(BotId::new(2)), target.lookup_at(ivec2(20, 20)));
+        assert_eq!(Some(BotId::new(3)), target.lookup_at(ivec2(30, 30)));
+        assert_eq!(None, target.lookup_at(ivec2(40, 40)));
+        assert_eq!(Some(BotId::new(5)), target.lookup_at(ivec2(50, 50)));
+
+        assert!(target.contains(BotId::new(1)));
+        assert!(target.contains(BotId::new(2)));
+        assert!(target.contains(BotId::new(3)));
+        assert!(!target.contains(BotId::new(4)));
+        assert!(target.contains(BotId::new(5)));
+    }
 }

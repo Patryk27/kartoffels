@@ -39,8 +39,6 @@ impl BenchCmd {
                     policy: Policy {
                         allow_breakpoints: false,
                         auto_respawn: true,
-                        max_alive_bots: 128,
-                        max_queued_bots: 256,
                     },
                     seed: Default::default(),
                 });
@@ -49,7 +47,7 @@ impl BenchCmd {
 
                 for _ in 0..128 {
                     world
-                        .create_bot(CreateBotRequest::new(&*ROBERTO))
+                        .create_bot(CreateBot::new(&*ROBERTO))
                         .await
                         .context("couldn't create bot")?;
                 }

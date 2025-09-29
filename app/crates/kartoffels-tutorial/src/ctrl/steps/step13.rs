@@ -61,7 +61,7 @@ pub async fn run(ctxt: &mut TutorialCtxt) -> Result<()> {
     setup(ctxt).await?;
 
     loop {
-        ctxt.events.next_born_bot().await?;
+        ctxt.events.next_deployed_bot().await?;
         ctxt.view.set_label(Some("watching".into())).await?;
 
         let succeeded = wait(ctxt).await?;
@@ -115,8 +115,7 @@ async fn setup(ctxt: &mut TutorialCtxt) -> Result<()> {
 
 async fn wait(ctxt: &mut TutorialCtxt) -> Result<bool> {
     loop {
-        if let Some(bot) = ctxt.snapshots.next().await?.bots.alive.iter().next()
-        {
+        if let Some(bot) = ctxt.snapshots.next().await?.bots.iter().next() {
             if bot.pos == ivec2(10, 12) {
                 return Ok(true);
             }

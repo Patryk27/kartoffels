@@ -5,7 +5,7 @@ use crate::{BotId, ObjectId};
 use glam::IVec2;
 use tokio::sync::broadcast;
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Events {
     pub tx: Option<broadcast::Sender<EventEnvelope>>,
     pub pending: Vec<Event>,
@@ -31,24 +31,12 @@ impl Events {
     }
 }
 
-#[cfg(test)]
-impl Default for Events {
-    fn default() -> Self {
-        Self {
-            tx: Default::default(),
-            pending: Default::default(),
-        }
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Event {
-    BotBorn { id: BotId },
-    BotDied { id: BotId },
-    BotDiscarded { id: BotId },
+    BotDeployed { id: BotId },
+    BotKilled { id: BotId },
     BotMoved { id: BotId, at: IVec2 },
     BotReachedBreakpoint { id: BotId },
-    BotScored { id: BotId },
     ObjectDropped { id: ObjectId },
     ObjectPicked { id: ObjectId },
 }

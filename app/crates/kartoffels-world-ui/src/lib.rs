@@ -236,7 +236,7 @@ impl View {
         };
 
         if let Some(snapshots) = &mut self.snapshots
-            && let Some(bot) = snapshots.next().await?.bots.alive.get(id)
+            && let Some(bot) = snapshots.next().await?.bots.get(id)
         {
             self.join(id, true);
             self.camera.look_at(bot.pos);

@@ -70,8 +70,6 @@ async fn init(worlds: &Worlds, theme: ThemeDef, view: &ViewCtrl) -> Result<()> {
             policy: w::Policy {
                 allow_breakpoints: true,
                 auto_respawn: true,
-                max_alive_bots: MAX_BOTS,
-                max_queued_bots: MAX_BOTS as u16,
             },
             ..worlds.config()
         })
