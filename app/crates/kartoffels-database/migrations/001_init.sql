@@ -62,7 +62,7 @@ create table match_queue (
     match_theme string not null,
     bot_id string not null,
     bot_src blob not null,
-    uploaded_at datetime not null,
+    uploaded_at datetime,
     foreign key (bot_id) references bot (id)
 );
 

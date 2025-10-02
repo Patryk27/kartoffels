@@ -143,7 +143,6 @@ impl fmt::Debug for Firmware {
         f.debug_struct("Firmware")
             .field("hash", &self.hash)
             .field("name", &self.name)
-            .field("entry", &self.entry)
             .finish()
     }
 }

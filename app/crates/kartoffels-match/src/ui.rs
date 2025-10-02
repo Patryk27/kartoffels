@@ -14,7 +14,7 @@ pub async fn run(
     frame: &mut Frame,
     mat: Match,
 ) -> Result<()> {
-    debug!(id=?mat.id(), "run()");
+    debug!(def=?mat.id(), "run()");
 
     kartoffels_world_ui::run(session, frame, |view| main(mat, view)).await?;
 

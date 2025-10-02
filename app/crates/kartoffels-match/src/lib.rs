@@ -115,14 +115,14 @@ impl Match {
     }
 
     #[instrument(skip_all)]
-    pub async fn submit(
+    pub async fn queue(
         &self,
         session: &Session,
         src: Vec<u8>,
     ) -> Result<BotId> {
         let owner = session.user_id_or_err()?;
 
-        self.send(|tx| Msg::Submit { tx, owner, src }).await?
+        self.send(|tx| Msg::Queue { tx, src, owner }).await?
     }
 
     async fn send<T>(
@@ -151,8 +151,9 @@ pub struct MatchConfig {
     mode: MatchMode,
     theme: MatchTheme,
     jitter: SignedDuration,
-    carry_len: usize,
-    queue_len: usize,
+    max_playing: usize,
+    max_queued: usize,
+    max_winners: usize,
 }
 
 impl MatchConfig {
@@ -165,8 +166,9 @@ impl MatchConfig {
             mode,
             theme,
             jitter,
-            carry_len: 64,
-            queue_len: 256,
+            max_playing: 128,
+            max_queued: 256,
+            max_winners: 64,
         }
     }
 
@@ -238,6 +240,7 @@ impl Actor {
         }
     }
 
+    #[instrument(skip_all)]
     async fn boot(&mut self) -> Result<MatchId> {
         debug!("booting");
 
@@ -262,8 +265,8 @@ impl Actor {
         if db::count_queued_bots(&mut tx, self.cfg.mode, self.cfg.theme).await?
             == 0
         {
-            for _ in 0..128 {
-                self.submit(&mut tx, None, prefabs::ROBERTO.src().to_vec())
+            for _ in 0..self.cfg.max_playing {
+                self.queue(&mut tx, prefabs::ROBERTO.src().to_vec(), None)
                     .await?;
             }
         } else {
@@ -278,9 +281,15 @@ impl Actor {
         let id = rand::thread_rng().r#gen();
         let seed = rand::thread_rng().r#gen();
 
-        let bots =
-            db::start_match(&mut tx, id, self.cfg.mode, self.cfg.theme, &seed)
-                .await?;
+        let bots = db::create_match(
+            &mut tx,
+            id,
+            self.cfg.mode,
+            self.cfg.theme,
+            self.cfg.max_playing,
+            &seed,
+        )
+        .await?;
 
         tx.commit().await?;
 
@@ -306,14 +315,12 @@ impl Actor {
     }
 
     #[instrument(skip_all)]
-    async fn submit(
+    async fn queue(
         &self,
         tx: &mut SqliteTransaction<'_>,
-        owner: Option<UserId>,
         src: Vec<u8>,
+        owner: Option<UserId>,
     ) -> Result<BotId> {
-        let id: BotId = rand::thread_rng().r#gen();
-
         let (fw, src) = task::spawn_blocking(move || {
             Firmware::parse(&src).map(|fw| (fw, src))
         })
@@ -323,15 +330,15 @@ impl Actor {
             names_generator::get_random(&mut rand::thread_rng())
         });
 
-        db::submit_bot(
+        let id = db::create_bot(tx, &name, fw.hash(), owner).await?;
+
+        db::queue_bot(
             tx,
             self.cfg.mode,
             self.cfg.theme,
             id,
-            &name,
-            fw.hash(),
-            owner,
             &src,
+            db::QueueBotAt::Back,
         )
         .await?;
 
@@ -339,25 +346,64 @@ impl Actor {
     }
 
     #[instrument(skip_all)]
+    async fn requeue(
+        &self,
+        tx: &mut SqliteTransaction<'_>,
+        id: BotId,
+        src: &[u8],
+    ) -> Result<()> {
+        db::queue_bot(
+            tx,
+            self.cfg.mode,
+            self.cfg.theme,
+            id,
+            src,
+            db::QueueBotAt::Front,
+        )
+        .await?;
+
+        Ok(())
+    }
+
+    #[instrument(skip_all)]
     async fn advance(&mut self, id: MatchId) -> Result<MatchId> {
         let mut tx = self.db.begin().await?;
-        let cfg = self.shared.borrow().cfg;
 
         // ---
 
-        info!(?id, "finishing current match");
+        let winners =
+            db::finish_match(&mut tx, id, self.cfg.max_winners).await?;
 
-        let winners = db::finish_match(&mut tx, id, cfg.carry_len).await?;
+        let winners_len = winners.len();
+
+        for (idx, db::PlayingBot { id, src }) in
+            winners.into_iter().rev().enumerate()
+        {
+            debug!(?id, "requeueing bot {}/{}", idx + 1, winners_len);
+
+            if let Err(err) = self.requeue(&mut tx, id, &src).await {
+                warn!(
+                    ?id,
+                    ?err,
+                    "couldn't requeue winner, continuing without it"
+                );
+            }
+        }
 
         // ---
 
         let id: MatchId = rand::thread_rng().r#gen();
         let seed: MatchSeed = rand::thread_rng().r#gen();
 
-        info!(?id, "starting next match");
-
-        let bots =
-            db::start_match(&mut tx, id, cfg.mode, cfg.theme, &seed).await?;
+        let bots = db::create_match(
+            &mut tx,
+            id,
+            self.cfg.mode,
+            self.cfg.theme,
+            self.cfg.max_playing,
+            &seed,
+        )
+        .await?;
 
         tx.commit().await?;
 
@@ -365,7 +411,7 @@ impl Actor {
 
         // ---
 
-        let next_round_at = cfg.next_round_at();
+        let next_round_at = self.cfg.next_round_at();
 
         self.shared.send_modify(|shared| {
             shared.next_round_at = next_round_at;
@@ -373,12 +419,17 @@ impl Actor {
 
         self.advance = Box::pin(time::sleep_until(next_round_at));
 
-        info!(?id, "next match started");
+        info!(?id, "next round started");
 
         Ok(id)
     }
 
-    async fn sync(&self, seed: MatchSeed, bots: Vec<db::Bot>) -> Result<()> {
+    #[instrument(skip_all)]
+    async fn sync(
+        &self,
+        seed: MatchSeed,
+        bots: Vec<db::PlayingBot>,
+    ) -> Result<()> {
         let mut rng = ChaCha8Rng::from_seed(seed);
         let world = self.shared.borrow().world.clone();
 
@@ -390,8 +441,8 @@ impl Actor {
 
         let bots_len = bots.len();
 
-        for (idx, db::Bot { id, src }) in bots.into_iter().enumerate() {
-            debug!(?id, "creating bot {}/{}", idx + 1, bots_len);
+        for (idx, db::PlayingBot { id, src }) in bots.into_iter().enumerate() {
+            debug!(?id, "spawning bot {}/{}", idx + 1, bots_len);
 
             let src = task::spawn_blocking(move || {
                 Firmware::parse(&src).context("couldn't parse firmware")
@@ -404,13 +455,17 @@ impl Actor {
                 Ok(src) => src,
 
                 Err(err) => {
-                    warn!(?id, ?err, "couldn't create bot, continuing");
+                    warn!(
+                        ?id,
+                        ?err,
+                        "couldn't spawn bot, continuing without it"
+                    );
+
                     continue;
                 }
             };
 
-            // TODO this generates a new bot id
-            world.create_bot(CreateBot::new(src)).await?;
+            world.create_bot(CreateBot::new(src).with_id(id)).await?;
         }
 
         Ok(())
@@ -421,9 +476,8 @@ impl Actor {
             Msg::Ping { tx } => {
                 _ = tx.send(self.handle_ping().await);
             }
-
-            Msg::Submit { tx, owner, src } => {
-                _ = tx.send(self.handle_submit(owner, src).await);
+            Msg::Queue { tx, src, owner } => {
+                _ = tx.send(self.handle_queue(src, owner).await);
             }
         }
     }
@@ -437,22 +491,22 @@ impl Actor {
         Ok(())
     }
 
-    async fn handle_submit(
+    async fn handle_queue(
         &mut self,
-        owner: UserId,
         src: Vec<u8>,
+        owner: UserId,
     ) -> Result<BotId> {
         let mut tx = self.db.begin().await?;
 
         if db::count_queued_bots(&mut tx, self.cfg.mode, self.cfg.theme).await?
-            >= self.cfg.queue_len as u32
+            >= self.cfg.max_queued
         {
             return Err(anyhow!(
                 "too many bots are already queued, try again later"
             ));
         }
 
-        let id = self.submit(&mut tx, Some(owner), src).await?;
+        let id = self.queue(&mut tx, src, Some(owner)).await?;
 
         tx.commit().await?;
 
@@ -468,7 +522,7 @@ enum Msg {
         tx: oneshot::Sender<Result<()>>,
     },
 
-    Submit {
+    Queue {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Result<BotId>>,
         owner: UserId,
@@ -488,11 +542,14 @@ mod tests {
 
         let target = Match::new(
             db.clone(),
-            MatchConfig::new(
-                MatchMode::Deathmatch,
-                MatchTheme::Arena,
-                SignedDuration::ZERO,
-            ),
+            MatchConfig {
+                mode: MatchMode::Deathmatch,
+                theme: MatchTheme::Arena,
+                jitter: SignedDuration::ZERO,
+                max_playing: 16,
+                max_queued: 32,
+                max_winners: 8,
+            },
         );
 
         (db, auth, target)
@@ -505,10 +562,14 @@ mod tests {
         let session =
             auth.sign_in(Some(&UserPublicKey::first())).await.unwrap();
 
+        target.ping().await.unwrap();
+
         target
-            .submit(&session, ROBERTO.src().to_vec())
+            .queue(&session, ROBERTO.src().to_vec())
             .await
             .unwrap();
+
+        target.ping().await.unwrap();
     }
 
     #[tokio::test]
@@ -517,11 +578,13 @@ mod tests {
         let session = auth.sign_in(None).await.unwrap();
 
         let actual = target
-            .submit(&session, Vec::new())
+            .queue(&session, Vec::new())
             .await
             .unwrap_err()
             .to_string();
 
         assert_eq!("you must be signed in to perform this action", actual);
+
+        target.ping().await.unwrap();
     }
 }

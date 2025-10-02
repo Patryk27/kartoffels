@@ -4,12 +4,19 @@ use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
 use kartoffels_auth::UserId;
 use kartoffels_world::prelude::BotId;
+use rand::Rng;
 use sqlx::SqliteTransaction;
 use sqlx::prelude::FromRow;
 use tracing::{debug, instrument};
 
+#[derive(Clone, Copy, Debug)]
+pub enum QueueBotAt {
+    Front,
+    Back,
+}
+
 #[derive(Clone, Debug, FromRow)]
-pub struct Bot {
+pub struct PlayingBot {
     pub id: BotId,
     pub src: Vec<u8>,
 }
@@ -20,7 +27,7 @@ pub async fn find_active_match(
     mode: MatchMode,
     theme: MatchTheme,
 ) -> Result<Option<MatchId>> {
-    debug!("running query");
+    debug!("finding active match");
 
     sqlx::query_scalar(
         "select id
@@ -41,10 +48,10 @@ pub async fn count_queued_bots(
     tx: &mut SqliteTransaction<'_>,
     mode: MatchMode,
     theme: MatchTheme,
-) -> Result<u32> {
-    debug!("running query");
+) -> Result<usize> {
+    debug!("counting queued bots");
 
-    let len = sqlx::query_scalar(
+    let len: Option<u32> = sqlx::query_scalar(
         "select count(*)
            from match_queue
           where match_mode = ?
@@ -55,22 +62,19 @@ pub async fn count_queued_bots(
     .fetch_optional(tx.as_mut())
     .await?;
 
-    Ok(len.unwrap_or_default())
+    Ok(len.unwrap_or_default() as usize)
 }
 
-#[allow(clippy::too_many_arguments)]
-#[instrument(skip(tx, src))]
-pub async fn submit_bot(
+#[instrument(skip(tx))]
+pub async fn create_bot(
     tx: &mut SqliteTransaction<'_>,
-    mode: MatchMode,
-    theme: MatchTheme,
-    id: BotId,
     name: &str,
     hash: &str,
     owner: Option<UserId>,
-    src: &[u8],
-) -> Result<()> {
-    debug!("running query");
+) -> Result<BotId> {
+    debug!("creating bot");
+
+    let id = rand::thread_rng().r#gen();
 
     sqlx::query(
         "insert into bot (
@@ -95,6 +99,25 @@ pub async fn submit_bot(
     .execute(tx.as_mut())
     .await?;
 
+    Ok(id)
+}
+
+#[instrument(skip(tx, src))]
+pub async fn queue_bot(
+    tx: &mut SqliteTransaction<'_>,
+    mode: MatchMode,
+    theme: MatchTheme,
+    id: BotId,
+    src: &[u8],
+    place: QueueBotAt,
+) -> Result<()> {
+    debug!("queueing bot");
+
+    let uploaded_at = match place {
+        QueueBotAt::Front => None,
+        QueueBotAt::Back => Some(Timestamp::now().to_sqlx()),
+    };
+
     sqlx::query(
         "insert into match_queue (
              match_mode,
@@ -114,7 +137,7 @@ pub async fn submit_bot(
     .bind(theme)
     .bind(id)
     .bind(src)
-    .bind(Timestamp::now().to_sqlx())
+    .bind(uploaded_at)
     .execute(tx.as_mut())
     .await?;
 
@@ -122,14 +145,15 @@ pub async fn submit_bot(
 }
 
 #[instrument(skip(tx, seed))]
-pub async fn start_match(
+pub async fn create_match(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
     mode: MatchMode,
     theme: MatchTheme,
+    players: usize,
     seed: &MatchSeed,
-) -> Result<Vec<Bot>> {
-    debug!("running query");
+) -> Result<Vec<PlayingBot>> {
+    debug!("creating match");
 
     sqlx::query(
         "insert into match (
@@ -160,12 +184,13 @@ pub async fn start_match(
                 from match_queue
                where match_mode = ?
                  and match_theme = ?
-            order by uploaded_at asc
-               limit 128",
+            order by uploaded_at asc nulls first
+               limit ?",
     )
     .bind(id)
     .bind(mode)
     .bind(theme)
+    .bind(players as u32)
     .execute(tx.as_mut())
     .await?;
 
@@ -192,8 +217,8 @@ pub async fn start_match(
 pub async fn resume_match(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
-) -> Result<(MatchSeed, Vec<Bot>)> {
-    debug!("running query");
+) -> Result<(MatchSeed, Vec<PlayingBot>)> {
+    debug!("finding resumable match");
 
     let seed: Vec<u8> = sqlx::query_scalar(
         "    update match
@@ -216,8 +241,8 @@ pub async fn resume_match(
 async fn find_match_bots(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
-) -> Result<Vec<Bot>> {
-    debug!("running query");
+) -> Result<Vec<PlayingBot>> {
+    debug!("finding match bots");
 
     let bots = sqlx::query_as(
         "  select bot_id as id,
@@ -238,8 +263,8 @@ pub async fn finish_match(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
     winners: usize,
-) -> Result<Vec<Bot>> {
-    debug!("running query");
+) -> Result<Vec<PlayingBot>> {
+    debug!("finishing match");
 
     sqlx::query(
         "update match
@@ -251,7 +276,7 @@ pub async fn finish_match(
     .execute(tx.as_mut())
     .await?;
 
-    let bots = sqlx::query_as(
+    let winners = sqlx::query_as(
         "  select bot_id as id,
                   bot_src as src
              from match_bot
@@ -273,5 +298,5 @@ pub async fn finish_match(
     .execute(tx.as_mut())
     .await?;
 
-    Ok(bots)
+    Ok(winners)
 }
