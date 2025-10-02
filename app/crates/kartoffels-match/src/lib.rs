@@ -23,7 +23,9 @@ use std::pin::Pin;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, Sleep};
 use tokio::{select, task, time};
-use tracing::{Instrument, Span, debug, error, info, instrument, warn};
+use tracing::{
+    Instrument, Span, debug, error, info, info_span, instrument, warn,
+};
 
 pub type MatchSeed = <ChaCha8Rng as SeedableRng>::Seed;
 
@@ -36,14 +38,9 @@ pub struct Match {
 impl Match {
     const ERR: &str = "match has crashed";
 
-    #[instrument(name = "match", skip(db, jitter))]
-    pub fn new(
-        db: Database,
-        mode: MatchMode,
-        theme: MatchTheme,
-        jitter: SignedDuration,
-    ) -> Self {
-        info!(?jitter, "creating");
+    #[instrument(skip_all)]
+    pub fn new(db: Database, cfg: MatchConfig) -> Self {
+        info!(?cfg, "creating");
 
         let (tx, rx) = mpsc::channel(128);
 
@@ -53,8 +50,8 @@ impl Match {
                 events: false,
                 map: w::Map::default(),
                 policy: w::Policy {
-                    allow_breakpoints: false,
-                    auto_respawn: false,
+                    breakpoints: false,
+                    respawn: false,
                 },
                 seed: None,
             });
@@ -63,22 +60,28 @@ impl Match {
         };
 
         let (shared_tx, shared_rx) = watch::channel(Shared {
-            mode,
-            theme,
+            cfg,
             world,
-            next_round_at: Actor::next_round_at(jitter),
+            next_round_at: cfg.next_round_at(),
         });
 
-        let this = Actor::new(db, jitter, shared_tx);
+        let this = Actor::new(db, shared_tx);
 
-        task::spawn(
+        task::spawn({
+            let span = info_span!(
+                parent: Span::current(),
+                "match",
+                mode=?cfg.mode,
+                theme=?cfg.theme,
+            );
+
             async move {
                 if let Err(err) = this.main(rx).await {
-                    error!(?mode, ?theme, ?err, "match crashed");
+                    error!(?err, "match crashed");
                 }
             }
-            .in_current_span(),
-        );
+            .instrument(span)
+        });
 
         Self {
             tx,
@@ -87,15 +90,15 @@ impl Match {
     }
 
     pub fn id(&self) -> (MatchMode, MatchTheme) {
-        self.shared.borrow().id()
+        (self.mode(), self.theme())
     }
 
     pub fn mode(&self) -> MatchMode {
-        self.shared.borrow().mode
+        self.shared.borrow().cfg.mode
     }
 
     pub fn theme(&self) -> MatchTheme {
-        self.shared.borrow().theme
+        self.shared.borrow().cfg.theme
     }
 
     pub fn world(&self) -> World {
@@ -143,41 +146,73 @@ impl Match {
     }
 }
 
-#[derive(Debug)]
-struct Shared {
+#[derive(Clone, Copy, Debug)]
+pub struct MatchConfig {
     mode: MatchMode,
     theme: MatchTheme,
-    world: World,
-    next_round_at: Instant,
+    jitter: SignedDuration,
+    carry_len: usize,
+    queue_len: usize,
 }
 
-impl Shared {
-    fn id(&self) -> (MatchMode, MatchTheme) {
-        (self.mode, self.theme)
+impl MatchConfig {
+    pub fn new(
+        mode: MatchMode,
+        theme: MatchTheme,
+        jitter: SignedDuration,
+    ) -> Self {
+        Self {
+            mode,
+            theme,
+            jitter,
+            carry_len: 64,
+            queue_len: 256,
+        }
     }
+
+    fn next_round_at(&self) -> Instant {
+        let now = Timestamp::now();
+
+        let then = now
+            .round(
+                TimestampRound::new()
+                    .mode(RoundMode::Ceil)
+                    .smallest(Unit::Minute)
+                    .increment(5),
+            )
+            .unwrap();
+
+        let then = then + self.jitter;
+
+        Instant::now()
+            .checked_add(then.duration_since(now).try_into().unwrap())
+            .unwrap()
+    }
+}
+
+#[derive(Debug)]
+struct Shared {
+    cfg: MatchConfig,
+    world: World,
+    next_round_at: Instant,
 }
 
 #[derive(Debug)]
 struct Actor {
     db: Database,
-    jitter: SignedDuration,
+    cfg: MatchConfig,
     shared: watch::Sender<Shared>,
     advance: Pin<Box<Sleep>>,
 }
 
 impl Actor {
-    const MAX_QUEUE_LEN: u32 = 256;
-
-    fn new(
-        db: Database,
-        jitter: SignedDuration,
-        shared: watch::Sender<Shared>,
-    ) -> Self {
+    fn new(db: Database, shared: watch::Sender<Shared>) -> Self {
+        let cfg = shared.borrow().cfg;
         let advance = time::sleep_until(shared.borrow().next_round_at);
 
         Self {
             db,
-            jitter,
+            cfg,
             shared,
             advance: Box::pin(advance),
         }
@@ -207,10 +242,10 @@ impl Actor {
         debug!("booting");
 
         let mut tx = self.db.begin().await?;
-        let (mode, theme) = self.shared.borrow().id();
 
-        if let Some((id, _seed)) =
-            db::find_active_match(&mut tx, mode, theme).await?
+        if let Some(id) =
+            db::find_active_match(&mut tx, self.cfg.mode, self.cfg.theme)
+                .await?
         {
             self.boot_resume(id).await
         } else {
@@ -223,18 +258,13 @@ impl Actor {
         info!("creating match");
 
         let mut tx = self.db.begin().await?;
-        let (mode, theme) = self.shared.borrow().id();
 
-        if db::count_queued_bots(&mut tx, mode, theme).await? == 0 {
+        if db::count_queued_bots(&mut tx, self.cfg.mode, self.cfg.theme).await?
+            == 0
+        {
             for _ in 0..128 {
-                Self::submit(
-                    &mut tx,
-                    mode,
-                    theme,
-                    None,
-                    prefabs::ROBERTO.src().to_vec(),
-                )
-                .await?;
+                self.submit(&mut tx, None, prefabs::ROBERTO.src().to_vec())
+                    .await?;
             }
         } else {
             warn!(
@@ -245,9 +275,12 @@ impl Actor {
 
         // ---
 
-        let id: MatchId = rand::thread_rng().r#gen();
-        let seed: MatchSeed = rand::thread_rng().r#gen();
-        let bots = db::start_match(&mut tx, id, mode, theme, &seed).await?;
+        let id = rand::thread_rng().r#gen();
+        let seed = rand::thread_rng().r#gen();
+
+        let bots =
+            db::start_match(&mut tx, id, self.cfg.mode, self.cfg.theme, &seed)
+                .await?;
 
         tx.commit().await?;
 
@@ -274,9 +307,8 @@ impl Actor {
 
     #[instrument(skip_all)]
     async fn submit(
+        &self,
         tx: &mut SqliteTransaction<'_>,
-        mode: MatchMode,
-        theme: MatchTheme,
         owner: Option<UserId>,
         src: Vec<u8>,
     ) -> Result<BotId> {
@@ -291,8 +323,17 @@ impl Actor {
             names_generator::get_random(&mut rand::thread_rng())
         });
 
-        db::queue_bot(tx, mode, theme, id, &name, fw.hash(), owner, &src)
-            .await?;
+        db::submit_bot(
+            tx,
+            self.cfg.mode,
+            self.cfg.theme,
+            id,
+            &name,
+            fw.hash(),
+            owner,
+            &src,
+        )
+        .await?;
 
         Ok(id)
     }
@@ -300,23 +341,23 @@ impl Actor {
     #[instrument(skip_all)]
     async fn advance(&mut self, id: MatchId) -> Result<MatchId> {
         let mut tx = self.db.begin().await?;
-        let (mode, theme) = self.shared.borrow().id();
+        let cfg = self.shared.borrow().cfg;
 
-        // TODO
-        let _carried_bots = {
-            info!(?id, "finishing current round");
+        // ---
 
-            db::finish_match(&mut tx, id).await?
-        };
+        info!(?id, "finishing current match");
+
+        let winners = db::finish_match(&mut tx, id, cfg.carry_len).await?;
 
         // ---
 
         let id: MatchId = rand::thread_rng().r#gen();
         let seed: MatchSeed = rand::thread_rng().r#gen();
 
-        info!(?id, "starting next round");
+        info!(?id, "starting next match");
 
-        let bots = db::start_match(&mut tx, id, mode, theme, &seed).await?;
+        let bots =
+            db::start_match(&mut tx, id, cfg.mode, cfg.theme, &seed).await?;
 
         tx.commit().await?;
 
@@ -324,7 +365,7 @@ impl Actor {
 
         // ---
 
-        let next_round_at = Self::next_round_at(self.jitter);
+        let next_round_at = cfg.next_round_at();
 
         self.shared.send_modify(|shared| {
             shared.next_round_at = next_round_at;
@@ -332,7 +373,7 @@ impl Actor {
 
         self.advance = Box::pin(time::sleep_until(next_round_at));
 
-        info!(?id, "next round started");
+        info!(?id, "next match started");
 
         Ok(id)
     }
@@ -340,9 +381,9 @@ impl Actor {
     async fn sync(&self, seed: MatchSeed, bots: Vec<db::Bot>) -> Result<()> {
         let mut rng = ChaCha8Rng::from_seed(seed);
         let world = self.shared.borrow().world.clone();
-        let theme = self.shared.borrow().theme;
 
-        theme
+        self.cfg
+            .theme
             .init(&mut rng, &world)
             .await
             .context("couldn't initialize the world")?;
@@ -402,40 +443,20 @@ impl Actor {
         src: Vec<u8>,
     ) -> Result<BotId> {
         let mut tx = self.db.begin().await?;
-        let (mode, theme) = self.shared.borrow().id();
 
-        if db::count_queued_bots(&mut tx, mode, theme).await?
-            >= Self::MAX_QUEUE_LEN
+        if db::count_queued_bots(&mut tx, self.cfg.mode, self.cfg.theme).await?
+            >= self.cfg.queue_len as u32
         {
             return Err(anyhow!(
                 "too many bots are already queued, try again later"
             ));
         }
 
-        let id = Self::submit(&mut tx, mode, theme, Some(owner), src).await?;
+        let id = self.submit(&mut tx, Some(owner), src).await?;
 
         tx.commit().await?;
 
         Ok(id)
-    }
-
-    fn next_round_at(jitter: SignedDuration) -> Instant {
-        let now = Timestamp::now();
-
-        let then = now
-            .round(
-                TimestampRound::new()
-                    .mode(RoundMode::Ceil)
-                    .smallest(Unit::Minute)
-                    .increment(5),
-            )
-            .unwrap();
-
-        let then = then + jitter;
-
-        Instant::now()
-            .checked_add(then.duration_since(now).try_into().unwrap())
-            .unwrap()
     }
 }
 
@@ -467,9 +488,11 @@ mod tests {
 
         let target = Match::new(
             db.clone(),
-            MatchMode::Deathmatch,
-            MatchTheme::Arena,
-            SignedDuration::ZERO,
+            MatchConfig::new(
+                MatchMode::Deathmatch,
+                MatchTheme::Arena,
+                SignedDuration::ZERO,
+            ),
         );
 
         (db, auth, target)

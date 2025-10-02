@@ -124,8 +124,8 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, IVec2)> {
     let world = worlds
         .create(w::Config {
             policy: w::Policy {
-                allow_breakpoints: true,
-                auto_respawn: false,
+                breakpoints: true,
+                respawn: false,
             },
             ..worlds.config()
         })

@@ -67,7 +67,7 @@ async fn breakpoint() {
 async fn breakpoint_off() {
     let world = kartoffels_world::create(Config {
         policy: Policy {
-            allow_breakpoints: false,
+            breakpoints: false,
             ..config().policy
         },
         ..config()

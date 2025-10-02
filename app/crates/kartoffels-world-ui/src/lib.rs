@@ -123,7 +123,7 @@ impl View {
         #[cfg(not(feature = "testing"))] // makes assertions more fragile
         if let Some(bot) = &self.bot
             && bot.follow
-            && let Some(bot) = self.snapshot.bots.alive.get(bot.id)
+            && let Some(bot) = self.snapshot.bots.get(bot.id)
         {
             self.camera.look_at(bot.pos);
         }

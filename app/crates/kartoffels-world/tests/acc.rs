@@ -48,8 +48,8 @@ fn config() -> Config {
         events: true,
         map,
         policy: Policy {
-            allow_breakpoints: true,
-            auto_respawn: true,
+            breakpoints: true,
+            respawn: true,
         },
         seed: Some(Default::default()),
     }

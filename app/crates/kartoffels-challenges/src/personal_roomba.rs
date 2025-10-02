@@ -99,8 +99,8 @@ async fn init(
     let world = worlds
         .create(w::Config {
             policy: w::Policy {
-                allow_breakpoints: true,
-                auto_respawn: false,
+                breakpoints: true,
+                respawn: false,
             },
             ..worlds.config()
         })

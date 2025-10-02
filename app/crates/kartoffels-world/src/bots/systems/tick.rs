@@ -32,7 +32,7 @@ pub fn tick(world: &mut World) {
                 }
 
                 Err(TickError::GotEbreak) => {
-                    if world.policy.allow_breakpoints {
+                    if world.policy.breakpoints {
                         bot.events.add(&world.clock, "reached a breakpoint");
                         world.events.add(Event::BotReachedBreakpoint { id });
                         world.paused = true;

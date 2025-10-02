@@ -43,8 +43,8 @@ impl TutorialCtxt {
                 clock: w::Clock::Normal,
                 map,
                 policy: w::Policy {
-                    allow_breakpoints: false,
-                    auto_respawn: false,
+                    breakpoints: false,
+                    respawn: false,
                 },
                 ..worlds.config()
             })

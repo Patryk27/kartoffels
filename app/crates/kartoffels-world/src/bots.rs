@@ -100,7 +100,7 @@ impl Bots {
 
         killed.events.add(clock, &*reason);
 
-        if policy.auto_respawn && !killed.oneshot {
+        if policy.respawn && !killed.oneshot {
             events.add(Event::BotDeployed { id: killed.id });
 
             self.add(killed).unwrap();

@@ -3,7 +3,7 @@ pub mod ui;
 use anyhow::{Context, Result};
 use jiff::SignedDuration;
 use kartoffels_database::Database;
-use kartoffels_match::{Match, MatchMode, MatchTheme};
+use kartoffels_match::{Match, MatchConfig, MatchMode, MatchTheme};
 use std::sync::Arc;
 
 #[derive(Clone, Debug)]
@@ -18,7 +18,11 @@ impl Matches {
 
         for mode in MatchMode::all() {
             for theme in MatchTheme::all() {
-                matches.push(Match::new(db.clone(), mode, theme, jitter));
+                matches.push(Match::new(
+                    db.clone(),
+                    MatchConfig::new(mode, theme, jitter),
+                ));
+
                 jitter += SignedDuration::new(60, 0);
             }
         }

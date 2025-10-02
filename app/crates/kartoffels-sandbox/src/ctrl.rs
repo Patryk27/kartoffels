@@ -68,8 +68,8 @@ async fn init(worlds: &Worlds, theme: ThemeDef, view: &ViewCtrl) -> Result<()> {
     let world = worlds
         .create(w::Config {
             policy: w::Policy {
-                allow_breakpoints: true,
-                auto_respawn: true,
+                breakpoints: true,
+                respawn: true,
             },
             ..worlds.config()
         })

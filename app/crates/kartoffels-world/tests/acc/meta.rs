@@ -175,7 +175,7 @@ async fn set_spawn() {
 async fn with_auto_respawn() {
     let world = kartoffels_world::create(Config {
         policy: Policy {
-            auto_respawn: true,
+            respawn: true,
             ..config().policy
         },
         ..config()
@@ -214,7 +214,7 @@ async fn with_auto_respawn() {
 async fn without_auto_respawn() {
     let world = kartoffels_world::create(Config {
         policy: Policy {
-            auto_respawn: false,
+            respawn: false,
             ..config().policy
         },
         ..config()
@@ -234,8 +234,8 @@ async fn without_auto_respawn() {
 async fn err_too_many_bots() {
     let world = kartoffels_world::create(Config {
         policy: Policy {
-            allow_breakpoints: false,
-            auto_respawn: true,
+            breakpoints: false,
+            respawn: true,
         },
         ..config()
     });

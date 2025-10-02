@@ -19,11 +19,11 @@ pub async fn find_active_match(
     tx: &mut SqliteTransaction<'_>,
     mode: MatchMode,
     theme: MatchTheme,
-) -> Result<Option<(MatchId, Vec<u8>)>> {
+) -> Result<Option<MatchId>> {
     debug!("running query");
 
-    sqlx::query_as(
-        "select id, seed
+    sqlx::query_scalar(
+        "select id
            from match
           where mode = ? and
                 theme = ? and
@@ -44,7 +44,7 @@ pub async fn count_queued_bots(
 ) -> Result<u32> {
     debug!("running query");
 
-    let (len,) = sqlx::query_as(
+    let len = sqlx::query_scalar(
         "select count(*)
            from match_queue
           where match_mode = ?
@@ -53,14 +53,14 @@ pub async fn count_queued_bots(
     .bind(mode)
     .bind(theme)
     .fetch_optional(tx.as_mut())
-    .await?
-    .unwrap_or_default();
+    .await?;
 
-    Ok(len)
+    Ok(len.unwrap_or_default())
 }
 
+#[allow(clippy::too_many_arguments)]
 #[instrument(skip(tx, src))]
-pub async fn queue_bot(
+pub async fn submit_bot(
     tx: &mut SqliteTransaction<'_>,
     mode: MatchMode,
     theme: MatchTheme,
@@ -127,7 +127,7 @@ pub async fn start_match(
     id: MatchId,
     mode: MatchMode,
     theme: MatchTheme,
-    seed: &[u8],
+    seed: &MatchSeed,
 ) -> Result<Vec<Bot>> {
     debug!("running query");
 
@@ -185,7 +185,7 @@ pub async fn start_match(
     .execute(tx.as_mut())
     .await?;
 
-    Ok(find_match_bots(tx, id).await?)
+    find_match_bots(tx, id).await
 }
 
 #[instrument(skip(tx))]
@@ -195,7 +195,7 @@ pub async fn resume_match(
 ) -> Result<(MatchSeed, Vec<Bot>)> {
     debug!("running query");
 
-    let (seed,): (Vec<u8>,) = sqlx::query_as(
+    let seed: Vec<u8> = sqlx::query_scalar(
         "    update match
                 set started_at = ?
               where id = ?
@@ -237,6 +237,7 @@ async fn find_match_bots(
 pub async fn finish_match(
     tx: &mut SqliteTransaction<'_>,
     id: MatchId,
+    winners: usize,
 ) -> Result<Vec<Bot>> {
     debug!("running query");
 
@@ -251,13 +252,15 @@ pub async fn finish_match(
     .await?;
 
     let bots = sqlx::query_as(
-        "  select bot_id, bot_src
+        "  select bot_id as id,
+                  bot_src as src
              from match_bot
             where match_id = ?
          order by bot_score desc
-            limit 64",
+            limit ?",
     )
     .bind(id)
+    .bind(winners as i32)
     .fetch_all(tx.as_mut())
     .await?;
 

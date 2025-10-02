@@ -37,8 +37,8 @@ impl BenchCmd {
                     events: false,
                     map,
                     policy: Policy {
-                        allow_breakpoints: false,
-                        auto_respawn: true,
+                        breakpoints: false,
+                        respawn: true,
                     },
                     seed: Default::default(),
                 });
