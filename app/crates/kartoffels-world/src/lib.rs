@@ -145,6 +145,10 @@ impl World {
         Ok(EventStream::new(events))
     }
 
+    pub fn snapshot(&self) -> Arc<Snapshot> {
+        self.snapshots.borrow().clone()
+    }
+
     pub fn snapshots(&self) -> SnapshotStream {
         SnapshotStream::new(&self.snapshots)
     }

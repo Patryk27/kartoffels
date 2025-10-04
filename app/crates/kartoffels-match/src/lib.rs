@@ -129,6 +129,11 @@ impl Match {
         self.send(|tx| Msg::Queue { tx, src, owner }).await?
     }
 
+    #[instrument(skip_all)]
+    pub async fn advance(&self) -> Result<()> {
+        self.send(|tx| Msg::Advance { tx }).await?
+    }
+
     async fn send<T>(
         &self,
         req: impl FnOnce(oneshot::Sender<T>) -> Msg,
@@ -225,6 +230,7 @@ struct Shared {
 #[derivative(Debug)]
 struct Actor {
     db: Database,
+    id: MatchId,
     cfg: MatchConfig,
     shared: watch::Sender<Shared>,
 
@@ -234,6 +240,10 @@ struct Actor {
 
 impl Actor {
     fn new(db: Database, shared: watch::Sender<Shared>) -> Self {
+        // HACK we don't know the match id just yet, it will be filled out
+        //      during self.boot() - it's just that keeping it stored in `self`
+        //      is easier than passing it around
+        let id = MatchId::new(1);
         let cfg = shared.borrow().cfg;
 
         let advance: Pin<Box<dyn Future<Output = ()> + Send + Sync>> =
@@ -245,6 +255,7 @@ impl Actor {
 
         Self {
             db,
+            id,
             cfg,
             shared,
             advance,
@@ -252,14 +263,14 @@ impl Actor {
     }
 
     async fn main(mut self, mut rx: mpsc::Receiver<(Span, Msg)>) -> Result<()> {
-        let mut id = self.boot().await?;
+        self.boot().await?;
 
         info!("ready");
 
         loop {
             select! {
                 _ = &mut self.advance => {
-                    id = self.advance(id).await.context("couldn't advance")?;
+                    self.advance().await.context("couldn't advance")?;
                 }
 
                 request = rx.recv() => {
@@ -272,7 +283,7 @@ impl Actor {
     }
 
     #[instrument(skip_all)]
-    async fn boot(&mut self) -> Result<MatchId> {
+    async fn boot(&mut self) -> Result<()> {
         debug!("booting");
 
         let mut tx = self.db.begin().await?;
@@ -281,17 +292,20 @@ impl Actor {
             db::find_active_match(&mut tx, self.cfg.mode, self.cfg.theme)
                 .await?
         {
-            self.boot_resume(tx, id).await
+            self.id = id;
+            self.boot_resume(tx).await?;
         } else {
-            self.boot_create(tx).await
+            self.boot_create(tx).await?;
         }
+
+        Ok(())
     }
 
     #[instrument(skip_all)]
     async fn boot_create(
         &mut self,
         mut tx: SqliteTransaction<'_>,
-    ) -> Result<MatchId> {
+    ) -> Result<()> {
         info!("creating match");
 
         if self.cfg.auto_populate {
@@ -303,12 +317,12 @@ impl Actor {
 
         // ---
 
-        let id = rand::thread_rng().r#gen();
+        self.id = rand::thread_rng().r#gen();
         let seed = rand::thread_rng().r#gen();
 
         let bots = db::create_match(
             &mut tx,
-            id,
+            self.id,
             self.cfg.mode,
             self.cfg.theme,
             self.cfg.max_playing,
@@ -322,24 +336,23 @@ impl Actor {
 
         self.sync(seed, bots).await?;
 
-        Ok(id)
+        Ok(())
     }
 
     #[instrument(skip_all)]
     async fn boot_resume(
         &mut self,
         mut tx: SqliteTransaction<'_>,
-        id: MatchId,
-    ) -> Result<MatchId> {
-        info!(?id, "resuming match");
+    ) -> Result<()> {
+        info!(id=?self.id, "resuming match");
 
-        let (seed, bots) = db::resume_match(&mut tx, id).await?;
+        let (seed, bots) = db::resume_match(&mut tx, self.id).await?;
 
         tx.commit().await?;
 
         self.sync(seed, bots).await?;
 
-        Ok(id)
+        Ok(())
     }
 
     #[instrument(skip_all)]
@@ -394,13 +407,13 @@ impl Actor {
     }
 
     #[instrument(skip_all)]
-    async fn advance(&mut self, id: MatchId) -> Result<MatchId> {
+    async fn advance(&mut self) -> Result<()> {
         let mut tx = self.db.begin().await?;
 
         // ---
 
         let winners =
-            db::finish_match(&mut tx, id, self.cfg.max_winners).await?;
+            db::finish_match(&mut tx, self.id, self.cfg.max_winners).await?;
 
         for (idx, db::PlayingBot { id, src }) in
             winners.iter().rev().enumerate()
@@ -447,9 +460,11 @@ impl Actor {
             self.advance = Box::pin(future::pending());
         }
 
+        self.id = id;
+
         info!(?id, "next round started");
 
-        Ok(id)
+        Ok(())
     }
 
     #[instrument(skip_all)]
@@ -509,6 +524,9 @@ impl Actor {
             Msg::Queue { tx, src, owner } => {
                 _ = tx.send(self.handle_queue(src, owner).await);
             }
+            Msg::Advance { tx } => {
+                _ = tx.send(self.advance().await);
+            }
         }
     }
 
@@ -558,13 +576,18 @@ enum Msg {
         owner: UserId,
         src: Vec<u8>,
     },
+
+    Advance {
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<Result<()>>,
+    },
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use kartoffels_auth::{Auth, UserPublicKey};
-    use kartoffels_prefabs::ROBERTO;
+    use kartoffels_prefabs::{DUMMY, ROBERTO};
 
     fn config() -> MatchConfig {
         MatchConfig {
@@ -597,7 +620,7 @@ mod tests {
 
         assert_eq!(
             config().max_playing,
-            target.world().snapshots().next().await.unwrap().bots.len(),
+            target.world().snapshot().bots.len(),
             "make sure auto-populate works",
         );
 
@@ -606,12 +629,32 @@ mod tests {
         let session =
             auth.sign_in(Some(&UserPublicKey::first())).await.unwrap();
 
-        target
-            .queue(&session, ROBERTO.src().to_vec())
-            .await
-            .unwrap();
+        let id = target.queue(&session, DUMMY.src().to_vec()).await.unwrap();
 
         target.ping().await.unwrap();
+
+        // Make sure that bot doesn't get spawned immediately upon being queued
+        assert!(
+            target
+                .world()
+                .snapshot()
+                .bots
+                .iter()
+                .all(|bot| bot.id != id),
+        );
+
+        target.advance().await.unwrap();
+        target.ping().await.unwrap();
+
+        // ... but rather during the next round
+        assert!(
+            target
+                .world()
+                .snapshot()
+                .bots
+                .iter()
+                .any(|bot| bot.id == id),
+        );
     }
 
     #[tokio::test]
