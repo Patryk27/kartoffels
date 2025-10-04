@@ -1,6 +1,6 @@
 use anyhow::Result;
 use glam::uvec2;
-use kartoffels_world::prelude::{Cave, MapBuilder, World};
+use kartoffels_world::prelude::{Arena, Cave, MapBuilder, World};
 use rand::RngCore;
 use sqlx::prelude::Type;
 use termwiz::input::KeyCode;
@@ -41,19 +41,21 @@ impl MatchTheme {
     ) -> Result<()> {
         info!("initializing world");
 
-        match self {
-            MatchTheme::Arena => todo!(),
+        let map = match self {
+            MatchTheme::Arena => {
+                Arena::new(64).build(rng, MapBuilder::detached()).await
+            }
 
             MatchTheme::Cave => {
-                let map = Cave::new(uvec2(128, 64))
+                Cave::new(uvec2(128, 64))
                     .build(rng, MapBuilder::detached())
-                    .await;
-
-                world.reset().await?;
-                world.set_map(map).await?;
-
-                Ok(())
+                    .await
             }
-        }
+        };
+
+        world.reset().await?;
+        world.set_map(map).await?;
+
+        Ok(())
     }
 }

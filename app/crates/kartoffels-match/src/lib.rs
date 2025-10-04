@@ -46,7 +46,7 @@ impl Match {
 
         let world = {
             let world = kartoffels_world::create(w::Config {
-                clock: w::Clock::Normal,
+                clock: cfg.clock,
                 events: false,
                 map: w::Map::default(),
                 policy: w::Policy {
@@ -151,9 +151,11 @@ pub struct MatchConfig {
     mode: MatchMode,
     theme: MatchTheme,
     jitter: SignedDuration,
+    clock: w::Clock,
     max_playing: usize,
     max_queued: usize,
     max_winners: usize,
+    auto_populate: bool,
 }
 
 impl MatchConfig {
@@ -166,9 +168,11 @@ impl MatchConfig {
             mode,
             theme,
             jitter,
+            clock: w::Clock::Normal,
             max_playing: 128,
             max_queued: 256,
             max_winners: 64,
+            auto_populate: true,
         }
     }
 
@@ -250,30 +254,24 @@ impl Actor {
             db::find_active_match(&mut tx, self.cfg.mode, self.cfg.theme)
                 .await?
         {
-            self.boot_resume(id).await
+            self.boot_resume(tx, id).await
         } else {
-            self.boot_create().await
+            self.boot_create(tx).await
         }
     }
 
     #[instrument(skip_all)]
-    async fn boot_create(&mut self) -> Result<MatchId> {
+    async fn boot_create(
+        &mut self,
+        mut tx: SqliteTransaction<'_>,
+    ) -> Result<MatchId> {
         info!("creating match");
 
-        let mut tx = self.db.begin().await?;
-
-        if db::count_queued_bots(&mut tx, self.cfg.mode, self.cfg.theme).await?
-            == 0
-        {
+        if self.cfg.auto_populate {
             for _ in 0..self.cfg.max_playing {
                 self.queue(&mut tx, prefabs::ROBERTO.src().to_vec(), None)
                     .await?;
             }
-        } else {
-            warn!(
-                "it seems this match has been already partially created, \
-                 trying to recover"
-            );
         }
 
         // ---
@@ -301,10 +299,13 @@ impl Actor {
     }
 
     #[instrument(skip_all)]
-    async fn boot_resume(&mut self, id: MatchId) -> Result<MatchId> {
+    async fn boot_resume(
+        &mut self,
+        mut tx: SqliteTransaction<'_>,
+        id: MatchId,
+    ) -> Result<MatchId> {
         info!(?id, "resuming match");
 
-        let mut tx = self.db.begin().await?;
         let (seed, bots) = db::resume_match(&mut tx, id).await?;
 
         tx.commit().await?;
@@ -536,33 +537,45 @@ mod tests {
     use kartoffels_auth::{Auth, UserPublicKey};
     use kartoffels_prefabs::ROBERTO;
 
-    async fn system() -> (Database, Auth, Match) {
+    fn config() -> MatchConfig {
+        MatchConfig {
+            mode: MatchMode::Deathmatch,
+            theme: MatchTheme::Arena,
+            jitter: SignedDuration::ZERO,
+            clock: w::Clock::manual(),
+            max_playing: 16,
+            max_queued: 32,
+            max_winners: 8,
+            auto_populate: true,
+        }
+    }
+
+    async fn system(config: MatchConfig) -> (Database, Auth, Match) {
         let db = Database::test().await;
         let auth = Auth::new(db.clone());
-
-        let target = Match::new(
-            db.clone(),
-            MatchConfig {
-                mode: MatchMode::Deathmatch,
-                theme: MatchTheme::Arena,
-                jitter: SignedDuration::ZERO,
-                max_playing: 16,
-                max_queued: 32,
-                max_winners: 8,
-            },
-        );
+        let target = Match::new(db.clone(), config);
 
         (db, auth, target)
     }
 
     #[tokio::test]
     async fn smoke() {
-        let (_, auth, target) = system().await;
+        let (_, auth, target) = system(config()).await;
+
+        // ---
+
+        target.ping().await.unwrap();
+
+        assert_eq!(
+            config().max_playing,
+            target.world().snapshots().next().await.unwrap().bots.len(),
+            "make sure auto-populate works",
+        );
+
+        // ---
 
         let session =
             auth.sign_in(Some(&UserPublicKey::first())).await.unwrap();
-
-        target.ping().await.unwrap();
 
         target
             .queue(&session, ROBERTO.src().to_vec())
@@ -574,7 +587,7 @@ mod tests {
 
     #[tokio::test]
     async fn anonymous() {
-        let (_, auth, target) = system().await;
+        let (_, auth, target) = system(config()).await;
         let session = auth.sign_in(None).await.unwrap();
 
         let actual = target
@@ -586,5 +599,43 @@ mod tests {
         assert_eq!("you must be signed in to perform this action", actual);
 
         target.ping().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn overcrowded() {
+        let (_, auth, target) = system(MatchConfig {
+            auto_populate: false,
+            ..config()
+        })
+        .await;
+
+        // ---
+
+        target.ping().await.unwrap();
+
+        assert_eq!(
+            0,
+            target.world().snapshots().next().await.unwrap().bots.len(),
+        );
+
+        // ---
+
+        let session =
+            auth.sign_in(Some(&UserPublicKey::first())).await.unwrap();
+
+        for _ in 0..config().max_queued {
+            target
+                .queue(&session, ROBERTO.src().to_vec())
+                .await
+                .unwrap();
+        }
+
+        let actual = target
+            .queue(&session, Vec::new())
+            .await
+            .unwrap_err()
+            .to_string();
+
+        assert_eq!("too many bots are already queued, try again later", actual);
     }
 }

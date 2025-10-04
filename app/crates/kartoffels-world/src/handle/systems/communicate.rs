@@ -121,7 +121,6 @@ pub fn communicate(world: &mut World) {
 
             Msg::Reset { tx } => {
                 world.bots = Default::default();
-                world.clock = Default::default();
                 world.map = Default::default();
                 world.objects = Default::default();
 
