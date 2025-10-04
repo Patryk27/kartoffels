@@ -41,11 +41,10 @@ async fn pause_and_resume() {
 #[tokio::test]
 async fn kill_bot() {
     let world = kartoffels_world::create(config());
-
     let bot1 = world.create_bot(CreateBot::new(&*DUMMY)).await.unwrap();
 
     let bot2 = world
-        .create_bot(CreateBot::new(&*DUMMY).oneshot())
+        .create_bot(CreateBot::new(&*DUMMY).with_oneshot())
         .await
         .unwrap();
 

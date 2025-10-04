@@ -33,6 +33,10 @@ impl Clock {
         }
     }
 
+    pub fn is_manual(&self) -> bool {
+        matches!(self, Self::Manual { .. })
+    }
+
     pub(crate) fn now(&self) -> Timestamp {
         if let Self::Manual { now } = self {
             *now

@@ -19,9 +19,10 @@ use kartoffels_worlds::World;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use sqlx::SqliteTransaction;
+use std::future;
 use std::pin::Pin;
 use tokio::sync::{mpsc, oneshot, watch};
-use tokio::time::{Instant, Sleep};
+use tokio::time::Instant;
 use tokio::{select, task, time};
 use tracing::{
     Instrument, Span, debug, error, info, info_span, instrument, warn,
@@ -106,7 +107,10 @@ impl Match {
     }
 
     pub fn next_round_at(&self) -> Instant {
-        self.shared.borrow().next_round_at
+        self.shared
+            .borrow()
+            .next_round_at
+            .expect("called next_round_at() on a match with a manual clock")
     }
 
     #[instrument(skip_all)]
@@ -174,25 +178,39 @@ impl MatchConfig {
             max_winners: 64,
             auto_populate: true,
         }
+        .checked()
     }
 
-    fn next_round_at(&self) -> Instant {
-        let now = Timestamp::now();
+    fn checked(self) -> Self {
+        assert!(self.max_playing <= self.max_queued);
+        assert!(self.max_winners <= self.max_playing);
 
-        let then = now
-            .round(
-                TimestampRound::new()
-                    .mode(RoundMode::Ceil)
-                    .smallest(Unit::Minute)
-                    .increment(5),
+        self
+    }
+
+    fn next_round_at(&self) -> Option<Instant> {
+        if self.clock.is_manual() {
+            None
+        } else {
+            let now = Timestamp::now();
+
+            let then = now
+                .round(
+                    TimestampRound::new()
+                        .mode(RoundMode::Ceil)
+                        .smallest(Unit::Minute)
+                        .increment(5),
+                )
+                .unwrap();
+
+            let then = then + self.jitter;
+
+            Some(
+                Instant::now()
+                    .checked_add(then.duration_since(now).try_into().unwrap())
+                    .unwrap(),
             )
-            .unwrap();
-
-        let then = then + self.jitter;
-
-        Instant::now()
-            .checked_add(then.duration_since(now).try_into().unwrap())
-            .unwrap()
+        }
     }
 }
 
@@ -200,27 +218,36 @@ impl MatchConfig {
 struct Shared {
     cfg: MatchConfig,
     world: World,
-    next_round_at: Instant,
+    next_round_at: Option<Instant>,
 }
 
-#[derive(Debug)]
+#[derive(Derivative)]
+#[derivative(Debug)]
 struct Actor {
     db: Database,
     cfg: MatchConfig,
     shared: watch::Sender<Shared>,
-    advance: Pin<Box<Sleep>>,
+
+    #[derivative(Debug = "ignore")]
+    advance: Pin<Box<dyn Future<Output = ()> + Send + Sync>>,
 }
 
 impl Actor {
     fn new(db: Database, shared: watch::Sender<Shared>) -> Self {
         let cfg = shared.borrow().cfg;
-        let advance = time::sleep_until(shared.borrow().next_round_at);
+
+        let advance: Pin<Box<dyn Future<Output = ()> + Send + Sync>> =
+            if let Some(next_round_at) = shared.borrow().next_round_at {
+                Box::pin(time::sleep_until(next_round_at))
+            } else {
+                Box::pin(future::pending())
+            };
 
         Self {
             db,
             cfg,
             shared,
-            advance: Box::pin(advance),
+            advance,
         }
     }
 
@@ -375,14 +402,12 @@ impl Actor {
         let winners =
             db::finish_match(&mut tx, id, self.cfg.max_winners).await?;
 
-        let winners_len = winners.len();
-
         for (idx, db::PlayingBot { id, src }) in
-            winners.into_iter().rev().enumerate()
+            winners.iter().rev().enumerate()
         {
-            debug!(?id, "requeueing bot {}/{}", idx + 1, winners_len);
+            debug!(?id, "requeueing bot {}/{}", idx + 1, winners.len());
 
-            if let Err(err) = self.requeue(&mut tx, id, &src).await {
+            if let Err(err) = self.requeue(&mut tx, *id, src).await {
                 warn!(
                     ?id,
                     ?err,
@@ -412,13 +437,15 @@ impl Actor {
 
         // ---
 
-        let next_round_at = self.cfg.next_round_at();
+        if let Some(next_round_at) = self.cfg.next_round_at() {
+            self.shared.send_modify(|shared| {
+                shared.next_round_at = Some(next_round_at);
+            });
 
-        self.shared.send_modify(|shared| {
-            shared.next_round_at = next_round_at;
-        });
-
-        self.advance = Box::pin(time::sleep_until(next_round_at));
+            self.advance = Box::pin(time::sleep_until(next_round_at));
+        } else {
+            self.advance = Box::pin(future::pending());
+        }
 
         info!(?id, "next round started");
 
@@ -431,6 +458,8 @@ impl Actor {
         seed: MatchSeed,
         bots: Vec<db::PlayingBot>,
     ) -> Result<()> {
+        debug!("syncing world");
+
         let mut rng = ChaCha8Rng::from_seed(seed);
         let world = self.shared.borrow().world.clone();
 
@@ -553,7 +582,7 @@ mod tests {
     async fn system(config: MatchConfig) -> (Database, Auth, Match) {
         let db = Database::test().await;
         let auth = Auth::new(db.clone());
-        let target = Match::new(db.clone(), config);
+        let target = Match::new(db.clone(), config.checked());
 
         (db, auth, target)
     }

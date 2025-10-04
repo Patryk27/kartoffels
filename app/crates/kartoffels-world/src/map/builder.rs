@@ -1,5 +1,4 @@
-use super::{Map, Tile};
-use crate::{AbsDir, TileKind};
+use crate::{AbsDir, Map, Tile, TileKind};
 use glam::{IVec2, UVec2, ivec2};
 use rand::seq::SliceRandom;
 use rand::{Rng, RngCore};

@@ -105,7 +105,7 @@ async fn fall() {
             CreateBot::new(&*ACC_FALL)
                 .with_pos(ivec2(1, 1))
                 .with_dir(AbsDir::N)
-                .oneshot(),
+                .with_oneshot(),
         )
         .await
         .unwrap();

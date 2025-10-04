@@ -298,7 +298,7 @@ impl CreateBot {
         self
     }
 
-    pub fn oneshot(mut self) -> Self {
+    pub fn with_oneshot(mut self) -> Self {
         self.oneshot = true;
         self
     }

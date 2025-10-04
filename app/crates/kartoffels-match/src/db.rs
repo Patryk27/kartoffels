@@ -150,7 +150,7 @@ pub async fn create_match(
     id: MatchId,
     mode: MatchMode,
     theme: MatchTheme,
-    players: usize,
+    bots: usize,
     seed: &MatchSeed,
 ) -> Result<Vec<PlayingBot>> {
     debug!("creating match");
@@ -190,7 +190,7 @@ pub async fn create_match(
     .bind(id)
     .bind(mode)
     .bind(theme)
-    .bind(players as u32)
+    .bind(bots as u32)
     .execute(tx.as_mut())
     .await?;
 

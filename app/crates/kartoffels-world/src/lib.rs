@@ -1,8 +1,6 @@
 #![feature(cmp_minmax)]
 #![feature(debug_closure_helpers)]
-#![feature(duration_constructors)]
 #![feature(if_let_guard)]
-#![feature(type_alias_impl_trait)]
 #![allow(clippy::result_unit_err)]
 #![allow(clippy::too_many_arguments)]
 
@@ -20,23 +18,23 @@ mod policy;
 mod snapshots;
 mod spawn;
 mod themes;
+mod tile;
 mod utils;
 
 pub mod prelude {
     pub use crate::bot::{BotEvent, BotId};
     pub use crate::clock::Clock;
-    pub use crate::config::{
-        Config, EVENT_STREAM_CAPACITY, REQUEST_STREAM_CAPACITY,
-    };
+    pub use crate::config::Config;
     pub use crate::events::{Event, EventEnvelope, EventStream};
     pub use crate::handle::{CreateBot, Handle as World};
-    pub use crate::map::{Map, MapBuilder, Tile, TileKind};
+    pub use crate::map::{Map, MapBuilder};
     pub use crate::object::{Object, ObjectId, ObjectKind};
     pub use crate::policy::Policy;
     pub use crate::snapshots::{
         BotSnapshot, BotsSnapshot, ObjectsSnapshot, Snapshot, SnapshotStream,
     };
     pub use crate::themes::{Arena, Cave};
+    pub use crate::tile::{Tile, TileKind};
     pub use crate::utils::AbsDir;
 }
 
@@ -53,6 +51,7 @@ pub(crate) use self::objects::*;
 pub(crate) use self::policy::*;
 pub(crate) use self::snapshots::*;
 pub(crate) use self::spawn::*;
+pub(crate) use self::tile::*;
 pub(crate) use self::utils::*;
 use ahash::AHashMap;
 use rand::{Rng, SeedableRng};
