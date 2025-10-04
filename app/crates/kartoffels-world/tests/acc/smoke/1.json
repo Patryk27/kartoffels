@@ -1,387 +1,315 @@
 {
   "bots": {
-    "alive": {
-      "entries": [
-        {
-          "age": 16,
-          "dir": "E",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "d640-5f89-2fef-003e",
-          "pos": [
-            13,
-            11
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 15,
-          "dir": "S",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "a342-4a31-1956-6d45",
-          "pos": [
-            10,
-            16
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 14,
-          "dir": "W",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "98da-c5bb-38ec-3250",
-          "pos": [
-            8,
-            3
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 13,
-          "dir": "W",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "9dfd-cf12-ffb1-e77f",
-          "pos": [
-            3,
-            13
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 12,
-          "dir": "W",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "828f-dcaa-de9b-e5d3",
-          "pos": [
-            20,
-            16
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 11,
-          "dir": "S",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "970e-0f67-705c-a128",
-          "pos": [
-            1,
-            9
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 10,
-          "dir": "W",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "01bf-7962-381c-a06c",
-          "pos": [
-            8,
-            6
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 9,
-          "dir": "E",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "fdc8-f45f-bbf1-cc6e",
-          "pos": [
-            5,
-            12
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 8,
-          "dir": "E",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "ae1c-2efe-006d-148c",
-          "pos": [
-            15,
-            12
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 7,
-          "dir": "N",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "4723-726e-9b46-2f36",
-          "pos": [
-            11,
-            8
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 6,
-          "dir": "S",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "0db6-531e-33b3-a32d",
-          "pos": [
-            9,
-            22
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 5,
-          "dir": "S",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "cb87-c05f-5f1e-4937",
-          "pos": [
-            20,
-            19
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 4,
-          "dir": "N",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "b175-8a93-ac9a-6801",
-          "pos": [
-            12,
-            13
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 3,
-          "dir": "N",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "68c4-b815-9f10-a2c8",
-          "pos": [
-            15,
-            15
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 2,
-          "dir": "W",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "6997-c014-c44d-1aaa",
-          "pos": [
-            12,
-            18
-          ],
-          "score": 0,
-          "serial": []
-        },
-        {
-          "age": 1,
-          "dir": "S",
-          "events": [
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "born"
-            },
-            {
-              "at": "2018-01-01T12:00:00Z",
-              "msg": "uploaded"
-            }
-          ],
-          "id": "60c5-2edd-2043-14fb",
-          "pos": [
-            6,
-            20
-          ],
-          "score": 0,
-          "serial": []
-        }
-      ],
-      "id_to_idx": {
-        "01bf-7962-381c-a06c": 6,
-        "0db6-531e-33b3-a32d": 10,
-        "4723-726e-9b46-2f36": 9,
-        "60c5-2edd-2043-14fb": 15,
-        "68c4-b815-9f10-a2c8": 13,
-        "6997-c014-c44d-1aaa": 14,
-        "828f-dcaa-de9b-e5d3": 4,
-        "970e-0f67-705c-a128": 5,
-        "98da-c5bb-38ec-3250": 2,
-        "9dfd-cf12-ffb1-e77f": 3,
-        "a342-4a31-1956-6d45": 1,
-        "ae1c-2efe-006d-148c": 8,
-        "b175-8a93-ac9a-6801": 12,
-        "cb87-c05f-5f1e-4937": 11,
-        "d640-5f89-2fef-003e": 0,
-        "fdc8-f45f-bbf1-cc6e": 7
+    "entries": [
+      {
+        "age": 18,
+        "dir": "E",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "d640-5f89-2fef-003e",
+        "pos": [
+          13,
+          11
+        ],
+        "score": 0,
+        "serial": []
       },
-      "idx_by_scores": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15
-      ]
+      {
+        "age": 17,
+        "dir": "S",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "a342-4a31-1956-6d45",
+        "pos": [
+          10,
+          16
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 16,
+        "dir": "W",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "98da-c5bb-38ec-3250",
+        "pos": [
+          8,
+          3
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 15,
+        "dir": "W",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "9dfd-cf12-ffb1-e77f",
+        "pos": [
+          3,
+          13
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 14,
+        "dir": "W",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "828f-dcaa-de9b-e5d3",
+        "pos": [
+          20,
+          16
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 13,
+        "dir": "S",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "970e-0f67-705c-a128",
+        "pos": [
+          1,
+          9
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 12,
+        "dir": "W",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "01bf-7962-381c-a06c",
+        "pos": [
+          8,
+          6
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 11,
+        "dir": "E",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "pos": [
+          5,
+          12
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 10,
+        "dir": "E",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "ae1c-2efe-006d-148c",
+        "pos": [
+          15,
+          12
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 9,
+        "dir": "N",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "4723-726e-9b46-2f36",
+        "pos": [
+          11,
+          8
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 8,
+        "dir": "S",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "0db6-531e-33b3-a32d",
+        "pos": [
+          9,
+          22
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 7,
+        "dir": "S",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "cb87-c05f-5f1e-4937",
+        "pos": [
+          20,
+          19
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 6,
+        "dir": "N",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "b175-8a93-ac9a-6801",
+        "pos": [
+          12,
+          13
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 5,
+        "dir": "N",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "68c4-b815-9f10-a2c8",
+        "pos": [
+          15,
+          15
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 4,
+        "dir": "W",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "6997-c014-c44d-1aaa",
+        "pos": [
+          12,
+          18
+        ],
+        "score": 0,
+        "serial": []
+      },
+      {
+        "age": 3,
+        "dir": "S",
+        "events": [
+          {
+            "at": "2018-01-01T12:00:00Z",
+            "msg": "deployed"
+          }
+        ],
+        "id": "60c5-2edd-2043-14fb",
+        "pos": [
+          6,
+          20
+        ],
+        "score": 0,
+        "serial": []
+      }
+    ],
+    "id_to_idx": {
+      "01bf-7962-381c-a06c": 6,
+      "0db6-531e-33b3-a32d": 10,
+      "4723-726e-9b46-2f36": 9,
+      "60c5-2edd-2043-14fb": 15,
+      "68c4-b815-9f10-a2c8": 13,
+      "6997-c014-c44d-1aaa": 14,
+      "828f-dcaa-de9b-e5d3": 4,
+      "970e-0f67-705c-a128": 5,
+      "98da-c5bb-38ec-3250": 2,
+      "9dfd-cf12-ffb1-e77f": 3,
+      "a342-4a31-1956-6d45": 1,
+      "ae1c-2efe-006d-148c": 8,
+      "b175-8a93-ac9a-6801": 12,
+      "cb87-c05f-5f1e-4937": 11,
+      "d640-5f89-2fef-003e": 0,
+      "fdc8-f45f-bbf1-cc6e": 7
     },
-    "dead": {
-      "entries": {}
-    },
-    "queued": {
-      "entries": {}
-    }
+    "idx_by_scores": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
   },
   "clock": {
     "Manual": {
@@ -10407,5 +10335,5 @@
       }
     ]
   },
-  "version": 16
+  "version": 18
 }

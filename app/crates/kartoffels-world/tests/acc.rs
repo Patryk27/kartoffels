@@ -19,7 +19,7 @@ use std::sync::Arc;
 
 #[tokio::test]
 async fn smoke() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
     let mut asserter = asserter("smoke");
 
     for _ in 0..16 {

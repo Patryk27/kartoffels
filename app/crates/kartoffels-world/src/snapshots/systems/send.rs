@@ -1,6 +1,6 @@
 use crate::{
-    BotSnapshot, Bots, BotsSnapshot, Clock, Map, ObjectSnapshot, Objects,
-    ObjectsSnapshot, Snapshot, Tile, TileKind, World,
+    Actor, BotSnapshot, Bots, BotsSnapshot, Clock, Map, ObjectSnapshot,
+    Objects, ObjectsSnapshot, Snapshot, Tile, TileKind,
 };
 use ahash::AHashMap;
 use std::cmp::Reverse;
@@ -21,7 +21,7 @@ impl Default for State {
     }
 }
 
-pub fn send(world: &mut World) {
+pub fn send(world: &mut Actor) {
     let state = world.states.get_mut::<State>();
 
     if Instant::now() < state.next_run_at {
@@ -38,7 +38,7 @@ pub fn send(world: &mut World) {
 
         Arc::new(Snapshot {
             bots,
-            clock: world.clock.clone(),
+            clock: world.clock,
             map,
             objects,
             tiles,

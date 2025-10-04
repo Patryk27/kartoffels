@@ -46,7 +46,7 @@ impl Match {
         let (tx, rx) = mpsc::channel(128);
 
         let world = {
-            let world = kartoffels_world::create(w::Config {
+            let world = w::World::new(w::Config {
                 clock: cfg.clock,
                 events: false,
                 map: w::Map::default(),

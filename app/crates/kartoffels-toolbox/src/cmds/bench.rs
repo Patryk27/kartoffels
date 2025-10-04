@@ -1,6 +1,7 @@
 use anyhow::{Context, Result};
 use clap::Parser;
 use kartoffels_prefabs::ROBERTO;
+use kartoffels_world::World;
 use kartoffels_world::prelude::*;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -32,7 +33,7 @@ impl BenchCmd {
                     Arena::new(32).build(&mut rng, map).await
                 };
 
-                let world = kartoffels_world::create(Config {
+                let world = World::new(Config {
                     clock: Clock::Unlimited,
                     events: false,
                     map,

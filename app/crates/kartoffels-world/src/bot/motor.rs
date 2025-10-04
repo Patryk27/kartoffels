@@ -1,5 +1,5 @@
 use super::BotBody;
-use crate::{Event, RelDir, TileKind, World};
+use crate::{Actor, Event, RelDir, TileKind};
 use kartoffel as api;
 
 #[derive(Clone, Debug, Default)]
@@ -25,7 +25,7 @@ impl BotMotor {
 
     pub(super) fn store(
         bot: &mut BotBody,
-        world: &mut World,
+        world: &mut Actor,
         addr: u32,
         val: u32,
     ) -> Result<(), ()> {
@@ -51,7 +51,7 @@ impl BotMotor {
         }
     }
 
-    fn do_move(bot: &mut BotBody, world: &mut World, dir: RelDir) {
+    fn do_move(bot: &mut BotBody, world: &mut Actor, dir: RelDir) {
         if bot.motor.cooldown > 0 {
             return;
         }
@@ -82,7 +82,7 @@ impl BotMotor {
                             ok = false;
 
                             bot.events.add(
-                                &world.clock,
+                                world.clock,
                                 format!(
                                     "couldn't move at {},{}: tile occupied",
                                     at.x, at.y
@@ -95,7 +95,7 @@ impl BotMotor {
                         ok = false;
 
                         bot.events.add(
-                            &world.clock,
+                            world.clock,
                             format!(
                                 "couldn't move at {},{}: tile occupied",
                                 at.x, at.y
@@ -219,7 +219,7 @@ mod tests {
     #[test_case(TEST_BLOCKED)]
     fn smoke(case: TestCase) {
         let mut bot = Bot::default();
-        let mut world = World::default();
+        let mut world = Actor::default();
 
         bot.pos = case.pos;
         bot.dir = AbsDir::N;

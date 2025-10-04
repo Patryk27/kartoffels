@@ -75,7 +75,7 @@ impl Worlds {
                 let span = info_span!(parent: &span, "world", %id);
                 let _span = span.entered();
 
-                kartoffels_world::create(config)
+                w::World::new(config)
             })
             .await?
         };

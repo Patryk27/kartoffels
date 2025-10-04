@@ -1,9 +1,9 @@
-use crate::{Clock, Msg, Shutdown, World};
+use crate::{Actor, Clock, Msg, Shutdown};
 use tokio::sync::mpsc::error::TryRecvError;
 use tracing::{debug, warn};
 
-pub fn communicate(world: &mut World) {
-    world.fuel.tick(&world.clock);
+pub fn process(world: &mut Actor) {
+    world.fuel.tick(world.clock);
 
     loop {
         let msg = match world.clock {
@@ -74,7 +74,7 @@ pub fn communicate(world: &mut World) {
 
             Msg::CreateBot { req, tx } => {
                 _ = tx.send(world.bots.create(
-                    &world.clock,
+                    world.clock,
                     &mut world.events,
                     &world.map,
                     &world.objects,

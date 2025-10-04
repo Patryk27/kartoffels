@@ -44,11 +44,17 @@ impl Asserter {
             } else {
                 _ = fs::write(&expected_new_path, actual);
 
+                let diff = if expected.len() + actual.len() <= 64 * 1024 {
+                    (expected, actual).create_comparison().to_string()
+                } else {
+                    "(diff too large)".to_string()
+                };
+
                 eprintln!(
                     "found differences between `{}` and `{}`:\n\n{}",
                     expected_path.display(),
                     expected_new_path.display(),
-                    (expected, actual).create_comparison(),
+                    diff,
                 );
 
                 self.failed = true;

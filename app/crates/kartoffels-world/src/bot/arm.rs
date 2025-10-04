@@ -1,5 +1,5 @@
 use super::BotBody;
-use crate::{Event, TileKind, World};
+use crate::{Actor, Event, TileKind};
 use kartoffel as api;
 
 #[derive(Clone, Debug, Default)]
@@ -25,7 +25,7 @@ impl BotArm {
 
     pub(super) fn store(
         bot: &mut BotBody,
-        world: &mut World,
+        world: &mut Actor,
         addr: u32,
         val: u32,
     ) -> Result<(), ()> {
@@ -47,7 +47,7 @@ impl BotArm {
         }
     }
 
-    fn do_stab(bot: &mut BotBody, world: &mut World) {
+    fn do_stab(bot: &mut BotBody, world: &mut Actor) {
         if bot.arm.cooldown > 0 {
             return;
         }
@@ -65,7 +65,7 @@ impl BotArm {
             );
 
             bot.events.add(
-                &world.clock,
+                world.clock,
                 format!("couldn't stab at {},{}: nobody there", at.x, at.y),
             );
 
@@ -79,7 +79,7 @@ impl BotArm {
         );
 
         bot.events
-            .add(&world.clock, format!("killed {} (knife)", killed.id));
+            .add(world.clock, format!("killed {} (knife)", killed.id));
 
         world.kill_bot(
             killed,
@@ -90,7 +90,7 @@ impl BotArm {
         bot.arm.cooldown = world.cooldown(60_000);
     }
 
-    fn do_pick(bot: &mut BotBody, world: &mut World) {
+    fn do_pick(bot: &mut BotBody, world: &mut Actor) {
         if bot.arm.cooldown > 0 {
             return;
         }
@@ -108,7 +108,7 @@ impl BotArm {
             );
 
             bot.events.add(
-                &world.clock,
+                world.clock,
                 format!("couldn't pick from {},{}: nothing there", at.x, at.y),
             );
 
@@ -127,7 +127,7 @@ impl BotArm {
             );
 
             bot.events.add(
-                &world.clock,
+                world.clock,
                 format!(
                     "couldn't pick {} from {},{}: inventory full",
                     obj.name(),
@@ -145,7 +145,7 @@ impl BotArm {
             .raise(api::IRQ_ARM_BUSY, [api::ARM_CMD_PICK, obj.kind, idx]);
 
         bot.events.add(
-            &world.clock,
+            world.clock,
             format!("picked {} from {},{}", obj.name(), at.x, at.y),
         );
 
@@ -153,7 +153,7 @@ impl BotArm {
         bot.arm.cooldown = world.cooldown(60_000);
     }
 
-    fn do_drop(bot: &mut BotBody, world: &mut World, idx: u8) {
+    fn do_drop(bot: &mut BotBody, world: &mut Actor, idx: u8) {
         if bot.arm.cooldown > 0 {
             return;
         }
@@ -173,7 +173,7 @@ impl BotArm {
             );
 
             bot.events.add(
-                &world.clock,
+                world.clock,
                 format!(
                     "couldn't drop #{idx} at {},{}: need a floor",
                     at.x, at.y
@@ -195,7 +195,7 @@ impl BotArm {
             );
 
             bot.events.add(
-                &world.clock,
+                world.clock,
                 format!(
                     "couldn't drop #{idx} at {},{}: no such object in \
                      inventory",
@@ -211,7 +211,7 @@ impl BotArm {
             .raise(api::IRQ_ARM_BUSY, [api::ARM_CMD_DROP, obj.kind, idx]);
 
         bot.events.add(
-            &world.clock,
+            world.clock,
             format!("dropped #{idx} ({}) at {},{}", obj.name(), at.x, at.y),
         );
 
@@ -230,7 +230,7 @@ mod tests {
     #[test]
     fn stab() {
         let mut bot = Bot::default();
-        let mut world = World::default();
+        let mut world = Actor::default();
 
         bot.id = BotId::new(1234);
         bot.pos = ivec2(0, 0);
@@ -303,7 +303,7 @@ mod tests {
     #[test]
     fn pick_and_drop() {
         let mut bot = Bot::default();
-        let mut world = World::default();
+        let mut world = Actor::default();
 
         bot.pos = ivec2(0, 0);
         bot.dir = AbsDir::E;

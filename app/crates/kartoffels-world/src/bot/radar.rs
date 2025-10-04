@@ -1,5 +1,5 @@
 use super::BotBody;
-use crate::{TileKind, World};
+use crate::{Actor, TileKind};
 use derivative::Derivative;
 use glam::{IVec2, IVec3, ivec2};
 use kartoffel as api;
@@ -50,7 +50,7 @@ impl BotRadar {
 
     pub(super) fn store(
         bot: &mut BotBody,
-        world: &mut World,
+        world: &mut Actor,
         addr: u32,
         val: u32,
     ) -> Result<(), ()> {
@@ -69,7 +69,7 @@ impl BotRadar {
 
     fn do_scan(
         bot: &mut BotBody,
-        world: &mut World,
+        world: &mut Actor,
         range: BotRadarRange,
         opts: BotRadarOpts,
         addr: BotRadarAddr,
@@ -91,7 +91,7 @@ impl BotRadar {
         bot.radar.cooldown = world.cooldown(Self::cooldown(range, opts));
     }
 
-    fn scan_one(world: &World, opts: BotRadarOpts, pos: IVec2) -> [u32; 3] {
+    fn scan_one(world: &Actor, opts: BotRadarOpts, pos: IVec2) -> [u32; 3] {
         if opts.bots
             && let Some(id) = world.bots.lookup_at(pos)
         {
@@ -615,7 +615,7 @@ mod tests {
     #[test_case(TEST_OPTS_IDS)]
     #[test_case(TEST_OPTS_DIRS)]
     fn test(case: TestCase) {
-        let mut world = World::default();
+        let mut world = Actor::default();
 
         world
             .bots

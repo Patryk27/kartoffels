@@ -1,5 +1,5 @@
 use super::{Event, EventEnvelope};
-use crate::{BotId, Handle, ObjectId};
+use crate::{BotId, ObjectId, World};
 use anyhow::{Context, Result};
 use tokio::sync::broadcast;
 use tokio_stream::StreamExt;
@@ -27,7 +27,7 @@ impl EventStream {
         }
 
         loop {
-            let event = self.stream.next().await.context(Handle::ERR)?;
+            let event = self.stream.next().await.context(World::ERR)?;
 
             match event {
                 Ok(event) => {

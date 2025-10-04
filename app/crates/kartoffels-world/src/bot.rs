@@ -19,7 +19,7 @@ pub use self::irq::*;
 pub use self::motor::*;
 pub use self::radar::*;
 pub use self::serial::*;
-use crate::{AbsDir, Ticks, World};
+use crate::{AbsDir, Actor, Ticks};
 use glam::{IVec2, ivec2};
 use kartoffels_cpu::{Atomic, Cpu, Firmware, Mmio, TickError};
 use rand::RngCore;
@@ -67,7 +67,7 @@ impl Bot {
         Ticks::new(self.clock.ticks())
     }
 
-    pub fn tick(&mut self, world: &mut World) -> Result<(), TickError> {
+    pub fn tick(&mut self, world: &mut Actor) -> Result<(), TickError> {
         BotClock::tick(self);
         BotArm::tick(self);
         BotMotor::tick(self);
@@ -130,7 +130,7 @@ impl BotBody {
 
     fn store(
         &mut self,
-        world: &mut World,
+        world: &mut Actor,
         addr: u32,
         val: u32,
     ) -> Result<(), ()> {
@@ -149,7 +149,7 @@ impl BotBody {
 
 struct BotMmio<'a> {
     bot: &'a mut BotBody,
-    world: &'a mut World,
+    world: &'a mut Actor,
 }
 
 impl Mmio for BotMmio<'_> {

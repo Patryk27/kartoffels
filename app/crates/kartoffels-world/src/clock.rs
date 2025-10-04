@@ -80,7 +80,7 @@ impl Metronome {
         }
     }
 
-    pub fn sleep(&mut self, clock: &Clock) {
+    pub fn sleep(&mut self, clock: Clock) {
         let Some(speed) = clock.speed() else {
             return;
         };
@@ -109,7 +109,7 @@ impl Fuel {
         self.callback = Some(callback);
     }
 
-    pub fn tick(&mut self, clock: &Clock) {
+    pub fn tick(&mut self, clock: Clock) {
         self.remaining = self.remaining.saturating_sub(clock.ticks());
 
         if self.is_empty()

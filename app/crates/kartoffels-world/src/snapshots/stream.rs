@@ -1,5 +1,5 @@
 use super::Snapshot;
-use crate::Handle;
+use crate::World;
 use anyhow::{Context, Result};
 use std::sync::Arc;
 use tokio::sync::watch;
@@ -19,6 +19,6 @@ impl SnapshotStream {
     }
 
     pub async fn next(&mut self) -> Result<Arc<Snapshot>> {
-        self.stream.next().await.context(Handle::ERR)
+        self.stream.next().await.context(World::ERR)
     }
 }

@@ -2,7 +2,7 @@ use super::*;
 
 #[tokio::test]
 async fn pause_and_resume() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
     for _ in 0..16 {
         world.create_bot(CreateBot::new(&*ROBERTO)).await.unwrap();
@@ -40,7 +40,7 @@ async fn pause_and_resume() {
 
 #[tokio::test]
 async fn kill_bot() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
     let bot1 = world.create_bot(CreateBot::new(&*DUMMY)).await.unwrap();
 
     let bot2 = world
@@ -69,7 +69,7 @@ async fn kill_bot() {
 
 #[tokio::test]
 async fn delete_bot() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
     let bot1 = world.create_bot(CreateBot::new(&*DUMMY)).await.unwrap();
     let bot2 = world.create_bot(CreateBot::new(&*DUMMY)).await.unwrap();
@@ -99,10 +99,10 @@ async fn delete_bot() {
 
 #[tokio::test]
 async fn set_map() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
-    assert_eq!(uvec2(0, 0), world.snapshot().await.map.size());
-    assert_eq!(uvec2(0, 0), world.snapshot().await.tiles.size());
+    assert_eq!(uvec2(25, 25), world.snapshot().await.map.size());
+    assert_eq!(uvec2(25, 25), world.snapshot().await.tiles.size());
 
     // ---
 
@@ -123,7 +123,7 @@ async fn set_map() {
 
 #[tokio::test]
 async fn set_spawn() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
     // First bot gets born at a random place
     world.create_bot(CreateBot::new(&*DUMMY)).await.unwrap();
@@ -171,8 +171,8 @@ async fn set_spawn() {
 }
 
 #[tokio::test]
-async fn with_auto_respawn() {
-    let world = kartoffels_world::create(Config {
+async fn with_respawn() {
+    let world = World::new(Config {
         policy: Policy {
             respawn: true,
             ..config().policy
@@ -182,20 +182,14 @@ async fn with_auto_respawn() {
 
     let bot = world.create_bot(CreateBot::new(&*DUMMY)).await.unwrap();
 
-    world.kill_bot(bot, "oopsie").await.unwrap();
+    world.kill_bot(bot, "killed by whoopsie").await.unwrap();
     world.tick(1).await.unwrap();
 
     let snapshot = world.snapshot().await;
 
     assert!(snapshot.bots.get(bot).is_some());
 
-    let expected = vec![
-        "reincarnated",
-        "awaiting reincarnation",
-        "oopsie",
-        "born",
-        "uploaded",
-    ];
+    let expected = vec!["redeployed", "killed by whoopsie", "deployed"];
 
     let actual: Vec<_> = snapshot
         .bots
@@ -210,8 +204,8 @@ async fn with_auto_respawn() {
 }
 
 #[tokio::test]
-async fn without_auto_respawn() {
-    let world = kartoffels_world::create(Config {
+async fn without_respawn() {
+    let world = World::new(Config {
         policy: Policy {
             respawn: false,
             ..config().policy
@@ -231,7 +225,14 @@ async fn without_auto_respawn() {
 
 #[tokio::test]
 async fn err_too_many_bots() {
-    let world = kartoffels_world::create(Config {
+    let mut rng = ChaCha8Rng::from_seed(Default::default());
+
+    let map = Arena::new(128)
+        .build(&mut rng, MapBuilder::detached())
+        .await;
+
+    let world = World::new(Config {
+        map,
         policy: Policy {
             breakpoints: false,
             respawn: true,
@@ -239,7 +240,7 @@ async fn err_too_many_bots() {
         ..config()
     });
 
-    for _ in 0..254 {
+    for _ in 0..256 {
         world.create_bot(CreateBot::new(&*DUMMY)).await.unwrap();
     }
 

@@ -9,9 +9,9 @@ mod bots;
 mod clock;
 mod config;
 mod events;
-mod handle;
 mod lifecycle;
 mod map;
+mod msg;
 mod object;
 mod objects;
 mod policy;
@@ -22,12 +22,13 @@ mod tile;
 mod utils;
 
 pub mod prelude {
+    pub use crate::World;
     pub use crate::bot::{BotEvent, BotId};
     pub use crate::clock::Clock;
     pub use crate::config::Config;
     pub use crate::events::{Event, EventEnvelope, EventStream};
-    pub use crate::handle::{CreateBot, Handle as World};
     pub use crate::map::{Map, MapBuilder};
+    pub use crate::msg::CreateBot;
     pub use crate::object::{Object, ObjectId, ObjectKind};
     pub use crate::policy::Policy;
     pub use crate::snapshots::{
@@ -43,9 +44,9 @@ pub(crate) use self::bots::*;
 pub(crate) use self::clock::*;
 pub(crate) use self::config::*;
 pub(crate) use self::events::*;
-pub(crate) use self::handle::*;
 pub(crate) use self::lifecycle::*;
 pub(crate) use self::map::*;
+pub(crate) use self::msg::*;
 pub(crate) use self::object::*;
 pub(crate) use self::objects::*;
 pub(crate) use self::policy::*;
@@ -54,72 +55,214 @@ pub(crate) use self::spawn::*;
 pub(crate) use self::tile::*;
 pub(crate) use self::utils::*;
 use ahash::AHashMap;
+use anyhow::{Context, Result, anyhow};
+use glam::IVec2;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::any::{Any, TypeId};
 use std::ops::ControlFlow;
+use std::sync::Arc;
 use std::thread;
-use tokio::sync::{broadcast, mpsc, watch};
+use tokio::sync::{broadcast, mpsc, oneshot, watch};
 use tracing::{Span, info};
 
-pub fn create(config: Config) -> Handle {
-    let rng = config
-        .seed
-        .map(ChaCha8Rng::from_seed)
-        .unwrap_or_else(ChaCha8Rng::from_entropy);
+#[derive(Clone, Debug)]
+pub struct World {
+    tx: mpsc::Sender<(Span, Msg)>,
+    events: Option<broadcast::Sender<EventEnvelope>>,
+    snapshots: watch::Sender<Arc<Snapshot>>,
+}
 
-    let (tx, rx) = mpsc::channel(REQUEST_STREAM_CAPACITY);
+impl World {
+    pub(crate) const ERR: &str = "world has crashed";
 
-    let events = config
-        .events
-        .then(|| broadcast::Sender::new(EVENT_STREAM_CAPACITY));
+    pub fn new(config: Config) -> Self {
+        let rng = config
+            .seed
+            .map(ChaCha8Rng::from_seed)
+            .unwrap_or_else(ChaCha8Rng::from_entropy);
 
-    let snapshots = watch::Sender::default();
+        let (tx, rx) = mpsc::channel(REQUEST_STREAM_CAPACITY);
 
-    let mut world = {
-        let events = Events {
-            tx: events.clone(),
-            pending: Default::default(),
+        let events = config
+            .events
+            .then(|| broadcast::Sender::new(EVENT_STREAM_CAPACITY));
+
+        let snapshots = watch::Sender::default();
+
+        let mut world = {
+            let events = Events {
+                tx: events.clone(),
+                pending: Default::default(),
+            };
+
+            let snapshots = Snapshots {
+                tx: snapshots.clone(),
+            };
+
+            Actor::new(
+                config.clock,
+                events,
+                config.map,
+                rx,
+                config.policy,
+                rng,
+                snapshots,
+            )
         };
 
-        let snapshots = Snapshots {
-            tx: snapshots.clone(),
-        };
-
-        World::new(
-            config.clock,
+        let handle = Self {
+            tx,
             events,
-            config.map,
-            rx,
-            config.policy,
-            rng,
             snapshots,
-        )
-    };
+        };
 
-    let handle = Handle::new(SharedHandle {
-        tx,
-        events,
-        snapshots,
-    });
+        let span = Span::current();
 
-    let span = Span::current();
+        thread::spawn(move || {
+            let _span = span.entered();
 
-    thread::spawn(move || {
-        let _span = span.entered();
+            info!("ready");
 
-        info!("ready");
-
-        loop {
-            if world.tick().is_break() {
-                break;
+            loop {
+                if world.tick().is_break() {
+                    break;
+                }
             }
-        }
 
-        info!("shut down");
-    });
+            info!("shut down");
+        });
 
-    handle
+        handle
+    }
+
+    pub fn events(&self) -> Result<EventStream> {
+        let events = self
+            .events
+            .as_ref()
+            .context("world doesn't have events enabled")?;
+
+        Ok(EventStream::new(events))
+    }
+
+    pub fn snapshots(&self) -> SnapshotStream {
+        SnapshotStream::new(&self.snapshots)
+    }
+
+    pub fn version(&self) -> u64 {
+        self.snapshots.borrow().version
+    }
+
+    pub async fn ping(&self) -> Result<()> {
+        self.send(|tx| Msg::Ping { tx }).await
+    }
+
+    pub async fn tick(&self, fuel: u32) -> Result<()> {
+        self.send(|tx| Msg::Tick { fuel, tx }).await
+    }
+
+    pub async fn pause(&self) -> Result<()> {
+        self.send(|tx| Msg::Pause { tx }).await
+    }
+
+    pub async fn resume(&self) -> Result<()> {
+        self.send(|tx| Msg::Resume { tx }).await
+    }
+
+    pub async fn shutdown(&self) -> Result<()> {
+        self.send(|tx| Msg::Shutdown { tx }).await
+    }
+
+    pub async fn policy(&self) -> Result<Policy> {
+        self.send(|tx| Msg::GetPolicy { tx }).await
+    }
+
+    pub async fn set_policy(&self, policy: Policy) -> Result<()> {
+        self.send(|tx| Msg::SetPolicy { policy, tx }).await
+    }
+
+    pub async fn create_bot(&self, req: CreateBot) -> Result<BotId> {
+        self.send(|tx| Msg::CreateBot { req, tx }).await?
+    }
+
+    pub async fn kill_bot(
+        &self,
+        id: BotId,
+        reason: impl ToString,
+    ) -> Result<()> {
+        self.send(|tx| Msg::KillBot {
+            id,
+            reason: reason.to_string(),
+            tx,
+        })
+        .await
+    }
+
+    pub async fn delete_bot(&self, id: BotId) -> Result<()> {
+        self.send(|tx| Msg::DeleteBot { id, tx }).await
+    }
+
+    pub async fn set_map(&self, map: Map) -> Result<()> {
+        self.send(|tx| Msg::SetMap { map, tx }).await
+    }
+
+    pub async fn set_spawn(
+        &self,
+        pos: impl Into<Option<IVec2>>,
+        dir: impl Into<Option<AbsDir>>,
+    ) -> Result<()> {
+        self.send(|tx| Msg::SetSpawn {
+            pos: pos.into(),
+            dir: dir.into(),
+            tx,
+        })
+        .await
+    }
+
+    pub async fn create_object(
+        &self,
+        obj: Object,
+        pos: impl Into<Option<IVec2>>,
+    ) -> Result<ObjectId> {
+        self.send(|tx| Msg::CreateObject {
+            obj,
+            pos: pos.into(),
+            tx,
+        })
+        .await
+    }
+
+    pub async fn delete_object(&self, id: ObjectId) -> Result<Option<Object>> {
+        self.send(|tx| Msg::DeleteObject { id, tx }).await
+    }
+
+    pub async fn overclock(&self, clock: Clock) -> Result<()> {
+        self.send(|tx| Msg::Overclock { clock, tx }).await
+    }
+
+    pub async fn reset(&self) -> Result<()> {
+        self.send(|tx| Msg::Reset { tx }).await
+    }
+
+    async fn send<T>(
+        &self,
+        req: impl FnOnce(oneshot::Sender<T>) -> Msg,
+    ) -> Result<T> {
+        let (tx, rx) = oneshot::channel();
+
+        self.send_ex(req(tx)).await?;
+
+        rx.await.context(Self::ERR)
+    }
+
+    async fn send_ex(&self, req: Msg) -> Result<()> {
+        self.tx
+            .send((Span::current(), req))
+            .await
+            .map_err(|_| anyhow!("{}", Self::ERR))?;
+
+        Ok(())
+    }
 }
 
 #[derive(Default)]
@@ -140,7 +283,7 @@ impl States {
     }
 }
 
-struct World {
+struct Actor {
     bots: Bots,
     clock: Clock,
     events: Events,
@@ -158,7 +301,7 @@ struct World {
     states: States,
 }
 
-impl World {
+impl Actor {
     fn new(
         clock: Clock,
         events: Events,
@@ -190,26 +333,16 @@ impl World {
     }
 
     fn tick(&mut self) -> ControlFlow<(), ()> {
-        handle::communicate(self);
+        msg::process(self);
 
         if !self.paused {
+            bots::respawn(self);
             bots::tick(self);
         }
 
         snapshots::send(self);
         lifecycle::log(self);
-
-        if let Some(shutdown) = self.shutdown.take() {
-            if let Some(tx) = shutdown.tx {
-                _ = tx.send(());
-            }
-
-            ControlFlow::Break(())
-        } else {
-            self.metronome.sleep(&self.clock);
-
-            ControlFlow::Continue(())
-        }
+        lifecycle::sleep(self)
     }
 
     fn kill_bot(
@@ -219,7 +352,7 @@ impl World {
         killer: Option<BotId>,
     ) {
         self.bots.kill(
-            &self.clock,
+            self.clock,
             &mut self.events,
             &self.policy,
             killed,
@@ -243,7 +376,7 @@ impl World {
 }
 
 #[cfg(test)]
-impl Default for World {
+impl Default for Actor {
     fn default() -> Self {
         let (_, rx) = mpsc::channel(1);
 

@@ -177,7 +177,7 @@ impl BotTimer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Bot, World};
+    use crate::{Actor, Bot};
     use pretty_assertions as pa;
 
     #[test]
@@ -215,7 +215,7 @@ mod tests {
     #[test]
     fn timers() {
         let mut bot = Bot::default();
-        let mut world = World::default();
+        let mut world = Actor::default();
 
         bot.store(
             &mut world,

@@ -2,7 +2,7 @@ use super::*;
 
 #[tokio::test]
 async fn breakpoint() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
     let mut events = world.events().unwrap();
 
     world
@@ -31,8 +31,7 @@ async fn breakpoint() {
     pa::assert_eq!(
         vec![
             BotEvent::test("reached a breakpoint"),
-            BotEvent::test("born"),
-            BotEvent::test("uploaded"),
+            BotEvent::test("deployed"),
         ],
         world.snapshot().await.bots.get(bot).unwrap().events(),
     );
@@ -54,8 +53,7 @@ async fn breakpoint() {
         vec![
             BotEvent::test("reached a breakpoint"),
             BotEvent::test("reached a breakpoint"),
-            BotEvent::test("born"),
-            BotEvent::test("uploaded"),
+            BotEvent::test("deployed"),
         ],
         bot.events(),
     );
@@ -65,7 +63,7 @@ async fn breakpoint() {
 
 #[tokio::test]
 async fn breakpoint_off() {
-    let world = kartoffels_world::create(Config {
+    let world = World::new(Config {
         policy: Policy {
             breakpoints: false,
             ..config().policy
@@ -86,14 +84,14 @@ async fn breakpoint_off() {
     world.tick(1000).await.unwrap();
 
     pa::assert_eq!(
-        vec![BotEvent::test("born"), BotEvent::test("uploaded")],
+        vec![BotEvent::test("deployed")],
         world.snapshot().await.bots.get(bot).unwrap().events()
     );
 }
 
 #[tokio::test]
 async fn fall() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
     world
         .set_map(Map::new(uvec2(3, 3)).filled_with(TileKind::FLOOR))
@@ -119,7 +117,7 @@ async fn fall() {
 
 #[tokio::test]
 async fn irq() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
     world
         .set_map(Map::new(uvec2(5, 5)).filled_with(TileKind::FLOOR))
@@ -150,7 +148,7 @@ async fn irq() {
 
 #[tokio::test]
 async fn panic() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
     let bot = world.create_bot(CreateBot::new(&*ACC_PANIC)).await.unwrap();
 
     world.tick(2000).await.unwrap();
@@ -168,7 +166,7 @@ async fn panic() {
 
 #[tokio::test]
 async fn radar() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
     world
         .set_map(Map::new(uvec2(5, 5)).filled_with(TileKind::FLOOR))
@@ -204,7 +202,7 @@ async fn radar() {
 
 #[tokio::test]
 async fn serial() {
-    let world = kartoffels_world::create(config());
+    let world = World::new(config());
 
     let bot = world
         .create_bot(CreateBot::new(&*ACC_SERIAL))

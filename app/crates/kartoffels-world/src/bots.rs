@@ -10,20 +10,24 @@ use anyhow::{Context, Result, anyhow};
 use glam::IVec2;
 use rand::Rng;
 use rand_chacha::ChaCha8Rng;
+use std::{array, cmp};
 use tracing::{debug, trace};
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct Bots {
-    entries: Vec<Option<Box<Bot>>>,
+    entries: Box<[Option<Box<Bot>>; 256]>,
     id_to_idx: AHashMap<BotId, u8>,
     pos_to_id: AHashMap<IVec2, BotId>,
-    count: usize,
+    capacity: usize,
+
+    #[allow(clippy::vec_box)]
+    to_respawn: Vec<Box<Bot>>,
 }
 
 impl Bots {
     pub fn create(
         &mut self,
-        clock: &Clock,
+        clock: Clock,
         events: &mut Events,
         map: &Map,
         objects: &Objects,
@@ -69,7 +73,7 @@ impl Bots {
                 }
             })?;
 
-        let id = self.add({
+        self.add({
             let events = {
                 let mut events = BotEvents::default();
 
@@ -87,7 +91,7 @@ impl Bots {
 
     pub fn kill(
         &mut self,
-        clock: &Clock,
+        clock: Clock,
         events: &mut Events,
         policy: &Policy,
         mut killed: Box<Bot>,
@@ -97,46 +101,39 @@ impl Bots {
         trace!(id=?killed.id, ?reason, ?killer, "killing bot");
 
         events.add(Event::BotKilled { id: killed.id });
-
         killed.events.add(clock, &*reason);
 
         if policy.respawn && !killed.oneshot {
-            events.add(Event::BotDeployed { id: killed.id });
-
-            self.add(killed).unwrap();
+            self.to_respawn.push(killed);
         }
     }
 
-    pub fn add(&mut self, bot: Box<Bot>) -> Result<BotId> {
-        let id = bot.id;
+    pub fn add(&mut self, bot: Box<Bot>) -> Result<()> {
+        let (idx, slot) = self
+            .entries
+            .iter_mut()
+            .enumerate()
+            .find(|(_, slot)| slot.is_none())
+            .context("too many bots")?;
 
-        for (idx, slot) in self.entries.iter_mut().enumerate() {
-            let idx = idx as u8;
-
-            if slot.is_none() {
-                self.id_to_idx.insert(bot.id, idx);
-                self.pos_to_id.insert(bot.pos, bot.id);
-                self.count += 1;
-
-                *slot = Some(bot);
-
-                return Ok(id);
-            }
+        if self.id_to_idx.insert(bot.id, idx as u8).is_some() {
+            panic!("id already taken");
         }
 
-        let idx = u8::try_from(self.entries.len()).context("too many bots")?;
+        if self.pos_to_id.insert(bot.pos, bot.id).is_some() {
+            panic!("pos already taken");
+        }
 
-        self.id_to_idx.insert(bot.id, idx);
-        self.pos_to_id.insert(bot.pos, bot.id);
-        self.entries.push(Some(bot));
-        self.count += 1;
+        *slot = Some(bot);
 
-        Ok(id)
+        self.capacity = cmp::max(self.capacity, idx + 1);
+
+        Ok(())
     }
 
     pub fn get(&self, id: BotId) -> Option<&Bot> {
         let idx = *self.id_to_idx.get(&id)?;
-        let bot = self.entries[idx as usize].as_ref()?;
+        let bot = self.entries[idx as usize].as_ref().unwrap();
 
         Some(bot)
     }
@@ -146,7 +143,6 @@ impl Bots {
         let bot = self.entries[idx as usize].take().unwrap();
 
         self.pos_to_id.remove(&bot.pos).unwrap();
-        self.count -= 1;
 
         Some(bot)
     }
@@ -168,27 +164,27 @@ impl Bots {
     }
 
     pub fn len(&self) -> usize {
-        self.count
+        self.id_to_idx.len()
     }
 
     pub fn capacity(&self) -> usize {
-        self.entries.len()
+        self.capacity
     }
 
     /// Removes bot with the specified index.
     ///
-    /// This function is meant to be used in tandem with [`Self::commit()`] -
+    /// This function is meant to be used in tandem with [`Self::give()`] -
     /// together both functions allow to modify a bot while also retaining
     /// access to `self`.
     ///
     /// i.e. they allow to do something like `self.get_mut()` paired with
     /// `self.iter()`, which comes handy for radar and whatnot.
-    pub fn begin(&mut self, idx: usize) -> Option<Box<Bot>> {
+    pub fn take(&mut self, idx: usize) -> Option<Box<Bot>> {
         self.entries[idx].take()
     }
 
-    /// See [`Self::begin()`].
-    pub fn commit(
+    /// See [`Self::take()`].
+    pub fn give(
         &mut self,
         idx: usize,
         id: BotId,
@@ -203,9 +199,20 @@ impl Bots {
 
             self.entries[idx] = Some(bot);
         } else {
-            self.id_to_idx.remove(&id);
-            self.pos_to_id.remove(&pos);
-            self.count -= 1;
+            self.id_to_idx.remove(&id).unwrap();
+            self.pos_to_id.remove(&pos).unwrap();
+        }
+    }
+}
+
+impl Default for Bots {
+    fn default() -> Self {
+        Self {
+            entries: Box::new(array::from_fn(|_| Default::default())),
+            id_to_idx: Default::default(),
+            pos_to_id: Default::default(),
+            capacity: Default::default(),
+            to_respawn: Default::default(),
         }
     }
 }

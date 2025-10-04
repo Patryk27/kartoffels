@@ -1,12 +1,12 @@
-use crate::{BotBody, Event, World};
+use crate::{Actor, BotBody, Event};
 use kartoffels_cpu::TickError;
 
-pub fn tick(world: &mut World) {
+pub fn tick(world: &mut Actor) {
     let mut idx = 0;
     let cap = world.bots.capacity();
 
     while idx < cap {
-        let Some(mut bot) = world.bots.begin(idx) else {
+        let Some(mut bot) = world.bots.take(idx) else {
             idx += 1;
             continue;
         };
@@ -33,7 +33,7 @@ pub fn tick(world: &mut World) {
 
                 Err(TickError::GotEbreak) => {
                     if world.policy.breakpoints {
-                        bot.events.add(&world.clock, "reached a breakpoint");
+                        bot.events.add(world.clock, "reached a breakpoint");
                         world.events.add(Event::BotReachedBreakpoint { id });
                         world.paused = true;
                     }
@@ -51,7 +51,7 @@ pub fn tick(world: &mut World) {
             };
         };
 
-        world.bots.commit(idx, id, pos, bot);
+        world.bots.give(idx, id, pos, bot);
         idx += 1;
     }
 }
