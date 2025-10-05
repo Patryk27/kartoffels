@@ -13,9 +13,7 @@ use kartoffels_world::prelude::*;
 use pretty_assertions as pa;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
-use std::future::Future;
 use std::path::Path;
-use std::sync::Arc;
 
 #[tokio::test]
 async fn smoke() {
@@ -26,13 +24,13 @@ async fn smoke() {
         world.create_bot(CreateBot::new(&*ROBERTO)).await.unwrap();
     }
 
-    world.assert(&mut asserter, "1.md").await;
-    world.assert_json(&mut asserter, "1.json").await;
+    world.assert(&mut asserter, "1.md");
+    world.assert_json(&mut asserter, "1.json");
 
     world.tick(256_000).await.unwrap();
 
-    world.assert(&mut asserter, "2.md").await;
-    world.assert_json(&mut asserter, "2.json").await;
+    world.assert(&mut asserter, "2.md");
+    world.assert_json(&mut asserter, "2.json");
 }
 
 fn config() -> Config {
@@ -45,6 +43,7 @@ fn config() -> Config {
 
     Config {
         clock: Clock::manual(),
+        ctrl: None,
         events: true,
         map,
         policy: Policy {
@@ -60,38 +59,20 @@ fn asserter(test: &str) -> Asserter {
 }
 
 trait WorldExt {
-    fn snapshot(&self) -> impl Future<Output = Arc<Snapshot>>;
-
-    fn assert(
-        &self,
-        asserter: &mut Asserter,
-        file: &str,
-    ) -> impl Future<Output = ()>;
-
-    fn assert_json(
-        &self,
-        asserter: &mut Asserter,
-        file: &str,
-    ) -> impl Future<Output = ()>;
+    fn assert(&self, asserter: &mut Asserter, file: &str);
+    fn assert_json(&self, asserter: &mut Asserter, file: &str);
 }
 
 impl WorldExt for World {
-    async fn snapshot(&self) -> Arc<Snapshot> {
-        // Wait for a new snapshot to appear
-        self.tick(1).await.unwrap();
-
-        self.snapshots().next().await.unwrap()
-    }
-
-    async fn assert(&self, asserter: &mut Asserter, file: &str) {
-        let actual = self.snapshot().await;
+    fn assert(&self, asserter: &mut Asserter, file: &str) {
+        let actual = self.snapshot();
         let actual = format!("{}\n", actual.to_string().trim_end());
 
         asserter.assert(file, actual);
     }
 
-    async fn assert_json(&self, asserter: &mut Asserter, file: &str) {
-        let actual = self.snapshot().await;
+    fn assert_json(&self, asserter: &mut Asserter, file: &str) {
+        let actual = self.snapshot();
         let actual = serde_json::to_string_pretty(&actual).unwrap();
 
         asserter.assert(file, actual);

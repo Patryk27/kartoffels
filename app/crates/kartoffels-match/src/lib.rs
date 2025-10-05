@@ -48,6 +48,7 @@ impl Match {
         let world = {
             let world = w::World::new(w::Config {
                 clock: cfg.clock,
+                ctrl: None,
                 events: false,
                 map: w::Map::default(),
                 policy: w::Policy {

@@ -2,7 +2,7 @@
   "bots": {
     "entries": [
       {
-        "age": 18,
+        "age": 16,
         "dir": "E",
         "events": [
           {
@@ -19,7 +19,7 @@
         "serial": []
       },
       {
-        "age": 17,
+        "age": 15,
         "dir": "S",
         "events": [
           {
@@ -36,7 +36,7 @@
         "serial": []
       },
       {
-        "age": 16,
+        "age": 14,
         "dir": "W",
         "events": [
           {
@@ -53,7 +53,7 @@
         "serial": []
       },
       {
-        "age": 15,
+        "age": 13,
         "dir": "W",
         "events": [
           {
@@ -70,7 +70,7 @@
         "serial": []
       },
       {
-        "age": 14,
+        "age": 12,
         "dir": "W",
         "events": [
           {
@@ -87,7 +87,7 @@
         "serial": []
       },
       {
-        "age": 13,
+        "age": 11,
         "dir": "S",
         "events": [
           {
@@ -104,7 +104,7 @@
         "serial": []
       },
       {
-        "age": 12,
+        "age": 10,
         "dir": "W",
         "events": [
           {
@@ -121,7 +121,7 @@
         "serial": []
       },
       {
-        "age": 11,
+        "age": 9,
         "dir": "E",
         "events": [
           {
@@ -138,7 +138,7 @@
         "serial": []
       },
       {
-        "age": 10,
+        "age": 8,
         "dir": "E",
         "events": [
           {
@@ -155,7 +155,7 @@
         "serial": []
       },
       {
-        "age": 9,
+        "age": 7,
         "dir": "N",
         "events": [
           {
@@ -172,7 +172,7 @@
         "serial": []
       },
       {
-        "age": 8,
+        "age": 6,
         "dir": "S",
         "events": [
           {
@@ -189,7 +189,7 @@
         "serial": []
       },
       {
-        "age": 7,
+        "age": 5,
         "dir": "S",
         "events": [
           {
@@ -206,7 +206,7 @@
         "serial": []
       },
       {
-        "age": 6,
+        "age": 4,
         "dir": "N",
         "events": [
           {
@@ -223,7 +223,7 @@
         "serial": []
       },
       {
-        "age": 5,
+        "age": 3,
         "dir": "N",
         "events": [
           {
@@ -240,7 +240,7 @@
         "serial": []
       },
       {
-        "age": 4,
+        "age": 2,
         "dir": "W",
         "events": [
           {
@@ -257,7 +257,7 @@
         "serial": []
       },
       {
-        "age": 3,
+        "age": 1,
         "dir": "S",
         "events": [
           {
@@ -10335,5 +10335,5 @@
       }
     ]
   },
-  "version": 18
+  "version": 16
 }

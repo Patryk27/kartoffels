@@ -33,7 +33,7 @@ async fn breakpoint() {
             BotEvent::test("reached a breakpoint"),
             BotEvent::test("deployed"),
         ],
-        world.snapshot().await.bots.get(bot).unwrap().events(),
+        world.snapshot().bots.get(bot).unwrap().events(),
     );
 
     world.resume().await.unwrap();
@@ -46,7 +46,7 @@ async fn breakpoint() {
         events.next().await.unwrap().event,
     );
 
-    let snap = world.snapshot().await;
+    let snap = world.snapshot();
     let bot = snap.bots.get(bot).unwrap();
 
     pa::assert_eq!(
@@ -85,7 +85,7 @@ async fn breakpoint_off() {
 
     pa::assert_eq!(
         vec![BotEvent::test("deployed")],
-        world.snapshot().await.bots.get(bot).unwrap().events()
+        world.snapshot().bots.get(bot).unwrap().events()
     );
 }
 
@@ -110,7 +110,7 @@ async fn fall() {
 
     world.tick(25000).await.unwrap();
 
-    let snap = world.snapshot().await;
+    let snap = world.snapshot();
 
     assert!(snap.bots.is_empty());
 }
@@ -135,7 +135,7 @@ async fn irq() {
 
     world.tick(25000).await.unwrap();
 
-    let snap = world.snapshot().await;
+    let snap = world.snapshot();
     let bot = snap.bots.get(bot).unwrap();
 
     assert_eq!(
@@ -153,7 +153,7 @@ async fn panic() {
 
     world.tick(2000).await.unwrap();
 
-    let snap = world.snapshot().await;
+    let snap = world.snapshot();
     let bot = snap.bots.get(bot).unwrap();
 
     assert_eq!(
@@ -184,7 +184,7 @@ async fn radar() {
 
     world.tick(5000).await.unwrap();
 
-    let snap = world.snapshot().await;
+    let snap = world.snapshot();
     let bot = snap.bots.get(bot).unwrap();
 
     #[rustfmt::skip]
@@ -211,7 +211,7 @@ async fn serial() {
 
     world.tick(500).await.unwrap();
 
-    let snap = world.snapshot().await;
+    let snap = world.snapshot();
     let bot = snap.bots.get(bot).unwrap();
 
     assert_eq!("Hello, World!\n115\n", bot.serial());

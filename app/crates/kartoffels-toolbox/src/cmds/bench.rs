@@ -35,6 +35,7 @@ impl BenchCmd {
 
                 let world = World::new(Config {
                     clock: Clock::Unlimited,
+                    ctrl: None,
                     events: false,
                     map,
                     policy: Policy {

@@ -8,6 +8,7 @@ mod bot;
 mod bots;
 mod clock;
 mod config;
+mod ctrl;
 mod events;
 mod lifecycle;
 mod map;
@@ -26,6 +27,7 @@ pub mod prelude {
     pub use crate::bot::{BotEvent, BotId};
     pub use crate::clock::Clock;
     pub use crate::config::Config;
+    pub use crate::ctrl::*;
     pub use crate::events::{Event, EventEnvelope, EventStream};
     pub use crate::map::{Map, MapBuilder};
     pub use crate::msg::CreateBot;
@@ -43,6 +45,7 @@ pub(crate) use self::bot::*;
 pub(crate) use self::bots::*;
 pub(crate) use self::clock::*;
 pub(crate) use self::config::*;
+pub(crate) use self::ctrl::*;
 pub(crate) use self::events::*;
 pub(crate) use self::lifecycle::*;
 pub(crate) use self::map::*;
@@ -82,7 +85,7 @@ impl World {
             .map(ChaCha8Rng::from_seed)
             .unwrap_or_else(ChaCha8Rng::from_entropy);
 
-        let (tx, rx) = mpsc::channel(REQUEST_STREAM_CAPACITY);
+        let (tx, rx) = mpsc::channel(MSG_STREAM_CAPACITY);
 
         let events = config
             .events
@@ -91,6 +94,8 @@ impl World {
         let snapshots = watch::Sender::default();
 
         let mut world = {
+            let ctrl = config.ctrl.unwrap_or_else(|| Box::new(NoopController));
+
             let events = Events {
                 tx: events.clone(),
                 pending: Default::default(),
@@ -102,6 +107,7 @@ impl World {
 
             Actor::new(
                 config.clock,
+                ctrl,
                 events,
                 config.map,
                 rx,
@@ -290,6 +296,7 @@ impl States {
 struct Actor {
     bots: Bots,
     clock: Clock,
+    ctrl: Box<dyn Controller>,
     events: Events,
     fuel: Fuel,
     map: Map,
@@ -308,6 +315,7 @@ struct Actor {
 impl Actor {
     fn new(
         clock: Clock,
+        ctrl: Box<dyn Controller>,
         events: Events,
         map: Map,
         msgs: mpsc::Receiver<(Span, Msg)>,
@@ -320,6 +328,7 @@ impl Actor {
         Self {
             bots: Default::default(),
             clock,
+            ctrl,
             events,
             fuel: Default::default(),
             map,
@@ -386,6 +395,7 @@ impl Default for Actor {
 
         Self::new(
             Clock::default(),
+            Box::new(NoopController),
             Events::default(),
             Map::default(),
             rx,

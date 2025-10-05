@@ -10,21 +10,21 @@ async fn pause_and_resume() {
 
     world.tick(32_000).await.unwrap();
 
-    let snap1 = world.snapshot().await;
+    let snap1 = world.snapshot();
 
     world.tick(32_000).await.unwrap();
 
-    let snap2 = world.snapshot().await;
+    let snap2 = world.snapshot();
 
     world.pause().await.unwrap();
     world.tick(32_000).await.unwrap();
 
-    let snap3 = world.snapshot().await;
+    let snap3 = world.snapshot();
 
     world.resume().await.unwrap();
     world.tick(32_000).await.unwrap();
 
-    let snap4 = world.snapshot().await;
+    let snap4 = world.snapshot();
 
     // ---
 
@@ -60,7 +60,7 @@ async fn kill_bot() {
 
     // ---
 
-    let snap = world.snapshot().await;
+    let snap = world.snapshot();
 
     assert!(snap.bots.get(bot1).is_some());
     assert!(snap.bots.get(bot2).is_none());
@@ -79,12 +79,12 @@ async fn delete_bot() {
 
     world.tick(1).await.unwrap();
 
-    let snap1 = world.snapshot().await;
+    let snap1 = world.snapshot();
 
     world.delete_bot(bot2).await.unwrap();
     world.tick(1).await.unwrap();
 
-    let snap2 = world.snapshot().await;
+    let snap2 = world.snapshot();
 
     // ---
 
@@ -101,24 +101,26 @@ async fn delete_bot() {
 async fn set_map() {
     let world = World::new(config());
 
-    assert_eq!(uvec2(25, 25), world.snapshot().await.map.size());
-    assert_eq!(uvec2(25, 25), world.snapshot().await.tiles.size());
+    world.tick(1).await.unwrap();
+
+    assert_eq!(uvec2(25, 25), world.snapshot().map.size());
+    assert_eq!(uvec2(25, 25), world.snapshot().tiles.size());
 
     // ---
 
     world.set_map(Map::new(uvec2(11, 22))).await.unwrap();
     world.tick(1).await.unwrap();
 
-    assert_eq!(uvec2(11, 22), world.snapshot().await.map.size());
-    assert_eq!(uvec2(11, 22), world.snapshot().await.tiles.size());
+    assert_eq!(uvec2(11, 22), world.snapshot().map.size());
+    assert_eq!(uvec2(11, 22), world.snapshot().tiles.size());
 
     // ---
 
     world.set_map(Map::new(uvec2(22, 11))).await.unwrap();
     world.tick(1).await.unwrap();
 
-    assert_eq!(uvec2(22, 11), world.snapshot().await.map.size());
-    assert_eq!(uvec2(22, 11), world.snapshot().await.tiles.size());
+    assert_eq!(uvec2(22, 11), world.snapshot().map.size());
+    assert_eq!(uvec2(22, 11), world.snapshot().tiles.size());
 }
 
 #[tokio::test]
@@ -158,7 +160,6 @@ async fn set_spawn() {
 
     let actual: Vec<_> = world
         .snapshot()
-        .await
         .bots
         .iter_by_birth()
         .map(|bot| bot.pos)
@@ -185,7 +186,7 @@ async fn with_respawn() {
     world.kill_bot(bot, "killed by whoopsie").await.unwrap();
     world.tick(1).await.unwrap();
 
-    let snapshot = world.snapshot().await;
+    let snapshot = world.snapshot();
 
     assert!(snapshot.bots.get(bot).is_some());
 
@@ -218,7 +219,7 @@ async fn without_respawn() {
     world.kill_bot(bot, "oopsie").await.unwrap();
     world.tick(1).await.unwrap();
 
-    let snapshot = world.snapshot().await;
+    let snapshot = world.snapshot();
 
     assert!(snapshot.bots.get(bot).is_none());
 }
