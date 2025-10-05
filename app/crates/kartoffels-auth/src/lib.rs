@@ -66,8 +66,8 @@ impl Auth {
     }
 
     #[instrument(skip(self))]
-    pub async fn get_session(&self, id: SessionId) -> Result<Session> {
-        self.find_sessions(id)
+    pub async fn session(&self, id: SessionId) -> Result<Session> {
+        self.sessions(id)
             .await
             .into_iter()
             .next()
@@ -75,7 +75,7 @@ impl Auth {
     }
 
     #[instrument(skip(self))]
-    pub async fn find_sessions(
+    pub async fn sessions(
         &self,
         id: impl Into<Option<SessionId>> + Debug,
     ) -> Vec<Session> {

@@ -80,7 +80,7 @@ async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
 
     watch(&world, timmy).await?;
 
-    view.sync(world.version()).await?;
+    view.sync(world.ticks()).await?;
     view.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
@@ -137,7 +137,7 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, w::BotId)> {
 
     // ---
 
-    view.sync(world.version()).await?;
+    view.sync(world.ticks()).await?;
     view.set_config(CONFIG).await?;
     view.set_label(None).await?;
 
@@ -175,7 +175,7 @@ async fn draw_entrance(map: &mut w::MapBuilder) {
 }
 
 async fn watch(world: &w::World, timmy: w::BotId) -> Result<()> {
-    let mut events = world.events()?;
+    let mut events = world.listen().await?;
 
     loop {
         if events.next_killed_bot().await? == timmy {

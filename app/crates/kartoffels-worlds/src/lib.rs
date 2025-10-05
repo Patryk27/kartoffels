@@ -34,14 +34,12 @@ impl Worlds {
         #[cfg(feature = "testing")]
         return w::Config {
             clock: w::Clock::manual(),
-            events: true,
             seed: Some(Default::default()),
             ..Default::default()
         };
 
         #[cfg(not(feature = "testing"))]
         w::Config {
-            events: true,
             ..Default::default()
         }
     }

@@ -211,7 +211,7 @@ impl Table {
     ];
 
     fn update(&mut self, world: &w::Snapshot, filter: &str) {
-        if world.version == self.version && filter == self.filter {
+        if world.ticks == self.version && filter == self.filter {
             return;
         }
 
@@ -233,7 +233,7 @@ impl Table {
         );
 
         self.filter = filter.into();
-        self.version = world.version;
+        self.version = world.ticks;
     }
 
     fn render(

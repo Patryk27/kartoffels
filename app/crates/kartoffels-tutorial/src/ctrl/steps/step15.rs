@@ -119,7 +119,7 @@ async fn setup_map(ctxt: &mut TutorialCtxt) -> Result<HashSet<w::BotId>> {
     }
 
     ctxt.sync().await?;
-    ctxt.events.sync(ctxt.world.version()).await?;
+    ctxt.events.sync(ctxt.world.ticks()).await?;
 
     Ok(dummies)
 }

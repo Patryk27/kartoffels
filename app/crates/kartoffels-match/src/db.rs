@@ -231,6 +231,11 @@ pub async fn resume_match(
     .fetch_one(tx.as_mut())
     .await?;
 
+    sqlx::query("update match_bot set bot_score = 0 where match_id = ?")
+        .bind(id)
+        .execute(tx.as_mut())
+        .await?;
+
     let seed = seed.try_into().unwrap();
     let bots = find_match_bots(tx, id).await?;
 
@@ -256,6 +261,28 @@ async fn find_match_bots(
     .await?;
 
     Ok(bots)
+}
+
+#[instrument(skip(tx))]
+pub async fn inc_score(
+    tx: &mut SqliteTransaction<'_>,
+    match_id: MatchId,
+    bot_id: BotId,
+) -> Result<()> {
+    debug!("incrementing score");
+
+    sqlx::query(
+        "update match_bot
+            set bot_score = bot_score + 1
+          where match_id = ?
+            and bot_id = ?",
+    )
+    .bind(match_id)
+    .bind(bot_id)
+    .execute(tx.as_mut())
+    .await?;
+
+    Ok(())
 }
 
 #[instrument(skip(tx))]

@@ -1,9 +1,11 @@
+mod ctrl;
 mod db;
 mod id;
 mod mode;
 mod theme;
 pub mod ui;
 
+use self::ctrl::*;
 pub use self::id::*;
 pub use self::mode::*;
 pub use self::theme::*;
@@ -49,7 +51,6 @@ impl Match {
             let world = w::World::new(w::Config {
                 clock: cfg.clock,
                 ctrl: None,
-                events: false,
                 map: w::Map::default(),
                 policy: w::Policy {
                     breakpoints: false,
@@ -478,6 +479,11 @@ impl Actor {
 
         let mut rng = ChaCha8Rng::from_seed(seed);
         let world = self.shared.borrow().world.clone();
+
+        world
+            .set_ctrl(WorldCtrl::new(self.db.clone(), self.id))
+            .await
+            .context("couldn't update world's controller")?;
 
         self.cfg
             .theme

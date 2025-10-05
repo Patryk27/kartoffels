@@ -11,7 +11,7 @@ pub async fn handle(
     Path(id): Path<SessionId>,
     body: Bytes,
 ) -> impl IntoResponse {
-    let result = system.auth.get_session(id).await.map(|session| {
+    let result = system.auth.session(id).await.map(|session| {
         session.with(|session| session.complete_upload(body.to_vec()))
     });
 

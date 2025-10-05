@@ -54,7 +54,7 @@ impl TutorialCtxt {
         view.visit(&world).await?;
 
         Ok(Self {
-            events: world.events()?,
+            events: world.listen().await?,
             snapshots: world.snapshots(),
             view,
             world,
@@ -62,7 +62,7 @@ impl TutorialCtxt {
     }
 
     pub async fn sync(&mut self) -> Result<()> {
-        self.view.sync(self.world.version()).await?;
+        self.view.sync(self.world.ticks()).await?;
 
         Ok(())
     }

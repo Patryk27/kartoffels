@@ -1,0 +1,2627 @@
+[
+  {
+    "ticks": 1,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "d640-5f89-2fef-003e"
+      }
+    }
+  },
+  {
+    "ticks": 2,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "a342-4a31-1956-6d45"
+      }
+    }
+  },
+  {
+    "ticks": 3,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "98da-c5bb-38ec-3250"
+      }
+    }
+  },
+  {
+    "ticks": 4,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f"
+      }
+    }
+  },
+  {
+    "ticks": 5,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3"
+      }
+    }
+  },
+  {
+    "ticks": 6,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "970e-0f67-705c-a128"
+      }
+    }
+  },
+  {
+    "ticks": 7,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "01bf-7962-381c-a06c"
+      }
+    }
+  },
+  {
+    "ticks": 8,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e"
+      }
+    }
+  },
+  {
+    "ticks": 9,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "ae1c-2efe-006d-148c"
+      }
+    }
+  },
+  {
+    "ticks": 10,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "4723-726e-9b46-2f36"
+      }
+    }
+  },
+  {
+    "ticks": 11,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "0db6-531e-33b3-a32d"
+      }
+    }
+  },
+  {
+    "ticks": 12,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937"
+      }
+    }
+  },
+  {
+    "ticks": 13,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "b175-8a93-ac9a-6801"
+      }
+    }
+  },
+  {
+    "ticks": 14,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8"
+      }
+    }
+  },
+  {
+    "ticks": 15,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "6997-c014-c44d-1aaa"
+      }
+    }
+  },
+  {
+    "ticks": 16,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "60c5-2edd-2043-14fb"
+      }
+    }
+  },
+  {
+    "ticks": 1593,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          10,
+          17
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1900,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          14,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1902,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          7,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1903,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          2,
+          13
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1904,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          19,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1905,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          1,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1906,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          7,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1907,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          6,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1908,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          16,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1909,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          11,
+          7
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1910,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          9,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1911,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          20
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1912,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1913,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1914,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          11,
+          18
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 1915,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          6,
+          21
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 21110,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          17,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 22309,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          11,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 22326,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          10,
+          18
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 22496,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          6,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 22659,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          1,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23036,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          18,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23095,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          13
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23333,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          6,
+          22
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23494,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          6,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23507,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          1,
+          13
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23757,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          7,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23760,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 23908,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          15,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 40822,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          18,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 41295,
+    "event": {
+      "type": "BotKilled",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "by": "a342-4a31-1956-6d45"
+      }
+    }
+  },
+  {
+    "ticks": 41296,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "6997-c014-c44d-1aaa"
+      }
+    }
+  },
+  {
+    "ticks": 41307,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          1,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 42425,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          11,
+          5
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 42557,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 43762,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          5,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 44189,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 44219,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 44272,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          17,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 44766,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 44966,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 45842,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          16,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 51334,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          10,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 61173,
+    "event": {
+      "type": "BotKilled",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "by": "970e-0f67-705c-a128"
+      }
+    }
+  },
+  {
+    "ticks": 61174,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f"
+      }
+    }
+  },
+  {
+    "ticks": 61608,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          19,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 61722,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          10,
+          18
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 62586,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          16,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 63393,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          11,
+          4
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 63980,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          4,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 64319,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 64443,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 65776,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          9
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 65783,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          9,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 66828,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          17,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 68557,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          7,
+          22
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 70594,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          11,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 71059,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          22,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 72865,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          19
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 81064,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          10,
+          19
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 82332,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          15,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 82524,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          1,
+          13
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 83258,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          20,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 84117,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          11,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 84763,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          10,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 85097,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          4
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 85221,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 85262,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          3,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 86364,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          18,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 86828,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 87120,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          4
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 89513,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          8,
+          22
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 90401,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          21,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 91710,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          12,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 93965,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          18
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 102451,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          11,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 102490,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          21,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 102498,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          1,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 102574,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          10,
+          20
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 102674,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          14,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 104565,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          9
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 104989,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 105385,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          5
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 105458,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          19,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 105878,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          2,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 105928,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          7
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 105932,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          5
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 109695,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          20,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 110107,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          9,
+          22
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 113064,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          13,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 113575,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          17
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 120873,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          11,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 122732,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          1,
+          15
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 122970,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          13,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 123166,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          22,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 123661,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          12,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 124472,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          10,
+          21
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 125130,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 125437,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 127166,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 127252,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          20,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 127389,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 128618,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          10,
+          22
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 128859,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          19,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 131352,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          14,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 132307,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 138748,
+    "event": {
+      "type": "BotKilled",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "by": "a342-4a31-1956-6d45"
+      }
+    }
+  },
+  {
+    "ticks": 138749,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "60c5-2edd-2043-14fb"
+      }
+    }
+  },
+  {
+    "ticks": 142379,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          13,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 143024,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          1,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 144248,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          12,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 144564,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          23,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 146124,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          7
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 146638,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          21,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 146811,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          7
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 147458,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          5
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 148363,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          7
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 149726,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          17,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 149964,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          18,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 151522,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          2,
+          7
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 151962,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          15,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 153502,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          15
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 159291,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          10,
+          22
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 161017,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          14,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 162707,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          10,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 163592,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          11,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 165516,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 165890,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          22,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 166510,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          4
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 168569,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 168856,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          17,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 169162,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          17,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 169481,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 172436,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          2,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 173046,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          16,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 175495,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 181185,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          10,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 181717,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          15,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 182377,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          9,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 185100,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          23,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 185240,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          10,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 186998,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          9
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 187414,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 188333,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          5
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 188548,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          2,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 188722,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          16,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 191134,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          17,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 191207,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          9
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 192766,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          2,
+          9
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 196007,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          13
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 201237,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          16,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 203271,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          8,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 206602,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          9,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 206740,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          3,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 206798,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 206928,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          15,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 207251,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          4
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 207926,
+    "event": {
+      "type": "BotKilled",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "by": "ae1c-2efe-006d-148c"
+      }
+    }
+  },
+  {
+    "ticks": 207927,
+    "event": {
+      "type": "BotDeployed",
+      "body": {
+        "id": "d640-5f89-2fef-003e"
+      }
+    }
+  },
+  {
+    "ticks": 208344,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 211954,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          17,
+          9
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 211970,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          2,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 212953,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 217437,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 217986,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          16,
+          22
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 221003,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          17,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 224908,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          8,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 225683,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          11,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 226132,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          4,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 226640,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "b175-8a93-ac9a-6801",
+        "at": [
+          12,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 227176,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 227383,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          23,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 228276,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          14,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 229151,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 230074,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          13,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 231922,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 232580,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          2,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 233720,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          17,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 237614,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "0db6-531e-33b3-a32d",
+        "at": [
+          16,
+          21
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 237833,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "cb87-c05f-5f1e-4937",
+        "at": [
+          20,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 241161,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "fdc8-f45f-bbf1-cc6e",
+        "at": [
+          18,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 245094,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "828f-dcaa-de9b-e5d3",
+        "at": [
+          7,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 245254,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "970e-0f67-705c-a128",
+        "at": [
+          5,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 245777,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "a342-4a31-1956-6d45",
+        "at": [
+          12,
+          23
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 245874,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "98da-c5bb-38ec-3250",
+        "at": [
+          5,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 247135,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "4723-726e-9b46-2f36",
+        "at": [
+          8,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 248683,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "ae1c-2efe-006d-148c",
+        "at": [
+          23,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 249440,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "68c4-b815-9f10-a2c8",
+        "at": [
+          15,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 249728,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "9dfd-cf12-ffb1-e77f",
+        "at": [
+          13,
+          14
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 251443,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "d640-5f89-2fef-003e",
+        "at": [
+          13,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 253128,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "01bf-7962-381c-a06c",
+        "at": [
+          2,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 253364,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "60c5-2edd-2043-14fb",
+        "at": [
+          17,
+          7
+        ]
+      }
+    }
+  },
+  {
+    "ticks": 253373,
+    "event": {
+      "type": "BotMoved",
+      "body": {
+        "id": "6997-c014-c44d-1aaa",
+        "at": [
+          16,
+          12
+        ]
+      }
+    }
+  }
+]

@@ -3,7 +3,7 @@ use super::*;
 #[tokio::test]
 async fn breakpoint() {
     let world = World::new(config());
-    let mut events = world.events().unwrap();
+    let mut events = world.listen().await.unwrap();
 
     world
         .set_map(Map::new(uvec2(1, 1)).filled_with(TileKind::FLOOR))

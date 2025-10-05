@@ -246,7 +246,7 @@ impl View {
     }
 
     fn refresh(&mut self, snapshot: Arc<w::Snapshot>) {
-        trace!(version=?snapshot.version, "refreshing");
+        trace!(version=?snapshot.ticks, "refreshing");
 
         // If the map's size has changed, recenter the camera.
         //

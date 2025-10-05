@@ -82,7 +82,7 @@ async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
         flags = reset(&view, &world, Some(flags)).await?;
     }
 
-    view.sync(world.version()).await?;
+    view.sync(world.ticks()).await?;
     view.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
@@ -124,7 +124,7 @@ async fn init(
 
     // ---
 
-    view.sync(world.version()).await?;
+    view.sync(world.ticks()).await?;
     view.set_config(CONFIG).await?;
     view.set_label(None).await?;
 
@@ -163,10 +163,10 @@ async fn watch(
     view: &ViewCtrl,
     world: &w::World,
 ) -> Result<ControlFlow<(), ()>> {
-    let mut events = world.events()?;
+    let mut events = world.listen().await?;
     let mut flags = 4;
 
-    view.sync(world.version()).await?;
+    view.sync(world.ticks()).await?;
     view.set_label(None).await?;
 
     loop {

@@ -32,7 +32,8 @@ impl Bots {
         map: &Map,
         objects: &Objects,
         rng: &mut ChaCha8Rng,
-        spawn: &Spawn,
+        spawn: Spawn,
+        ticks: u64,
         bot: CreateBot,
     ) -> Result<BotId> {
         let CreateBot {
@@ -84,7 +85,7 @@ impl Bots {
             Bot::new(rng, dir, events, fw, id, oneshot, pos)
         })?;
 
-        events.add(Event::BotDeployed { id });
+        events.add(ticks, Event::BotDeployed { id });
 
         Ok(id)
     }
@@ -94,17 +95,25 @@ impl Bots {
         clock: Clock,
         events: &mut Events,
         policy: &Policy,
-        mut killed: Box<Bot>,
+        ticks: u64,
+        mut bot: Box<Bot>,
         reason: String,
         killer: Option<BotId>,
     ) {
-        trace!(id=?killed.id, ?reason, ?killer, "killing bot");
+        trace!(id=?bot.id, ?reason, ?killer, "killing bot");
 
-        events.add(Event::BotKilled { id: killed.id });
-        killed.events.add(clock, &*reason);
+        events.add(
+            ticks,
+            Event::BotKilled {
+                id: bot.id,
+                by: killer,
+            },
+        );
 
-        if policy.respawn && !killed.oneshot {
-            self.to_respawn.push(killed);
+        bot.events.add(clock, &*reason);
+
+        if policy.respawn && !bot.oneshot {
+            self.to_respawn.push(bot);
         }
     }
 

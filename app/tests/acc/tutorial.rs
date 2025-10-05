@@ -158,7 +158,7 @@ async fn flow() {
 
     ctxt.world()
         .await
-        .overclock(Clock::Unlimited)
+        .set_clock(Clock::Unlimited)
         .await
         .unwrap();
 
@@ -209,7 +209,7 @@ async fn flow() {
 
     ctxt.world()
         .await
-        .overclock(Clock::Unlimited)
+        .set_clock(Clock::Unlimited)
         .await
         .unwrap();
 

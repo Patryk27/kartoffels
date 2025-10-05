@@ -1,6 +1,6 @@
 use crate::{
     Actor, BotSnapshot, Bots, BotsSnapshot, Clock, Map, ObjectSnapshot,
-    Objects, ObjectsSnapshot, Snapshot, Tile, TileKind,
+    Objects, ObjectsSnapshot, Scores, Snapshot, Tile, TileKind,
 };
 use ahash::AHashMap;
 use std::cmp::Reverse;
@@ -9,14 +9,12 @@ use std::time::{Duration, Instant};
 
 struct State {
     next_run_at: Instant,
-    version: u64,
 }
 
 impl Default for State {
     fn default() -> Self {
         Self {
             next_run_at: Instant::now(),
-            version: 0,
         }
     }
 }
@@ -28,10 +26,8 @@ pub fn send(world: &mut Actor) {
         return;
     }
 
-    state.version += 1;
-
     let snapshot = {
-        let bots = prepare_bots(&mut world.bots);
+        let bots = prepare_bots(&mut world.bots, &world.scores);
         let map = prepare_map(&bots, &world.map, &world.objects);
         let objects = prepare_objects(&world.objects);
         let tiles = map.clone();
@@ -42,12 +38,11 @@ pub fn send(world: &mut Actor) {
             map,
             objects,
             tiles,
-            version: state.version,
+            ticks: world.ticks,
         })
     };
 
     world.snapshots.tx.send_replace(snapshot);
-    world.events.send(state.version);
 
     state.next_run_at = match world.clock {
         Clock::Manual { .. } => Instant::now(),
@@ -55,7 +50,7 @@ pub fn send(world: &mut Actor) {
     };
 }
 
-fn prepare_bots(bots: &mut Bots) -> BotsSnapshot {
+fn prepare_bots(bots: &mut Bots, scores: &Scores) -> BotsSnapshot {
     let entries: Vec<_> = bots
         .iter_mut()
         .map(|bot| BotSnapshot {
@@ -64,7 +59,7 @@ fn prepare_bots(bots: &mut Bots) -> BotsSnapshot {
             events: bot.events.snapshot(),
             id: bot.id,
             pos: bot.pos,
-            score: 0, // TODO
+            score: scores.get(bot.id),
             serial: bot.serial.snapshot(),
         })
         .collect();

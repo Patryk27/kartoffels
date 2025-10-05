@@ -149,7 +149,7 @@ impl BotArm {
             format!("picked {} from {},{}", obj.name(), at.x, at.y),
         );
 
-        world.events.add(Event::ObjectPicked { id });
+        world.emit(Event::ObjectPicked { id });
         bot.arm.cooldown = world.cooldown(60_000);
     }
 
@@ -215,7 +215,7 @@ impl BotArm {
             format!("dropped #{idx} ({}) at {},{}", obj.name(), at.x, at.y),
         );
 
-        world.events.add(Event::ObjectDropped { id });
+        world.emit(Event::ObjectDropped { id });
         world.objects.add(id, obj, at);
         bot.arm.cooldown = world.cooldown(60_000);
     }

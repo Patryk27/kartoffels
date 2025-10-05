@@ -16,6 +16,7 @@ mod msg;
 mod object;
 mod objects;
 mod policy;
+mod scores;
 mod snapshots;
 mod spawn;
 mod themes;
@@ -53,6 +54,7 @@ pub(crate) use self::msg::*;
 pub(crate) use self::object::*;
 pub(crate) use self::objects::*;
 pub(crate) use self::policy::*;
+pub(crate) use self::scores::*;
 pub(crate) use self::snapshots::*;
 pub(crate) use self::spawn::*;
 pub(crate) use self::tile::*;
@@ -66,13 +68,12 @@ use std::any::{Any, TypeId};
 use std::ops::ControlFlow;
 use std::sync::Arc;
 use std::thread;
-use tokio::sync::{broadcast, mpsc, oneshot, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use tracing::{Span, info};
 
 #[derive(Clone, Debug)]
 pub struct World {
-    tx: mpsc::Sender<(Span, Msg)>,
-    events: Option<broadcast::Sender<EventEnvelope>>,
+    msgs: mpsc::Sender<(Span, Msg)>,
     snapshots: watch::Sender<Arc<Snapshot>>,
 }
 
@@ -86,20 +87,10 @@ impl World {
             .unwrap_or_else(ChaCha8Rng::from_entropy);
 
         let (tx, rx) = mpsc::channel(MSG_STREAM_CAPACITY);
-
-        let events = config
-            .events
-            .then(|| broadcast::Sender::new(EVENT_STREAM_CAPACITY));
-
         let snapshots = watch::Sender::default();
 
         let mut world = {
-            let ctrl = config.ctrl.unwrap_or_else(|| Box::new(NoopController));
-
-            let events = Events {
-                tx: events.clone(),
-                pending: Default::default(),
-            };
+            let ctrl = config.ctrl.unwrap_or_else(|| Box::new(NoopCtrl));
 
             let snapshots = Snapshots {
                 tx: snapshots.clone(),
@@ -108,7 +99,6 @@ impl World {
             Actor::new(
                 config.clock,
                 ctrl,
-                events,
                 config.map,
                 rx,
                 config.policy,
@@ -118,11 +108,9 @@ impl World {
         };
 
         let handle = Self {
-            tx,
-            events,
+            msgs: tx,
             snapshots,
         };
-
         let span = Span::current();
 
         thread::spawn(move || {
@@ -142,15 +130,6 @@ impl World {
         handle
     }
 
-    pub fn events(&self) -> Result<EventStream> {
-        let events = self
-            .events
-            .as_ref()
-            .context("world doesn't have events enabled")?;
-
-        Ok(EventStream::new(events))
-    }
-
     pub fn snapshot(&self) -> Arc<Snapshot> {
         self.snapshots.borrow().clone()
     }
@@ -159,8 +138,8 @@ impl World {
         SnapshotStream::new(&self.snapshots)
     }
 
-    pub fn version(&self) -> u64 {
-        self.snapshots.borrow().version
+    pub fn ticks(&self) -> u64 {
+        self.snapshots.borrow().ticks
     }
 
     pub async fn ping(&self) -> Result<()> {
@@ -179,16 +158,45 @@ impl World {
         self.send(|tx| Msg::Resume { tx }).await
     }
 
+    pub async fn reset(&self) -> Result<()> {
+        self.send(|tx| Msg::Reset { tx }).await
+    }
+
     pub async fn shutdown(&self) -> Result<()> {
         self.send(|tx| Msg::Shutdown { tx }).await
     }
 
-    pub async fn policy(&self) -> Result<Policy> {
-        self.send(|tx| Msg::GetPolicy { tx }).await
+    pub async fn listen(&self) -> Result<EventStream> {
+        self.send(|tx| Msg::Listen { tx }).await?
     }
 
-    pub async fn set_policy(&self, policy: Policy) -> Result<()> {
-        self.send(|tx| Msg::SetPolicy { policy, tx }).await
+    pub async fn set_ctrl(&self, ctrl: impl Ctrl + 'static) -> Result<()> {
+        self.send(|tx| Msg::SetCtrl {
+            ctrl: Box::new(ctrl),
+            tx,
+        })
+        .await
+    }
+
+    pub async fn set_clock(&self, clock: Clock) -> Result<()> {
+        self.send(|tx| Msg::SetClock { clock, tx }).await
+    }
+
+    pub async fn set_map(&self, map: Map) -> Result<()> {
+        self.send(|tx| Msg::SetMap { map, tx }).await
+    }
+
+    pub async fn set_spawn(
+        &self,
+        pos: impl Into<Option<IVec2>>,
+        dir: impl Into<Option<AbsDir>>,
+    ) -> Result<()> {
+        self.send(|tx| Msg::SetSpawn {
+            pos: pos.into(),
+            dir: dir.into(),
+            tx,
+        })
+        .await
     }
 
     pub async fn create_bot(&self, req: CreateBot) -> Result<BotId> {
@@ -212,23 +220,6 @@ impl World {
         self.send(|tx| Msg::DeleteBot { id, tx }).await
     }
 
-    pub async fn set_map(&self, map: Map) -> Result<()> {
-        self.send(|tx| Msg::SetMap { map, tx }).await
-    }
-
-    pub async fn set_spawn(
-        &self,
-        pos: impl Into<Option<IVec2>>,
-        dir: impl Into<Option<AbsDir>>,
-    ) -> Result<()> {
-        self.send(|tx| Msg::SetSpawn {
-            pos: pos.into(),
-            dir: dir.into(),
-            tx,
-        })
-        .await
-    }
-
     pub async fn create_object(
         &self,
         obj: Object,
@@ -246,14 +237,6 @@ impl World {
         self.send(|tx| Msg::DeleteObject { id, tx }).await
     }
 
-    pub async fn overclock(&self, clock: Clock) -> Result<()> {
-        self.send(|tx| Msg::Overclock { clock, tx }).await
-    }
-
-    pub async fn reset(&self) -> Result<()> {
-        self.send(|tx| Msg::Reset { tx }).await
-    }
-
     async fn send<T>(
         &self,
         req: impl FnOnce(oneshot::Sender<T>) -> Msg,
@@ -266,7 +249,7 @@ impl World {
     }
 
     async fn send_ex(&self, req: Msg) -> Result<()> {
-        self.tx
+        self.msgs
             .send((Span::current(), req))
             .await
             .map_err(|_| anyhow!("{}", Self::ERR))?;
@@ -296,7 +279,7 @@ impl States {
 struct Actor {
     bots: Bots,
     clock: Clock,
-    ctrl: Box<dyn Controller>,
+    ctrl: Box<dyn Ctrl>,
     events: Events,
     fuel: Fuel,
     map: Map,
@@ -306,17 +289,18 @@ struct Actor {
     paused: bool,
     policy: Policy,
     rng: ChaCha8Rng,
+    scores: Scores,
     shutdown: Option<Shutdown>,
     snapshots: Snapshots,
     spawn: Spawn,
     states: States,
+    ticks: u64,
 }
 
 impl Actor {
     fn new(
         clock: Clock,
-        ctrl: Box<dyn Controller>,
-        events: Events,
+        ctrl: Box<dyn Ctrl>,
         map: Map,
         msgs: mpsc::Receiver<(Span, Msg)>,
         policy: Policy,
@@ -329,7 +313,7 @@ impl Actor {
             bots: Default::default(),
             clock,
             ctrl,
-            events,
+            events: Default::default(),
             fuel: Default::default(),
             map,
             metronome,
@@ -338,14 +322,18 @@ impl Actor {
             paused: Default::default(),
             policy,
             rng,
+            scores: Default::default(),
             shutdown: Default::default(),
             snapshots,
             spawn: Default::default(),
             states: Default::default(),
+            ticks: Default::default(),
         }
     }
 
     fn tick(&mut self) -> ControlFlow<(), ()> {
+        self.ticks += self.clock.ticks() as u64;
+
         msg::process(self);
 
         if !self.paused {
@@ -354,13 +342,18 @@ impl Actor {
         }
 
         snapshots::send(self);
+        events::handle(self);
         lifecycle::log(self);
         lifecycle::sleep(self)
     }
 
+    fn emit(&mut self, event: Event) {
+        self.events.add(self.ticks, event);
+    }
+
     fn kill_bot(
         &mut self,
-        killed: Box<Bot>,
+        bot: Box<Bot>,
         reason: String,
         killer: Option<BotId>,
     ) {
@@ -368,7 +361,8 @@ impl Actor {
             self.clock,
             &mut self.events,
             &self.policy,
-            killed,
+            self.ticks,
+            bot,
             reason,
             killer,
         );
@@ -395,8 +389,7 @@ impl Default for Actor {
 
         Self::new(
             Clock::default(),
-            Box::new(NoopController),
-            Events::default(),
+            Box::new(NoopCtrl),
             Map::default(),
             rx,
             Policy::default(),

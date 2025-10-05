@@ -22,7 +22,7 @@ pub struct Snapshot {
     pub map: Map,
     pub objects: ObjectsSnapshot,
     pub tiles: Map,
-    pub version: u64,
+    pub ticks: u64,
 }
 
 impl fmt::Display for Snapshot {
@@ -121,7 +121,7 @@ pub struct BotSnapshot {
     pub events: Arc<VecDeque<Arc<BotEvent>>>,
     pub id: BotId,
     pub pos: IVec2,
-    pub score: u32,
+    pub score: u16,
     pub serial: Arc<VecDeque<u32>>,
 }
 

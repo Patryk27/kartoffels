@@ -144,10 +144,10 @@ impl ViewCtrl {
         Ok(())
     }
 
-    pub async fn get_world_version(&self) -> Result<u64> {
+    pub async fn ticks(&self) -> Result<u64> {
         let (tx, rx) = oneshot::channel();
 
-        self.send(ViewMsg::GetWorldVersion(tx)).await?;
+        self.send(ViewMsg::GetTicks(tx)).await?;
 
         rx.await.map_err(|_| anyhow!("{}", Self::ERR))
     }
@@ -166,7 +166,7 @@ impl ViewCtrl {
     /// This comes handy for tests so that our assertions are more reliable.
     pub async fn sync(&self, version: u64) -> Result<()> {
         loop {
-            if self.get_world_version().await? >= version {
+            if self.ticks().await? >= version {
                 return Ok(());
             }
         }
@@ -195,7 +195,7 @@ pub(super) enum ViewMsg {
     SetHelp(Option<HelpMsgRef>),
     SetLabel(Option<String>),
     Copy(String),
-    GetWorldVersion(oneshot::Sender<u64>),
+    GetTicks(oneshot::Sender<u64>),
     WaitForRestart(oneshot::Sender<()>),
 }
 
@@ -211,7 +211,7 @@ impl ViewMsg {
 
                 let mut snapshots = handle.snapshots();
 
-                view.events = handle.events().ok();
+                view.events = handle.listen().await.ok();
                 view.snapshot = snapshots.next().await?;
                 view.snapshots = Some(snapshots);
                 view.world = Some(handle);
@@ -248,8 +248,8 @@ impl ViewMsg {
                 frame.copy(payload).await?;
             }
 
-            Self::GetWorldVersion(tx) => {
-                _ = tx.send(view.snapshot.version);
+            Self::GetTicks(tx) => {
+                _ = tx.send(view.snapshot.ticks);
             }
 
             Self::WaitForRestart(tx) => {

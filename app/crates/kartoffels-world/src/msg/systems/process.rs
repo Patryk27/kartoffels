@@ -1,4 +1,4 @@
-use crate::{Actor, Clock, Msg, Shutdown};
+use crate::{Actor, Clock, EventStream, Msg, Shutdown};
 use tokio::sync::mpsc::error::TryRecvError;
 use tracing::{debug, warn};
 
@@ -57,17 +57,45 @@ pub fn process(world: &mut Actor) {
                 _ = tx.send(());
             }
 
+            Msg::Reset { tx } => {
+                world.bots = Default::default();
+                world.map = Default::default();
+                world.objects = Default::default();
+                world.scores = Default::default();
+
+                _ = tx.send(());
+            }
+
             Msg::Shutdown { tx } => {
                 world.shutdown = Some(Shutdown { tx: Some(tx) });
                 return;
             }
 
-            Msg::GetPolicy { tx } => {
-                _ = tx.send(world.policy.clone());
+            Msg::Listen { tx } => {
+                _ = tx.send(world.events.listen().map(EventStream::new));
             }
 
-            Msg::SetPolicy { policy, tx } => {
-                world.policy = policy;
+            Msg::SetCtrl { ctrl, tx } => {
+                world.ctrl = ctrl;
+
+                _ = tx.send(());
+            }
+
+            Msg::SetMap { map, tx } => {
+                world.map = map;
+
+                _ = tx.send(());
+            }
+
+            Msg::SetSpawn { pos, dir, tx } => {
+                world.spawn.pos = pos;
+                world.spawn.dir = dir;
+
+                _ = tx.send(());
+            }
+
+            Msg::SetClock { clock, tx } => {
+                world.clock = clock;
 
                 _ = tx.send(());
             }
@@ -79,7 +107,8 @@ pub fn process(world: &mut Actor) {
                     &world.map,
                     &world.objects,
                     &mut world.rng,
-                    &world.spawn,
+                    world.spawn,
+                    world.ticks,
                     req,
                 ));
             }
@@ -98,39 +127,12 @@ pub fn process(world: &mut Actor) {
                 _ = tx.send(());
             }
 
-            Msg::SetMap { map, tx } => {
-                world.map = map;
-
-                _ = tx.send(());
-            }
-
-            Msg::SetSpawn { pos, dir, tx } => {
-                world.spawn.pos = pos;
-                world.spawn.dir = dir;
-
-                _ = tx.send(());
-            }
-
             Msg::CreateObject { obj, pos, tx } => {
                 _ = tx.send(world.objects.create(&mut world.rng, obj, pos));
             }
 
             Msg::DeleteObject { id, tx } => {
                 _ = tx.send(world.objects.remove(id));
-            }
-
-            Msg::Reset { tx } => {
-                world.bots = Default::default();
-                world.map = Default::default();
-                world.objects = Default::default();
-
-                _ = tx.send(());
-            }
-
-            Msg::Overclock { clock, tx } => {
-                world.clock = clock;
-
-                _ = tx.send(());
             }
         }
 

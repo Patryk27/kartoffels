@@ -29,13 +29,13 @@ async fn acyclic_maze() {
 
     let world = ctxt.world().await;
 
-    world.overclock(Clock::manual()).await.unwrap();
+    world.set_clock(Clock::manual()).await.unwrap();
     ctxt.upload_bot(CHL_ACYCLIC_MAZE.src()).await;
     ctxt.wait_while("[u] upload-bot").await;
 
     world.tick(10_000_000).await.unwrap();
 
-    ctxt.sync(world.version()).await;
+    ctxt.sync(world.ticks()).await;
     ctxt.wait_for("congrats").await;
     ctxt.see_frame("challenges/acyclic-maze/3.txt");
 
@@ -74,7 +74,7 @@ async fn diamond_heist() {
 
     world.tick(1_500_000).await.unwrap();
 
-    ctxt.sync(world.version()).await;
+    ctxt.sync(world.ticks()).await;
     ctxt.wait_for("congrats").await;
     ctxt.see_frame("challenges/diamond-heist/3.txt");
 
@@ -106,13 +106,13 @@ async fn personal_roomba() {
 
     let world = ctxt.world().await;
 
-    world.overclock(Clock::manual()).await.unwrap();
+    world.set_clock(Clock::manual()).await.unwrap();
     ctxt.upload_bot(CHL_PERSONAL_ROOMBA.src()).await;
     ctxt.wait_while("[u] upload-bot").await;
 
     world.tick(11_000_000).await.unwrap();
 
-    ctxt.sync(world.version()).await;
+    ctxt.sync(world.ticks()).await;
     ctxt.wait_for("congrats").await;
     ctxt.see_frame("challenges/personal-roomba/3.txt");
 

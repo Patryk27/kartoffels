@@ -110,7 +110,7 @@ async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
         }
     }
 
-    view.sync(world.version()).await?;
+    view.sync(world.ticks()).await?;
     view.msg_ex(&CONGRATS_MSG).await?;
 
     Ok(())
@@ -195,17 +195,17 @@ async fn watch(
     world: &w::World,
     finish: IVec2,
 ) -> Result<ControlFlow<()>> {
-    let mut events = world.events()?;
+    let mut events = world.listen().await?;
 
-    view.sync(world.version()).await?;
+    view.sync(world.ticks()).await?;
     view.set_label(None).await?;
-    events.sync(world.version()).await?;
+    events.sync(world.ticks()).await?;
 
     let player = events.next_deployed_bot().await?;
 
     loop {
         match events.next().await?.event {
-            w::Event::BotKilled { id } => {
+            w::Event::BotKilled { id, .. } => {
                 if id == player {
                     view.msg(&PLAYER_DIED_MSG).await?;
                 } else {

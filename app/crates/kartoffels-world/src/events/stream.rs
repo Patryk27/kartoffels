@@ -1,24 +1,17 @@
 use super::{Event, EventEnvelope};
 use crate::{BotId, ObjectId, World};
 use anyhow::{Context, Result};
-use tokio::sync::broadcast;
-use tokio_stream::StreamExt;
-use tokio_stream::wrappers::BroadcastStream;
-use tokio_stream::wrappers::errors::BroadcastStreamRecvError;
-use tracing::warn;
+use tokio::sync::mpsc;
 
 #[derive(Debug)]
 pub struct EventStream {
-    stream: BroadcastStream<EventEnvelope>,
+    rx: mpsc::Receiver<EventEnvelope>,
     pending: Option<EventEnvelope>,
 }
 
 impl EventStream {
-    pub(crate) fn new(tx: &broadcast::Sender<EventEnvelope>) -> Self {
-        Self {
-            stream: BroadcastStream::new(tx.subscribe()),
-            pending: None,
-        }
+    pub(crate) fn new(rx: mpsc::Receiver<EventEnvelope>) -> Self {
+        Self { rx, pending: None }
     }
 
     pub async fn next(&mut self) -> Result<EventEnvelope> {
@@ -26,18 +19,7 @@ impl EventStream {
             return Ok(event);
         }
 
-        loop {
-            let event = self.stream.next().await.context(World::ERR)?;
-
-            match event {
-                Ok(event) => {
-                    return Ok(event);
-                }
-                Err(BroadcastStreamRecvError::Lagged(_)) => {
-                    warn!("event stream lagged");
-                }
-            }
-        }
+        self.rx.recv().await.context(World::ERR)
     }
 
     pub async fn next_deployed_bot(&mut self) -> Result<BotId> {
@@ -64,11 +46,11 @@ impl EventStream {
         }
     }
 
-    pub async fn sync(&mut self, version: u64) -> Result<()> {
+    pub async fn sync(&mut self, ticks: u64) -> Result<()> {
         loop {
             let event = self.next().await?;
 
-            if event.version > version {
+            if event.ticks > ticks {
                 self.pending = Some(event);
 
                 return Ok(());

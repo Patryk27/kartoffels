@@ -5,6 +5,7 @@ mod acc {
     mod meta;
 }
 
+use anyhow::Result;
 use futures_util::FutureExt;
 use glam::{ivec2, uvec2};
 use kartoffels_prefabs::*;
@@ -14,11 +15,36 @@ use pretty_assertions as pa;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 use std::path::Path;
+use std::sync::mpsc;
 
 #[tokio::test]
 async fn smoke() {
-    let world = World::new(config());
+    struct SmokeCtrl {
+        tx: mpsc::Sender<EventEnvelope>,
+    }
+
+    impl Ctrl for SmokeCtrl {
+        fn handle(
+            &mut self,
+            _: &mut WorldMut,
+            event: EventEnvelope,
+        ) -> Result<()> {
+            _ = self.tx.send(event);
+
+            Ok(())
+        }
+    }
+
+    let (tx, rx) = mpsc::channel();
+
+    let world = World::new(Config {
+        ctrl: Some(Box::new(SmokeCtrl { tx })),
+        ..config()
+    });
+
     let mut asserter = asserter("smoke");
+
+    // ---
 
     for _ in 0..16 {
         world.create_bot(CreateBot::new(&*ROBERTO)).await.unwrap();
@@ -27,10 +53,21 @@ async fn smoke() {
     world.assert(&mut asserter, "1.md");
     world.assert_json(&mut asserter, "1.json");
 
+    // ---
+
     world.tick(256_000).await.unwrap();
 
     world.assert(&mut asserter, "2.md");
     world.assert_json(&mut asserter, "2.json");
+
+    // ---
+
+    world.shutdown().await.unwrap();
+
+    let events: Vec<_> = rx.iter().collect();
+    let events = serde_json::to_string_pretty(&events).unwrap();
+
+    asserter.assert("2.events.json", events);
 }
 
 fn config() -> Config {
@@ -44,7 +81,6 @@ fn config() -> Config {
     Config {
         clock: Clock::manual(),
         ctrl: None,
-        events: true,
         map,
         policy: Policy {
             breakpoints: true,

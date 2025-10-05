@@ -22,7 +22,7 @@ impl Overlay {
         // v123" on the screen
         #[cfg(feature = "testing")]
         if let w::Clock::Manual { .. } = view.snapshot.clock {
-            Span::raw(format!("v{}", view.snapshot.version)).render(ui);
+            Span::raw(format!("v{}", view.snapshot.ticks)).render(ui);
         }
 
         match &view.mode {

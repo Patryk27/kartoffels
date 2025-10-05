@@ -215,7 +215,7 @@ impl Event {
             }
 
             Self::Overclock { clock } => {
-                view.world.as_ref().unwrap().overclock(clock).await?;
+                view.world.as_ref().unwrap().set_clock(clock).await?;
             }
         }
 

@@ -1,17 +1,32 @@
-use crate::BotId;
+use crate::{BotId, EventEnvelope, Scores};
+use anyhow::Result;
 
-pub trait Controller
+pub trait Ctrl
 where
     Self: Send,
 {
-    fn on_bot_killed(&mut self, _bot: BotId, _killed_by: Option<BotId>) {
-        //
+    fn handle(
+        &mut self,
+        world: &mut WorldMut,
+        event: EventEnvelope,
+    ) -> Result<()>;
+}
+
+pub struct WorldMut<'a> {
+    pub(crate) scores: &'a mut Scores,
+}
+
+impl WorldMut<'_> {
+    pub fn inc_score(&mut self, bot: BotId) {
+        self.scores.inc(bot);
     }
 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct NoopController;
+pub struct NoopCtrl;
 
-impl Controller for NoopController {
-    //
+impl Ctrl for NoopCtrl {
+    fn handle(&mut self, _: &mut WorldMut, _: EventEnvelope) -> Result<()> {
+        Ok(())
+    }
 }

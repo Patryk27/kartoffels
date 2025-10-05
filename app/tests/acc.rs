@@ -308,7 +308,7 @@ impl TestContext {
     pub async fn session(&self) -> Session {
         self.system
             .auth
-            .find_sessions(None)
+            .sessions(None)
             .await
             .into_iter()
             .next()

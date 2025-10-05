@@ -1,7 +1,7 @@
 mod systems;
 
 pub use self::systems::*;
-use crate::{AbsDir, BotId, Clock, Map, Object, ObjectId, Policy};
+use crate::{AbsDir, BotId, Clock, Ctrl, EventStream, Map, Object, ObjectId};
 use anyhow::Result;
 use derivative::Derivative;
 use glam::IVec2;
@@ -32,18 +32,43 @@ pub enum Msg {
         tx: oneshot::Sender<()>,
     },
 
+    Reset {
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<()>,
+    },
+
     Shutdown {
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<()>,
     },
 
-    GetPolicy {
+    Listen {
         #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<Policy>,
+        tx: oneshot::Sender<Result<EventStream>>,
     },
 
-    SetPolicy {
-        policy: Policy,
+    SetCtrl {
+        #[derivative(Debug = "ignore")]
+        ctrl: Box<dyn Ctrl>,
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<()>,
+    },
+
+    SetMap {
+        map: Map,
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<()>,
+    },
+
+    SetSpawn {
+        pos: Option<IVec2>,
+        dir: Option<AbsDir>,
+        #[derivative(Debug = "ignore")]
+        tx: oneshot::Sender<()>,
+    },
+
+    SetClock {
+        clock: Clock,
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<()>,
     },
@@ -67,19 +92,6 @@ pub enum Msg {
         tx: oneshot::Sender<()>,
     },
 
-    SetMap {
-        map: Map,
-        #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<()>,
-    },
-
-    SetSpawn {
-        pos: Option<IVec2>,
-        dir: Option<AbsDir>,
-        #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<()>,
-    },
-
     CreateObject {
         obj: Object,
         pos: Option<IVec2>,
@@ -91,17 +103,6 @@ pub enum Msg {
         id: ObjectId,
         #[derivative(Debug = "ignore")]
         tx: oneshot::Sender<Option<Object>>,
-    },
-
-    Overclock {
-        clock: Clock,
-        #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<()>,
-    },
-
-    Reset {
-        #[derivative(Debug = "ignore")]
-        tx: oneshot::Sender<()>,
     },
 }
 

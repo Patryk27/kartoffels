@@ -22,7 +22,7 @@ pub fn respawn(world: &mut Actor) {
                 bot.pos = pos;
                 bot.dir = dir;
 
-                world.events.add(Event::BotDeployed { id: bot.id });
+                world.emit(Event::BotDeployed { id: bot.id });
                 bot.events.add(world.clock, "redeployed");
                 world.bots.add(bot).unwrap();
             }

@@ -75,9 +75,7 @@ impl BotMotor {
                             ok = true;
                             bot.pos = at;
 
-                            world
-                                .events
-                                .add(Event::BotMoved { id: bot.id, at });
+                            world.emit(Event::BotMoved { id: bot.id, at });
                         } else {
                             ok = false;
 

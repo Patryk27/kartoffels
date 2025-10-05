@@ -1,4 +1,4 @@
-use crate::{Clock, Controller, Map, Policy};
+use crate::{Clock, Ctrl, Map, Policy};
 use derivative::Derivative;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -10,11 +10,8 @@ pub const MSG_STREAM_CAPACITY: usize = 128;
 #[derivative(Debug)]
 pub struct Config {
     pub clock: Clock,
-
     #[derivative(Debug = "ignore")]
-    pub ctrl: Option<Box<dyn Controller>>,
-
-    pub events: bool,
+    pub ctrl: Option<Box<dyn Ctrl>>,
     pub map: Map,
     pub policy: Policy,
     pub seed: Option<<ChaCha8Rng as SeedableRng>::Seed>,

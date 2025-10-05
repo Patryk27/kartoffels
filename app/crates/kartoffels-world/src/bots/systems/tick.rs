@@ -34,7 +34,7 @@ pub fn tick(world: &mut Actor) {
                 Err(TickError::GotEbreak) => {
                     if world.policy.breakpoints {
                         bot.events.add(world.clock, "reached a breakpoint");
-                        world.events.add(Event::BotReachedBreakpoint { id });
+                        world.emit(Event::BotReachedBreakpoint { id });
                         world.paused = true;
                     }
                 }
