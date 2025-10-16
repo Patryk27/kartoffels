@@ -5,10 +5,11 @@ use ratatui::text::Span;
 use std::sync::LazyLock;
 
 static TEXT: LazyLock<String> = LazyLock::new(|| {
-    let url = "github:Patryk27/kartoffels";
-    let rev = option_env!("KARTOFFELS_REV").unwrap_or("dirty");
-
-    format!("{url}#{rev}")
+    if let Some(rev) = option_env!("KARTOFFELS_REV") {
+        format!("#{rev}")
+    } else {
+        String::default()
+    }
 });
 
 pub struct Footer;
@@ -18,7 +19,7 @@ impl Footer {
         #[cfg(feature = "testing")]
         let text = {
             _ = TEXT;
-            "localhost"
+            ""
         };
 
         #[cfg(not(feature = "testing"))]

@@ -4,11 +4,10 @@ mod index;
 
 use self::bgmap::*;
 use crate::System;
-use anyhow::Result;
+use anyhow::{Context, Result, anyhow};
 use futures_util::FutureExt;
 use kartoffels_auth::{Session, UserPublicKey};
-use kartoffels_matches::Matches;
-use kartoffels_ui::{Abort, Frame};
+use kartoffels_ui::{Abort, ErrorExt, Frame};
 use kartoffels_worlds::Worlds;
 use std::panic::AssertUnwindSafe;
 use std::pin::pin;
@@ -25,79 +24,72 @@ pub async fn run(
     mut frame: Frame,
     shutdown: CancellationToken,
     key: Option<UserPublicKey>,
-) -> Result<()> {
+) {
     _ = frame.init().await;
 
-    let session = system.auth.sign_in(key.as_ref()).await?;
+    let mut span = Span::current();
 
-    let result = {
-        let span =
-            info_span!(parent: Span::none(), "session", id=%session.id());
+    let result: Result<()> = try {
+        let session = system
+            .auth
+            .sign_in(key.as_ref())
+            .await
+            .context("couldn't sign in")?;
 
-        async {
-            let session = main(
-                &system.matches,
-                &system.worlds,
-                &session,
-                &mut frame,
-            );
+        span = info_span!(parent: Span::none(), "session", id=%session.id());
 
-            let session = AssertUnwindSafe(session).catch_unwind();
-            let session = pin!(session);
+        let session = main(&system.worlds, &session, &mut frame);
+        let session = AssertUnwindSafe(session).catch_unwind();
+        let session = session.instrument(span.clone());
+        let session = pin!(session);
 
-            select! {
-                result = session => {
-                    match &result {
-                        Ok(result) => {
-                            info!(?result, "session finished");
-                        }
-                        Err(err) => {
-                            if let Some(err) = err.downcast_ref::<String>() {
-                                info!(?err, "session crashed");
-                            } else if let Some(err) = err.downcast_ref::<&'static str>() {
-                                info!(?err, "session crashed");
-                            } else {
-                                info!("session crashed");
-                            }
-                        }
-                    }
+        let result = select! {
+            result = session => result,
+            _ = shutdown.cancelled() => Ok(Ok(())),
+        };
 
-                    Some(result)
-                },
-
-                _ = shutdown.cancelled() => {
-                    info!("session aborted: server is shutting down");
-                    None
-                },
+        result.map_err(|err| {
+            if let Some(err) = err.downcast_ref::<String>() {
+                anyhow!("task panicked: {err}")
+            } else if let Some(err) = err.downcast_ref::<&'static str>() {
+                anyhow!("task panicked: {err}")
+            } else {
+                anyhow!("task panicked")
             }
-        }
-        .instrument(span)
-        .await
+        })??
     };
 
     _ = frame.destroy().await;
 
+    // ---
+
     match result {
-        Some(Ok(_)) => {
-            //
+        Ok(()) => {
+            info!(parent: span, "session finished");
+
+            if shutdown.is_cancelled() {
+                _ = frame
+                    .send("ouch, server is shutting down\r\n".into())
+                    .await;
+            }
         }
 
-        Some(Err(_)) => {
-            _ = frame.send("ouch, the game has crashed\r\n".into()).await;
-        }
+        Err(err) => {
+            info!(parent: span, ?err, "session crashed");
 
-        None => {
+            let err = err.to_fmt_string().replace("\n", "\r\n");
+
             _ = frame
-                .send("ouch, the server is shutting down\r\n".into())
+                .send(
+                    format!("ouch, your session has crashed:\r\n{err}\r\n")
+                        .into(),
+                )
                 .await;
         }
     }
-
-    Ok(())
 }
 
 async fn main(
-    matches: &Matches,
     worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
@@ -105,7 +97,7 @@ async fn main(
     let bg = BgMap::new(frame);
 
     loop {
-        match index::run(matches, worlds, session, frame, &bg).await {
+        match index::run(worlds, session, frame, &bg).await {
             Ok(_) => {
                 return Ok(());
             }

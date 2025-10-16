@@ -1,14 +1,12 @@
 #![feature(async_fn_track_caller)]
-#![allow(dead_code)] // TODO
 
 mod acc {
-    mod admin;
     mod challenges;
     mod index;
     mod tutorial;
 }
 
-use anyhow::{Error, Result};
+use anyhow::Result;
 use avt::Vt;
 use base64::Engine;
 use flate2::read::GzDecoder;
@@ -17,21 +15,14 @@ use kartoffels_auth::{Session, SessionId};
 use kartoffels_server::System;
 use kartoffels_utils::Asserter;
 use kartoffels_worlds::World;
-use russh::keys::ssh_key::PublicKey;
-use russh::keys::ssh_key::rand_core::OsRng;
-use russh::keys::{Algorithm, PrivateKey};
-use russh::{ChannelId, client as ssh};
 use std::io::{Cursor, Read};
-use std::mem;
 use std::net::SocketAddr;
 use std::path::Path;
-use std::sync::Arc;
 use std::time::Duration;
 use termwiz::input::{
     KeyCode, KeyCodeEncodeModes, KeyboardEncoding, Modifiers,
 };
 use tokio::net::TcpListener;
-use tokio::sync::oneshot;
 use tokio::task::{self, JoinHandle};
 use tokio::time;
 use tokio_tungstenite::tungstenite::Message as WsMessage;
@@ -44,10 +35,8 @@ type Stdout = Box<dyn Stream<Item = Result<WsMessage, WsError>> + Unpin>;
 
 struct TestContext {
     system: System,
-    admin_addr: SocketAddr,
-    admin_server: JoinHandle<Result<()>>,
-    http_addr: SocketAddr,
-    http_server: JoinHandle<Result<()>>,
+    addr: SocketAddr,
+    server: JoinHandle<Result<()>>,
     term: Vt,
     stdin: Stdin,
     stdout: Stdout,
@@ -72,43 +61,21 @@ impl TestContext {
 
         let system = System::new(None).await.unwrap();
         let shutdown = CancellationToken::new();
-        let key = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();
 
-        let (admin_addr, admin_server) =
-            Self::start_admin_server(system.clone(), shutdown.clone(), key)
-                .await;
-
-        let (http_addr, http_server, stdin, stdout) =
-            Self::start_http_server(cols, rows, system.clone(), shutdown).await;
+        let (addr, server, stdin, stdout) =
+            Self::start(cols, rows, system.clone(), shutdown).await;
 
         Self {
             system,
-            admin_addr,
-            admin_server,
-            http_addr,
-            http_server,
+            addr,
+            server,
             term: Vt::new(cols, rows),
             stdin,
             stdout,
         }
     }
 
-    async fn start_admin_server(
-        system: System,
-        shutdown: CancellationToken,
-        key: PrivateKey,
-    ) -> (SocketAddr, JoinHandle<Result<()>>) {
-        let socket = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
-        let addr = socket.local_addr().unwrap();
-
-        let server = task::spawn(kartoffels_server::admin::start(
-            socket, system, shutdown, key,
-        ));
-
-        (addr, server)
-    }
-
-    async fn start_http_server(
+    async fn start(
         cols: usize,
         rows: usize,
         system: System,
@@ -289,7 +256,7 @@ impl TestContext {
     }
 
     pub async fn upload_bot_http(&mut self, session: SessionId, src: &[u8]) {
-        let url = format!("http://{}/sessions/{session}/bots", self.http_addr);
+        let url = format!("http://{}/sessions/{session}/bots", self.addr);
 
         reqwest::Client::new()
             .post(url)
@@ -318,85 +285,10 @@ impl TestContext {
     pub fn stdout(&self) -> String {
         self.term.text().join("\n")
     }
-
-    pub async fn run(&self, cmd: impl Into<String>) -> String {
-        #[derive(Debug)]
-        struct Client {
-            tx: Option<oneshot::Sender<Vec<u8>>>,
-            data: Vec<u8>,
-        }
-
-        impl ssh::Handler for Client {
-            type Error = Error;
-
-            async fn check_server_key(
-                &mut self,
-                _: &PublicKey,
-            ) -> Result<bool> {
-                Ok(true)
-            }
-
-            async fn data(
-                &mut self,
-                _: ChannelId,
-                data: &[u8],
-                _: &mut ssh::Session,
-            ) -> Result<()> {
-                self.data.extend(data);
-
-                Ok(())
-            }
-
-            async fn channel_close(
-                &mut self,
-                _: ChannelId,
-                _: &mut ssh::Session,
-            ) -> Result<()> {
-                _ = self.tx.take().unwrap().send(mem::take(&mut self.data));
-
-                Ok(())
-            }
-        }
-
-        let (tx, rx) = oneshot::channel();
-
-        let mut conn = {
-            let client = Client {
-                tx: Some(tx),
-                data: Vec::new(),
-            };
-
-            let config = Arc::new(ssh::Config::default());
-
-            ssh::connect(config, &self.admin_addr, client)
-                .await
-                .unwrap()
-        };
-
-        conn.authenticate_none("").await.unwrap();
-
-        conn.channel_open_session()
-            .await
-            .unwrap()
-            .exec(true, cmd.into().as_bytes())
-            .await
-            .unwrap();
-
-        String::from_utf8(rx.await.unwrap()).unwrap()
-    }
-
-    pub async fn run_and_see(
-        &self,
-        cmd: impl Into<String>,
-        expected: impl AsRef<Path>,
-    ) {
-        self.assert(expected, self.run(cmd).await);
-    }
 }
 
 impl Drop for TestContext {
     fn drop(&mut self) {
-        self.admin_server.abort();
-        self.http_server.abort();
+        self.server.abort();
     }
 }

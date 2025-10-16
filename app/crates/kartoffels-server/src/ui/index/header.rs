@@ -19,10 +19,8 @@ static TEXT: LazyLock<Text<'static>> = LazyLock::new(|| {
         Line::md(""),
         Line::md("... and your job is to implement a firmware for it!"),
         Line::md(""),
-        Line::md("armed with *64 khz cpu* and *128 kib ram*, you can fight"),
-        Line::md("against other players or complete individual exercises"),
-        Line::md(""),
-        Line::md("good luck and godspeed, ~pwy"),
+        Line::md("have fun and good luck, ~pwy"),
+        Line::md("https://codeberg.org/pwy/kartoffels"),
     ])
     .centered()
 });

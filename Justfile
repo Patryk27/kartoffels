@@ -3,7 +3,6 @@ run *args:
     && cargo run --release -- \
            serve \
            ../store.db \
-           --admin 127.0.0.1:1312 \
            --http 127.0.0.1:1313 \
            --ssh 127.0.0.1:1314 \
            {{ args }}
@@ -16,7 +15,6 @@ run-vg *args:
           ./app/target/release/kartoffels \
            serve \
            ./store.db \
-           --admin 127.0.0.1:1312 \
            --http 127.0.0.1:1313 \
            --ssh 127.0.0.1:1314 \
            {{ args }}

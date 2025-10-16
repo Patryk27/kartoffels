@@ -19,7 +19,6 @@ kartoffels-auth.workspace = true
 kartoffels-challenges.workspace = true
 kartoffels-config.workspace = true
 kartoffels-database.workspace = true
-kartoffels-matches.workspace = true
 kartoffels-sandbox.workspace = true
 kartoffels-tutorial.workspace = true
 kartoffels-ui.workspace = true

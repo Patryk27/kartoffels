@@ -7,14 +7,12 @@ use self::header::*;
 use self::menu::*;
 use anyhow::Result;
 use kartoffels_auth::Session;
-use kartoffels_matches::Matches;
 use kartoffels_ui::{Fade, Frame, UiWidget};
 use kartoffels_worlds::Worlds;
 use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
 
 pub async fn run(
-    matches: &Matches,
     worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
@@ -26,22 +24,9 @@ pub async fn run(
         debug!("run()");
 
         match main(frame, parent, fade_in).await? {
-            Event::Matches => {
-                kartoffels_matches::ui::run(matches, session, frame, parent)
-                    .await?;
-
-                fade_in = false;
-            }
-
             Event::Challenges => {
                 kartoffels_challenges::ui::run(worlds, session, frame, parent)
                     .await?;
-
-                fade_in = false;
-            }
-
-            Event::Sandbox => {
-                kartoffels_sandbox::run(worlds, session, frame, parent).await?;
 
                 fade_in = false;
             }
@@ -50,6 +35,12 @@ pub async fn run(
                 kartoffels_tutorial::run(worlds, session, frame).await?;
 
                 fade_in = true;
+            }
+
+            Event::Sandbox => {
+                kartoffels_sandbox::run(worlds, session, frame, parent).await?;
+
+                fade_in = false;
             }
 
             Event::Quit => {
@@ -69,7 +60,7 @@ async fn main(
     loop {
         let event = frame
             .render(|ui| {
-                let (menu, menu_size) = Menu::new(ui);
+                let menu_size = Menu::size(ui);
 
                 let [_, area, _] = Layout::horizontal([
                     Constraint::Fill(1),
@@ -103,7 +94,7 @@ async fn main(
                 });
 
                 ui.at(menu_area, |ui| {
-                    menu.render(ui);
+                    Menu::render(ui);
                 });
 
                 Footer::render(ui);
@@ -125,7 +116,6 @@ async fn main(
 
 #[derive(Debug)]
 enum Event {
-    Matches,
     Challenges,
     Tutorial,
     Sandbox,

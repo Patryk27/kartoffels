@@ -1931,52 +1931,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kartoffels-match"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "derivative",
- "futures",
- "glam",
- "jiff",
- "jiff-sqlx",
- "kartoffels-auth",
- "kartoffels-cpu",
- "kartoffels-database",
- "kartoffels-prefabs",
- "kartoffels-ui",
- "kartoffels-utils",
- "kartoffels-world",
- "kartoffels-world-ui",
- "kartoffels-worlds",
- "names-generator",
- "rand 0.8.5",
- "rand_chacha 0.3.1",
- "ratatui",
- "sqlx",
- "termwiz",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "kartoffels-matches"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "derivative",
- "jiff",
- "kartoffels-auth",
- "kartoffels-database",
- "kartoffels-match",
- "kartoffels-ui",
- "kartoffels-world",
- "ratatui",
- "termwiz",
- "tracing",
-]
-
-[[package]]
 name = "kartoffels-prefabs"
 version = "0.7.0"
 dependencies = [
@@ -2019,7 +1973,6 @@ dependencies = [
  "kartoffels-challenges",
  "kartoffels-config",
  "kartoffels-database",
- "kartoffels-matches",
  "kartoffels-sandbox",
  "kartoffels-tutorial",
  "kartoffels-ui",

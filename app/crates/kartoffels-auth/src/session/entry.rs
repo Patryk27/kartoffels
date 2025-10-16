@@ -1,16 +1,16 @@
-use crate::{UserId, UserRole};
+use crate::UserId;
 use jiff::Timestamp;
 use tokio::sync::oneshot;
 
 #[derive(Debug)]
 pub struct SessionEntry {
-    user: Option<(UserId, UserRole)>,
+    user: Option<UserId>,
     upload: Option<oneshot::Sender<Vec<u8>>>,
     created_at: Timestamp,
 }
 
 impl SessionEntry {
-    pub fn new(user: Option<(UserId, UserRole)>) -> Self {
+    pub fn new(user: Option<UserId>) -> Self {
         Self {
             user,
             upload: None,
@@ -19,11 +19,7 @@ impl SessionEntry {
     }
 
     pub fn user_id(&self) -> Option<UserId> {
-        Some(self.user?.0)
-    }
-
-    pub fn user_role(&self) -> UserRole {
-        self.user.map(|(_, role)| role).unwrap_or_default()
+        self.user
     }
 
     pub fn created_at(&self) -> Timestamp {

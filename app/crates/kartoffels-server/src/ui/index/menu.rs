@@ -6,74 +6,42 @@ use ratatui::widgets::{Block, Padding};
 use termwiz::input::KeyCode;
 
 #[derive(Debug)]
-pub struct Menu {
-    variant: Variant,
-}
+pub struct Menu;
 
 impl Menu {
-    pub fn new<T>(ui: &Ui<T>) -> (Self, Size) {
-        let variant = if ui.area.height >= 35 {
-            Variant::Tall
-        } else {
-            Variant::Short
-        };
+    pub fn size<T>(ui: &Ui<T>) -> Size {
+        let mut height = 10;
 
-        let size = {
-            let mut height = 10;
+        // `[q] quit`
+        if ui.ty.is_ssh() {
+            height += 2;
+        }
 
-            // `[q] quit`
-            if ui.ty.is_ssh() {
-                height += 2;
-            }
-
-            // Extra spacers for buttons
-            if variant.is_tall() {
-                height += 3;
-            }
-
-            Size { width: 50, height }
-        };
-
-        let this = Self { variant };
-
-        (this, size)
+        Size { width: 50, height }
     }
 
-    pub fn render(self, ui: &mut Ui<Event>) {
+    pub fn render(ui: &mut Ui<Event>) {
         let block = Block::bordered()
             .border_style(Style::new().fg(theme::GREEN).bg(theme::BG))
             .padding(Padding::horizontal(1));
 
         ui.block(block, |ui| {
+            ui.btn("challenges", KeyCode::Char('c'), |btn| {
+                btn.help("solve puzzles, healthy for brain")
+                    .throwing(Event::Challenges)
+            });
+
+            ui.space(1);
+
             ui.btn("tutorial", KeyCode::Char('t'), |btn| {
                 btn.help("learn how to play the game, quick & cheap")
                     .throwing(Event::Tutorial)
             });
 
-            if self.variant.is_tall() {
-                ui.space(1);
-            }
-
-            ui.btn("challenges", KeyCode::Char('c'), |btn| {
-                btn.help("solve individual exercises (single-player)")
-                    .throwing(Event::Challenges)
-            });
-
-            if self.variant.is_tall() {
-                ui.space(1);
-            }
-
-            ui.btn("matches", KeyCode::Char('m'), |btn| {
-                btn.help("fight against other players (multi-player)")
-                    .throwing(Event::Matches)
-            });
-
-            if self.variant.is_tall() {
-                ui.space(1);
-            }
+            ui.space(1);
 
             ui.btn("sandbox", KeyCode::Char('s'), |btn| {
-                btn.help("experiment on a private world")
+                btn.help("carry out experiments on your own world")
                     .throwing(Event::Sandbox)
             });
 
@@ -85,17 +53,5 @@ impl Menu {
                 });
             }
         });
-    }
-}
-
-#[derive(Clone, Copy, Debug)]
-enum Variant {
-    Short,
-    Tall,
-}
-
-impl Variant {
-    fn is_tall(&self) -> bool {
-        matches!(self, Self::Tall)
     }
 }

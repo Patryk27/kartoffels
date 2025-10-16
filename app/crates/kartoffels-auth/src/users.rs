@@ -1,5 +1,5 @@
-use crate::{UserId, UserPublicKey, UserRole};
-use anyhow::{Result, anyhow};
+use crate::{UserId, UserPublicKey};
+use anyhow::Result;
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
 use kartoffels_database::Database;
@@ -17,50 +17,40 @@ impl Users {
 
     // TODO handle deleted_at
     #[instrument(skip(self, key))]
-    pub async fn get_or_insert(
-        &self,
-        key: &UserPublicKey,
-        create_if_missing: bool,
-    ) -> Result<(UserId, UserRole)> {
+    pub async fn get_or_insert(&self, key: &UserPublicKey) -> Result<UserId> {
         debug!("looking for user");
 
         let mut tx = self.db.begin().await?;
 
-        let user: Option<(UserId, UserRole)> =
-            sqlx::query_as("select id, role from user where key = ?")
+        let user: Option<UserId> =
+            sqlx::query_scalar("select id from user where key = ?")
                 .bind(key)
                 .fetch_optional(tx.as_mut())
                 .await?;
 
-        if let Some((id, role)) = user {
-            return Ok((id, role));
-        }
-
-        if !create_if_missing {
-            return Err(anyhow!("user not found"));
+        if let Some(id) = user {
+            return Ok(id);
         }
 
         let id = UserId::new();
         let name = names_generator::get_random(&mut rand::thread_rng());
-        let role = UserRole::default();
 
         info!(?id, ?name, "creating user");
 
         sqlx::query(
-            "insert into user (id, key, name, role, created_at) \
-             values (?, ?, ?, ?, ?)",
+            "insert into user (id, key, name, created_at) \
+             values (?, ?, ?, ?)",
         )
         .bind(id)
         .bind(key)
         .bind(name)
-        .bind(role)
         .bind(Timestamp::now().to_sqlx())
         .execute(tx.as_mut())
         .await?;
 
         tx.commit().await?;
 
-        Ok((id, role))
+        Ok(id)
     }
 
     #[instrument(skip(self))]
@@ -90,20 +80,11 @@ mod tests {
         let key1 = UserPublicKey::first();
         let key2 = UserPublicKey::second();
 
-        assert_eq!(
-            "user not found",
-            target
-                .get_or_insert(&key1, false)
-                .await
-                .unwrap_err()
-                .to_string()
-        );
+        let id1a = target.get_or_insert(&key1).await.unwrap();
+        let id1b = target.get_or_insert(&key1).await.unwrap();
 
-        let id1a = target.get_or_insert(&key1, true).await.unwrap();
-        let id1b = target.get_or_insert(&key1, true).await.unwrap();
-
-        let id2a = target.get_or_insert(&key2, true).await.unwrap();
-        let id2b = target.get_or_insert(&key2, true).await.unwrap();
+        let id2a = target.get_or_insert(&key2).await.unwrap();
+        let id2b = target.get_or_insert(&key2).await.unwrap();
 
         assert_eq!(id1a, id1b);
         assert_eq!(id2a, id2b);

@@ -1,4 +1,4 @@
-use crate::{Session, SessionEntry, SessionId, State, UserId, UserRole};
+use crate::{Session, SessionEntry, SessionId, State, UserId};
 use parking_lot::Mutex;
 use std::collections::{HashMap, hash_map};
 use std::sync::{Arc, Weak};
@@ -14,7 +14,7 @@ pub struct Sessions {
 impl Sessions {
     pub fn create(
         &mut self,
-        user: Option<(UserId, UserRole)>,
+        user: Option<UserId>,
         state: Weak<TokioMutex<State>>,
     ) -> Session {
         let (id, entry) = {
