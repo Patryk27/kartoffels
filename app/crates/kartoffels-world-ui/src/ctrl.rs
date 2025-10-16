@@ -211,7 +211,8 @@ impl ViewMsg {
 
                 let mut snapshots = handle.snapshots();
 
-                view.events = handle.listen().await.ok();
+                // TODO
+                // view.events = handle.listen().await.ok();
                 view.snapshot = snapshots.next().await?;
                 view.snapshots = Some(snapshots);
                 view.world = Some(handle);
