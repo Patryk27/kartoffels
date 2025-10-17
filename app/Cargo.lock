@@ -1987,7 +1987,6 @@ dependencies = [
  "serde",
  "serde_bytes",
  "serde_json",
- "shellwords",
  "termwiz",
  "tokio",
  "tokio-stream",
@@ -2085,7 +2084,6 @@ dependencies = [
  "rand_chacha 0.3.1",
  "serde",
  "serde_json",
- "sha256",
  "sqlx",
  "test-case",
  "tokio",
@@ -2107,7 +2105,6 @@ dependencies = [
  "kartoffels-ui",
  "kartoffels-world",
  "kartoffels-worlds",
- "ordinal",
  "rand 0.8.5",
  "rand_chacha 0.3.1",
  "ratatui",
@@ -2501,12 +2498,6 @@ checksum = "7bb71e1b3fa6ca1c61f383464aaf2bb0e2f8e772a1f01d486832464de363b951"
 dependencies = [
  "num-traits",
 ]
-
-[[package]]
-name = "ordinal"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "04f7ff16c3a0599da7939ad0ae9300414ca1115a7f552574bb269638a1e0576d"
 
 [[package]]
 name = "overload"
@@ -3500,16 +3491,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6"
 dependencies = [
  "lazy_static",
-]
-
-[[package]]
-name = "shellwords"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89e515aa4699a88148ed5ef96413ceef0048ce95b43fbc955a33bde0a70fcae6"
-dependencies = [
- "lazy_static",
- "regex",
 ]
 
 [[package]]

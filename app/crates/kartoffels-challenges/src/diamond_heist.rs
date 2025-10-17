@@ -15,13 +15,14 @@ use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub const CHALLENGE: Challenge = Challenge {
-    name: "diamond-heist",
-    desc: "are you brave enough to steal a diamond, mr james bot?",
+    id: "diamond-heist",
+    lead: "are you brave enough to steal a diamond, mr james bot?",
+    desc: &DESC,
     key: KeyCode::Char('d'),
     run,
 };
 
-static DOCS: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
+static DESC: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
     vec![
         MsgLine::new(
             "a precious, rare diamond has been stolen from us and put under a \
@@ -48,13 +49,10 @@ static DOCS: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
     ]
 });
 
-static START_MSG: LazyLock<Msg<bool>> =
-    LazyLock::new(|| Msg::start(CHALLENGE.name, &DOCS));
-
-static HELP_MSG: LazyLock<HelpMsg> = LazyLock::new(|| Msg::help(DOCS.clone()));
+static HELP_MSG: LazyLock<HelpMsg> = LazyLock::new(|| Msg::help(DESC.clone()));
 
 static GUARD_KILLED_MSG: LazyLock<Msg> = LazyLock::new(|| {
-    Msg::new(CHALLENGE.name)
+    Msg::new(CHALLENGE.id)
         .line(
             "ayy, you killed a guard, alarming the entire facility - i told \
              you: *spill no oil!*",
@@ -64,14 +62,14 @@ static GUARD_KILLED_MSG: LazyLock<Msg> = LazyLock::new(|| {
 });
 
 static PLAYER_DIED_MSG: LazyLock<Msg> = LazyLock::new(|| {
-    Msg::new(CHALLENGE.name)
+    Msg::new(CHALLENGE.id)
         .line("ayy, you died!")
         .btn(MsgBtn::enter("restart", ()))
         .build()
 });
 
 static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
-    Msg::new(CHALLENGE.name)
+    Msg::new(CHALLENGE.id)
         .line("congrats!")
         .line("")
         .line("now give me *my* diamond back and go away")
@@ -83,37 +81,26 @@ fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = view.msg_ex(&START_MSG).await?;
+        let mut world;
+        let mut finish;
 
-        if *msg.answer() {
-            msg.close().await?;
-            main(worlds, view).await
-        } else {
-            Ok(())
-        }
-    })
-}
+        loop {
+            (world, finish) = init(worlds, &view).await?;
 
-async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
-    let mut world;
-    let mut finish;
+            match watch(&view, &world, finish).await? {
+                ControlFlow::Continue(_) => {
+                    view.wait_for_restart().await?;
+                }
 
-    loop {
-        (world, finish) = init(worlds, &view).await?;
-
-        match watch(&view, &world, finish).await? {
-            ControlFlow::Continue(_) => {
-                view.wait_for_restart().await?;
+                ControlFlow::Break(_) => break,
             }
-
-            ControlFlow::Break(_) => break,
         }
-    }
 
-    view.sync(world.ticks()).await?;
-    view.msg_ex(&CONGRATS_MSG).await?;
+        view.sync(world.ticks()).await?;
+        view.msg_ex(&CONGRATS_MSG).await?;
 
-    Ok(())
+        Ok(())
+    })
 }
 
 async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, IVec2)> {

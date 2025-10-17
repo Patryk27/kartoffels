@@ -15,7 +15,6 @@ kartoffels-prefabs.workspace = true
 kartoffels-ui.workspace = true
 kartoffels-world.workspace = true
 kartoffels-worlds.workspace = true
-ordinal.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
 ratatui.workspace = true

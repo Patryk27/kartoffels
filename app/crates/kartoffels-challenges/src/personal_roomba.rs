@@ -13,13 +13,14 @@ use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub const CHALLENGE: Challenge = Challenge {
-    name: "personal-roomba",
-    desc: "who let the flags out?",
+    id: "personal-roomba",
+    lead: "who let the flags out?",
+    desc: &DESC,
     key: KeyCode::Char('p'),
     run,
 };
 
-static DOCS: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
+static DESC: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
     vec![
         MsgLine::new("our flags - our precious, precious flags"),
         MsgLine::new("misplaced"),
@@ -41,13 +42,10 @@ static DOCS: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
     ]
 });
 
-static START_MSG: LazyLock<Msg<bool>> =
-    LazyLock::new(|| Msg::start(CHALLENGE.name, &DOCS));
-
-static HELP_MSG: LazyLock<HelpMsg> = LazyLock::new(|| Msg::help(DOCS.clone()));
+static HELP_MSG: LazyLock<HelpMsg> = LazyLock::new(|| Msg::help(DESC.clone()));
 
 static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
-    Msg::new(CHALLENGE.name)
+    Msg::new(CHALLENGE.id)
         .line("congrats!")
         .line("")
         .line(
@@ -64,28 +62,17 @@ fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = view.msg_ex(&START_MSG).await?;
+        let (world, mut flags) = init(worlds, &view).await?;
 
-        if *msg.answer() {
-            msg.close().await?;
-            main(worlds, view).await
-        } else {
-            Ok(())
+        while let ControlFlow::Continue(_) = watch(&view, &world).await? {
+            flags = reset(&view, &world, Some(flags)).await?;
         }
+
+        view.sync(world.ticks()).await?;
+        view.msg_ex(&CONGRATS_MSG).await?;
+
+        Ok(())
     })
-}
-
-async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
-    let (world, mut flags) = init(worlds, &view).await?;
-
-    while let ControlFlow::Continue(_) = watch(&view, &world).await? {
-        flags = reset(&view, &world, Some(flags)).await?;
-    }
-
-    view.sync(world.ticks()).await?;
-    view.msg_ex(&CONGRATS_MSG).await?;
-
-    Ok(())
 }
 
 async fn init(

@@ -13,13 +13,14 @@ use termwiz::input::KeyCode;
 use tracing::debug;
 
 pub const CHALLENGE: Challenge = Challenge {
-    name: "acyclic-maze",
-    desc: "will you help a friend in need?",
+    id: "acyclic-maze",
+    lead: "will you help a friend in need?",
+    desc: &DESC,
     key: KeyCode::Char('a'),
     run,
 };
 
-static DOCS: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
+static DESC: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
     vec![
         MsgLine::new(
             "timmy-bot went for a walk and got mugged by a perpetrator who \
@@ -39,13 +40,10 @@ static DOCS: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
     ]
 });
 
-static START_MSG: LazyLock<Msg<bool>> =
-    LazyLock::new(|| Msg::start(CHALLENGE.name, &DOCS));
-
-static HELP_MSG: LazyLock<HelpMsg> = LazyLock::new(|| Msg::help(DOCS.clone()));
+static HELP_MSG: LazyLock<HelpMsg> = LazyLock::new(|| Msg::help(DESC.clone()));
 
 static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
-    Msg::new(CHALLENGE.name)
+    Msg::new(CHALLENGE.id)
         .line("congrats!")
         .line("")
         .line("poor timmy is in a better place now, all thanks to you")
@@ -64,26 +62,15 @@ fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     debug!("run()");
 
     Box::pin(async move {
-        let msg = view.msg_ex(&START_MSG).await?;
+        let (world, timmy) = init(worlds, &view).await?;
 
-        if *msg.answer() {
-            msg.close().await?;
-            main(worlds, view).await
-        } else {
-            Ok(())
-        }
+        watch(&world, timmy).await?;
+
+        view.sync(world.ticks()).await?;
+        view.msg_ex(&CONGRATS_MSG).await?;
+
+        Ok(())
     })
-}
-
-async fn main(worlds: &Worlds, view: ViewCtrl) -> Result<()> {
-    let (world, timmy) = init(worlds, &view).await?;
-
-    watch(&world, timmy).await?;
-
-    view.sync(world.ticks()).await?;
-    view.msg_ex(&CONGRATS_MSG).await?;
-
-    Ok(())
 }
 
 async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, w::BotId)> {

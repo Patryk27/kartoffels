@@ -33,7 +33,6 @@ russh.workspace = true
 serde.workspace = true
 serde_bytes.workspace = true
 serde_json.workspace = true
-shellwords.workspace = true
 termwiz.workspace = true
 tokio-stream.workspace = true
 tokio-util.workspace = true

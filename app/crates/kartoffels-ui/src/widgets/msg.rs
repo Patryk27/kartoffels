@@ -3,12 +3,13 @@ use ratatui::layout::{Alignment, Size};
 use ratatui::style::{Style, Styled};
 use ratatui::text::{Line, Span, Text};
 use ratatui::widgets::Paragraph;
+use std::borrow::Cow;
 use std::cmp;
 use termwiz::input::KeyCode;
 
 #[derive(Clone, Debug)]
 pub struct Msg<T = ()> {
-    title: &'static str,
+    title: Cow<'static, str>,
     body_ssh: Paragraph<'static>,
     body_web: Paragraph<'static>,
     btns: Vec<MsgBtn<T>>,
@@ -16,22 +17,12 @@ pub struct Msg<T = ()> {
 
 impl<T> Msg<T> {
     #[allow(clippy::new_ret_no_self)]
-    pub fn new(title: &'static str) -> MsgBuilder<T> {
+    pub fn new(title: impl Into<Cow<'static, str>>) -> MsgBuilder<T> {
         MsgBuilder {
-            title,
+            title: title.into(),
             lines: Vec::new(),
             btns: Vec::new(),
         }
-    }
-}
-
-impl Msg<bool> {
-    pub fn start(name: &'static str, docs: &'static [MsgLine]) -> Self {
-        Self::new(name)
-            .lines(docs.to_vec())
-            .btn(MsgBtn::escape("exit", false))
-            .btn(MsgBtn::enter("start", true))
-            .build()
     }
 }
 
@@ -55,7 +46,7 @@ where
             Size { width, height }
         };
 
-        ui.imodal(size, self.title, |ui| {
+        ui.imodal(size, &self.title, |ui| {
             ui.add(body);
             ui.space(size.height - 1);
 
@@ -87,7 +78,7 @@ where
 
 #[derive(Clone, Debug)]
 pub struct MsgBuilder<T> {
-    title: &'static str,
+    title: Cow<'static, str>,
     lines: Vec<MsgLine>,
     btns: Vec<MsgBtn<T>>,
 }

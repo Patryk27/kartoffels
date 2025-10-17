@@ -25,7 +25,7 @@ pub async fn run(
 
         match main(frame, parent, fade_in).await? {
             Event::Challenges => {
-                kartoffels_challenges::ui::run(worlds, session, frame, parent)
+                kartoffels_challenges::run(worlds, session, frame, parent)
                     .await?;
 
                 fade_in = false;
