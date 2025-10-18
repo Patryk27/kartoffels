@@ -7,55 +7,24 @@ use self::header::*;
 use self::menu::*;
 use anyhow::Result;
 use kartoffels_auth::Session;
+use kartoffels_challenges::Challenges;
+use kartoffels_sandbox::Sandbox;
+use kartoffels_tutorial::Tutorial;
 use kartoffels_ui::{Fade, Frame, UiWidget};
-use kartoffels_worlds::Worlds;
 use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
 
 pub async fn run(
-    worlds: &Worlds,
+    challenges: &Challenges,
+    sandbox: &Sandbox,
+    tutorial: &Tutorial,
     session: &Session,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
-    let mut fade_in = true;
+    debug!("run()");
 
-    loop {
-        debug!("run()");
-
-        match main(frame, parent, fade_in).await? {
-            Event::Play => {
-                kartoffels_challenges::run(worlds, session, frame, parent)
-                    .await?;
-
-                fade_in = false;
-            }
-
-            Event::Tutorial => {
-                kartoffels_tutorial::run(worlds, session, frame).await?;
-
-                fade_in = true;
-            }
-
-            Event::Sandbox => {
-                kartoffels_sandbox::run(worlds, session, frame, parent).await?;
-
-                fade_in = false;
-            }
-
-            Event::Quit => {
-                return Ok(());
-            }
-        }
-    }
-}
-
-async fn main(
-    frame: &mut Frame,
-    parent: impl UiWidget<()> + Copy,
-    fade_in: bool,
-) -> Result<Event> {
-    let mut fade = Fade::new(fade_in);
+    let mut fade = Fade::new(true);
 
     loop {
         let event = frame
@@ -108,8 +77,27 @@ async fn main(
             continue;
         }
 
-        if let Some(event) = fade.poll().or(event) {
-            return Ok(event);
+        match fade.poll().or(event) {
+            Some(Event::Play) => {
+                challenges.run(session, frame, parent).await?;
+            }
+
+            Some(Event::Tutorial) => {
+                tutorial.run(session, frame).await?;
+                fade = Fade::new(true);
+            }
+
+            Some(Event::Sandbox) => {
+                sandbox.run(session, frame, parent).await?;
+            }
+
+            Some(Event::Quit) => {
+                return Ok(());
+            }
+
+            None => {
+                //
+            }
         }
     }
 }

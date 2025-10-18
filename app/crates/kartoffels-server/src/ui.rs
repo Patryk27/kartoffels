@@ -8,7 +8,6 @@ use anyhow::{Context, Result, anyhow};
 use futures_util::FutureExt;
 use kartoffels_auth::{Session, UserPublicKey};
 use kartoffels_ui::{Abort, ErrorExt, Frame};
-use kartoffels_worlds::Worlds;
 use std::panic::AssertUnwindSafe;
 use std::pin::pin;
 use tokio::select;
@@ -38,7 +37,7 @@ pub async fn run(
 
         span = info_span!(parent: Span::none(), "session", id=%session.id());
 
-        let session = main(&system.worlds, &session, &mut frame);
+        let session = main(&system, &session, &mut frame);
         let session = AssertUnwindSafe(session).catch_unwind();
         let session = session.instrument(span.clone());
         let session = pin!(session);
@@ -90,14 +89,23 @@ pub async fn run(
 }
 
 async fn main(
-    worlds: &Worlds,
+    system: &System,
     session: &Session,
     frame: &mut Frame,
 ) -> Result<()> {
     let bg = BgMap::new(frame);
 
     loop {
-        match index::run(worlds, session, frame, &bg).await {
+        match index::run(
+            &system.challenges,
+            &system.sandbox,
+            &system.tutorial,
+            session,
+            frame,
+            &bg,
+        )
+        .await
+        {
             Ok(_) => {
                 return Ok(());
             }

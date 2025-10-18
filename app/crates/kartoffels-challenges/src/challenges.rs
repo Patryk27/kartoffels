@@ -2,13 +2,14 @@ mod acyclic_maze;
 mod diamond_heist;
 mod personal_roomba;
 
-use anyhow::Result;
-use futures::future::BoxFuture;
-use kartoffels_ui::MsgLine;
-use kartoffels_world_ui::{ViewConfig, ViewCtrl};
-use kartoffels_worlds::Worlds;
-use std::sync::LazyLock;
-use termwiz::input::KeyCode;
+use crate::ChallengeDef;
+use kartoffels_world_ui::ViewConfig;
+
+pub static DEFS: &[ChallengeDef] = &[
+    acyclic_maze::CHALLENGE,
+    diamond_heist::CHALLENGE,
+    personal_roomba::CHALLENGE,
+];
 
 const CONFIG: ViewConfig = ViewConfig {
     enabled: true,
@@ -23,23 +24,3 @@ const CONFIG: ViewConfig = ViewConfig {
     can_spawn_bots: false,
     can_upload_bots: true,
 };
-
-#[derive(Debug)]
-pub struct Challenge {
-    pub id: &'static str,
-    pub lead: &'static str,
-    pub desc: &'static LazyLock<Vec<MsgLine>>,
-    pub key: KeyCode,
-    pub run: fn(&Worlds, ViewCtrl) -> BoxFuture<Result<()>>,
-}
-
-impl Challenge {
-    pub fn all() -> impl Iterator<Item = &'static Self> {
-        [
-            acyclic_maze::CHALLENGE,
-            diamond_heist::CHALLENGE,
-            personal_roomba::CHALLENGE,
-        ]
-        .iter()
-    }
-}

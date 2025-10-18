@@ -1,4 +1,4 @@
-use super::{CONFIG, Challenge};
+use super::{CONFIG, ChallengeDef};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{UVec2, ivec2, uvec2};
@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-pub const CHALLENGE: Challenge = Challenge {
+pub const CHALLENGE: ChallengeDef = ChallengeDef {
     id: "personal-roomba",
     lead: "who let the flags out?",
     desc: &DESC,

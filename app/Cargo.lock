@@ -1874,6 +1874,7 @@ dependencies = [
  "glam",
  "indoc",
  "kartoffels-auth",
+ "kartoffels-database",
  "kartoffels-prefabs",
  "kartoffels-ui",
  "kartoffels-world",
