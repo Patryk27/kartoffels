@@ -26,16 +26,9 @@ impl Menu {
             .padding(Padding::horizontal(1));
 
         ui.block(block, |ui| {
-            ui.btn("challenges", KeyCode::Char('c'), |btn| {
+            ui.btn("play", KeyCode::Char('p'), |btn| {
                 btn.help("solve puzzles, healthy for brain")
-                    .throwing(Event::Challenges)
-            });
-
-            ui.space(1);
-
-            ui.btn("tutorial", KeyCode::Char('t'), |btn| {
-                btn.help("learn how to play the game, quick & cheap")
-                    .throwing(Event::Tutorial)
+                    .throwing(Event::Play)
             });
 
             ui.space(1);
@@ -43,6 +36,13 @@ impl Menu {
             ui.btn("sandbox", KeyCode::Char('s'), |btn| {
                 btn.help("carry out experiments on your own world")
                     .throwing(Event::Sandbox)
+            });
+
+            ui.space(1);
+
+            ui.btn("tutorial", KeyCode::Char('t'), |btn| {
+                btn.help("learn how to play the game, quick & cheap")
+                    .throwing(Event::Tutorial)
             });
 
             if ui.ty.is_ssh() {

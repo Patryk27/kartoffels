@@ -19,7 +19,7 @@ static TEXT: LazyLock<Text<'static>> = LazyLock::new(|| {
         Line::md(""),
         Line::md("... and your job is to implement a firmware for it!"),
         Line::md(""),
-        Line::md("have fun and good luck, ~pwy"),
+        Line::md("solve puzzles and have fun, ~pwy"),
         Line::md("https://codeberg.org/pwy/kartoffels"),
     ])
     .centered()

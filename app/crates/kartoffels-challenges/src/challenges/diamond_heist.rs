@@ -1,4 +1,4 @@
-use crate::{CONFIG, Challenge};
+use super::{CONFIG, Challenge};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::IVec2;

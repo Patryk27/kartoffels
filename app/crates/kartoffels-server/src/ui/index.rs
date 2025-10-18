@@ -24,7 +24,7 @@ pub async fn run(
         debug!("run()");
 
         match main(frame, parent, fade_in).await? {
-            Event::Challenges => {
+            Event::Play => {
                 kartoffels_challenges::run(worlds, session, frame, parent)
                     .await?;
 
@@ -116,7 +116,7 @@ async fn main(
 
 #[derive(Debug)]
 enum Event {
-    Challenges,
+    Play,
     Tutorial,
     Sandbox,
     Quit,

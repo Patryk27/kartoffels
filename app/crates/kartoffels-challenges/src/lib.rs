@@ -1,12 +1,9 @@
-mod acyclic_maze;
-mod diamond_heist;
-mod personal_roomba;
+mod challenges;
 
+use self::challenges::*;
 use anyhow::Result;
-use futures::future::BoxFuture;
 use kartoffels_auth::Session;
-use kartoffels_ui::{Fade, Frame, Msg, MsgBtn, MsgLine, UiWidget};
-use kartoffels_world_ui::{ViewConfig, ViewCtrl};
+use kartoffels_ui::{Fade, Frame, Msg, MsgBtn, UiWidget};
 use kartoffels_worlds::Worlds;
 use ratatui::layout::Size;
 use ratatui::widgets::{Paragraph, Wrap};
@@ -14,34 +11,25 @@ use std::sync::LazyLock;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-static CHALLENGES: &[Challenge] = &[
-    acyclic_maze::CHALLENGE,
-    diamond_heist::CHALLENGE,
-    personal_roomba::CHALLENGE,
-];
+static SIZE: LazyLock<Size> = LazyLock::new(|| {
+    let width = Challenge::all().map(|chl| chl.lead.len()).max().unwrap();
+    let width = (width as u16) + 4;
+    let mut height = 4;
 
-const CONFIG: ViewConfig = ViewConfig {
-    enabled: true,
-    hero_mode: true,
-    sync_pause: true,
+    for (idx, chl) in Challenge::all().enumerate() {
+        if idx > 0 {
+            height += 1;
+        }
 
-    can_delete_bots: true,
-    can_join_bots: false,
-    can_kill_bots: false,
-    can_overclock: true,
-    can_pause: true,
-    can_spawn_bots: false,
-    can_upload_bots: true,
-};
+        height += Paragraph::new(chl.lead)
+            .wrap(Wrap::default())
+            .line_count(width - 4) as u16;
 
-#[derive(Debug)]
-struct Challenge {
-    id: &'static str,
-    lead: &'static str,
-    desc: &'static LazyLock<Vec<MsgLine>>,
-    key: KeyCode,
-    run: fn(&Worlds, ViewCtrl) -> BoxFuture<Result<()>>,
-}
+        height += 1;
+    }
+
+    Size { width, height }
+});
 
 pub async fn run(
     worlds: &Worlds,
@@ -49,40 +37,22 @@ pub async fn run(
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
 ) -> Result<()> {
-    static SIZE: LazyLock<Size> = LazyLock::new(|| {
-        let width = CHALLENGES.iter().map(|chl| chl.lead.len()).max().unwrap();
-        let width = (width as u16) + 4;
-
-        let mut height = 2;
-
-        for (idx, chl) in CHALLENGES.iter().enumerate() {
-            if idx > 0 {
-                height += 1;
-            }
-
-            height += Paragraph::new(chl.lead)
-                .wrap(Wrap::default())
-                .line_count(width - 4) as u16;
-
-            height += 1;
-        }
-
-        Size { width, height }
-    });
+    debug!("run()");
 
     let mut fade = Fade::<()>::new(false);
 
     loop {
-        debug!("run()");
-
         let event = frame
             .render(|ui| {
                 ui.catching(|ui| {
                     parent.render(ui);
                 });
 
-                ui.imodal(*SIZE, "challenges", |ui| {
-                    for chl in CHALLENGES {
+                ui.imodal(*SIZE, "play", |ui| {
+                    ui.line("select challenge:");
+                    ui.space(1);
+
+                    for chl in Challenge::all() {
                         ui.btn(chl.id, chl.key, |btn| {
                             btn.help(chl.lead).throwing(Some(chl))
                         });
@@ -120,7 +90,7 @@ async fn open(
     parent: impl UiWidget<()> + Copy,
     chl: &'static Challenge,
 ) -> Result<bool> {
-    let msg = Msg::new(format!("challenges › {}", chl.id))
+    let msg = Msg::new(format!("play › {}", chl.id))
         .lines(chl.desc.to_vec())
         .btn(MsgBtn::escape("exit", false))
         .btn(MsgBtn::enter("start", true))
@@ -137,11 +107,7 @@ async fn open(
                     parent.render(ui);
                 });
 
-                let event = ui.catching(|ui| {
-                    ui.add(&msg);
-                });
-
-                match event {
+                match ui.catching(|ui| ui.add(&msg)) {
                     Some(true) => {
                         fade.out(true);
                     }
@@ -157,7 +123,7 @@ async fn open(
             })
             .await?;
 
-        match event.or(fade.poll()) {
+        match fade.poll().or(event) {
             Some(true) => {
                 kartoffels_world_ui::run(session, frame, |view| {
                     (chl.run)(worlds, view)
