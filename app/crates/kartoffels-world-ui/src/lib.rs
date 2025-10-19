@@ -55,8 +55,7 @@ pub async fn run<T>(
         result = ctrl => {
             let result = result?;
 
-            // Wait for view to fade-out before returning; by know `ctrl` got
-            // dropped, that's how the view knows it needs to finish asap
+            // Wait for view to fade-out before returning
             view.await?;
 
             Ok(Some(result))

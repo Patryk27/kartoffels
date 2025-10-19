@@ -8,16 +8,14 @@ use self::menu::*;
 use anyhow::Result;
 use kartoffels_auth::Session;
 use kartoffels_challenges::Challenges;
-use kartoffels_sandbox::Sandbox;
-use kartoffels_tutorial::Tutorial;
 use kartoffels_ui::{Fade, Frame, UiWidget};
+use kartoffels_worlds::Worlds;
 use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
 
 pub async fn run(
     challenges: &Challenges,
-    sandbox: &Sandbox,
-    tutorial: &Tutorial,
+    worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
     parent: impl UiWidget<()> + Copy,
@@ -79,16 +77,18 @@ pub async fn run(
 
         match fade.poll().or(event) {
             Some(Event::Play) => {
-                challenges.run(session, frame, parent).await?;
+                kartoffels_challenges::run(challenges, session, frame, parent)
+                    .await?;
             }
 
             Some(Event::Tutorial) => {
-                tutorial.run(session, frame).await?;
+                kartoffels_tutorial::run(worlds, session, frame).await?;
+
                 fade = Fade::new(true);
             }
 
             Some(Event::Sandbox) => {
-                sandbox.run(session, frame, parent).await?;
+                kartoffels_sandbox::run(worlds, session, frame, parent).await?;
             }
 
             Some(Event::Quit) => {

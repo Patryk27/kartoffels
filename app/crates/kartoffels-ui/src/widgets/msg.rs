@@ -3,26 +3,30 @@ use ratatui::layout::{Alignment, Size};
 use ratatui::style::{Style, Styled};
 use ratatui::text::{Line, Span, Text};
 use ratatui::widgets::Paragraph;
-use std::borrow::Cow;
 use std::cmp;
 use termwiz::input::KeyCode;
 
 #[derive(Clone, Debug)]
 pub struct Msg<T = ()> {
-    title: Cow<'static, str>,
-    body_ssh: Paragraph<'static>,
-    body_web: Paragraph<'static>,
-    btns: Vec<MsgBtn<T>>,
+    title: Option<&'static str>,
+    body: MsgBody,
+    btns: Option<MsgBtns<T>>,
 }
 
 impl<T> Msg<T> {
     #[allow(clippy::new_ret_no_self)]
-    pub fn new(title: impl Into<Cow<'static, str>>) -> MsgBuilder<T> {
-        MsgBuilder {
-            title: title.into(),
-            lines: Vec::new(),
-            btns: Vec::new(),
+    pub fn new(title: &'static str) -> MsgBuilder<T> {
+        MsgBuilder::default().title(title)
+    }
+
+    pub fn size(&self, ui: &Ui<T>) -> Size {
+        let mut size = self.body.size(ui);
+
+        if self.btns.is_some() {
+            size.height += 2;
         }
+
+        size
     }
 }
 
@@ -33,57 +37,33 @@ where
     type Response = ();
 
     fn render(self, ui: &mut Ui<T>) -> Self::Response {
-        let body = if ui.ty.is_ssh() {
-            &self.body_ssh
-        } else {
-            &self.body_web
-        };
+        let size = self.size(ui);
+        let title = self.title.unwrap_or_default();
 
-        let size = {
-            let width = cmp::min(60, ui.area.width - 4);
-            let height = body.line_count(width) as u16 + 2;
+        ui.imodal(size, title, |ui| {
+            ui.add(&self.body);
 
-            Size { width, height }
-        };
-
-        ui.imodal(size, &self.title, |ui| {
-            ui.add(body);
-            ui.space(size.height - 1);
-
-            ui.row(|ui| {
-                let left_btns =
-                    self.btns.iter().filter(|btn| btn.align == Alignment::Left);
-
-                let right_btns = self
-                    .btns
-                    .iter()
-                    .filter(|btn| btn.align == Alignment::Right)
-                    .rev();
-
-                for btn in left_btns {
-                    ui.add(btn.inner.clone());
-                    ui.space(1);
-                }
-
-                ui.rtl(|ui| {
-                    for button in right_btns {
-                        ui.add(button.inner.clone());
-                        ui.space(1);
-                    }
-                });
-            });
+            if let Some(btns) = &self.btns {
+                ui.space(1);
+                ui.add(btns);
+            }
         });
     }
 }
 
 #[derive(Clone, Debug)]
 pub struct MsgBuilder<T> {
-    title: Cow<'static, str>,
+    title: Option<&'static str>,
     lines: Vec<MsgLine>,
     btns: Vec<MsgBtn<T>>,
 }
 
 impl<T> MsgBuilder<T> {
+    pub fn title(mut self, title: &'static str) -> Self {
+        self.title = Some(title);
+        self
+    }
+
     pub fn line(mut self, line: impl Into<MsgLine>) -> Self {
         self.lines.push(line.into());
         self
@@ -100,28 +80,51 @@ impl<T> MsgBuilder<T> {
     }
 
     pub fn build(self) -> Msg<T> {
-        let body_ssh: Text = self
-            .lines
-            .iter()
-            .filter(|line| line.matches(FrameType::Ssh))
-            .map(|line| line.materialize())
-            .collect();
+        let body = {
+            let ssh: Text = self
+                .lines
+                .iter()
+                .filter(|line| line.matches(FrameType::Ssh))
+                .map(|line| line.materialize())
+                .collect();
 
-        let body_web: Text = self
-            .lines
-            .iter()
-            .filter(|line| line.matches(FrameType::Web))
-            .map(|line| line.materialize())
-            .collect();
+            let web: Text = self
+                .lines
+                .iter()
+                .filter(|line| line.matches(FrameType::Web))
+                .map(|line| line.materialize())
+                .collect();
 
-        let body_ssh = Paragraph::new(body_ssh).wrap(Default::default());
-        let body_web = Paragraph::new(body_web).wrap(Default::default());
+            let ssh = Paragraph::new(ssh).wrap(Default::default());
+            let web = Paragraph::new(web).wrap(Default::default());
+
+            MsgBody { ssh, web }
+        };
+
+        let btns = if self.btns.is_empty() {
+            None
+        } else {
+            Some(MsgBtns { btns: self.btns })
+        };
 
         Msg {
             title: self.title,
-            body_ssh,
-            body_web,
-            btns: self.btns,
+            body,
+            btns,
+        }
+    }
+
+    pub fn build_body(self) -> MsgBody {
+        self.build().body
+    }
+}
+
+impl<T> Default for MsgBuilder<T> {
+    fn default() -> Self {
+        Self {
+            title: None,
+            lines: Vec::new(),
+            btns: Vec::new(),
         }
     }
 }
@@ -148,8 +151,7 @@ impl MsgLine {
         }
     }
 
-    /// Creates a line that's visible only for players connected through the
-    /// web terminal.
+    /// Creates a line that's visible only for players connected through web.
     pub fn web(content: impl AsRef<str>) -> Self {
         Self {
             guard: Some(MsgLineGuard::ShowOnlyOnWeb),
@@ -235,6 +237,37 @@ enum MsgLineGuard {
 }
 
 #[derive(Clone, Debug)]
+pub struct MsgBody {
+    ssh: Paragraph<'static>,
+    web: Paragraph<'static>,
+}
+
+impl MsgBody {
+    pub fn body<'a, T>(&'a self, ui: &Ui<T>) -> &'a Paragraph<'static> {
+        if ui.ty.is_ssh() { &self.ssh } else { &self.web }
+    }
+
+    pub fn size<T>(&self, ui: &Ui<T>) -> Size {
+        let width = cmp::min(60, ui.area.width - 4);
+        let height = self.body(ui).line_count(width) as u16;
+
+        Size { width, height }
+    }
+}
+
+impl<T> UiWidget<T> for &MsgBody {
+    type Response = ();
+
+    fn render(self, ui: &mut Ui<T>) -> Self::Response {
+        let body = self.body(ui);
+        let height = body.line_count(ui.area.width) as u16;
+
+        ui.add(body);
+        ui.space(height);
+    }
+}
+
+#[derive(Clone, Debug)]
 pub struct MsgBtn<T> {
     inner: Button<'static, T>,
     align: Alignment,
@@ -259,5 +292,42 @@ impl<T> MsgBtn<T> {
     pub fn right_aligned(mut self) -> Self {
         self.align = Alignment::Right;
         self
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct MsgBtns<T> {
+    btns: Vec<MsgBtn<T>>,
+}
+
+impl<T> UiWidget<T> for &MsgBtns<T>
+where
+    T: Clone,
+{
+    type Response = ();
+
+    fn render(self, ui: &mut Ui<T>) -> Self::Response {
+        ui.row(|ui| {
+            let left_btns =
+                self.btns.iter().filter(|btn| btn.align == Alignment::Left);
+
+            let right_btns = self
+                .btns
+                .iter()
+                .filter(|btn| btn.align == Alignment::Right)
+                .rev();
+
+            for btn in left_btns {
+                ui.add(btn.inner.clone());
+                ui.space(1);
+            }
+
+            ui.rtl(|ui| {
+                for button in right_btns {
+                    ui.add(button.inner.clone());
+                    ui.space(1);
+                }
+            });
+        });
     }
 }

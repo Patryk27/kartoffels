@@ -1,84 +1,40 @@
+mod db;
+
 use anyhow::Result;
 use futures::future::BoxFuture;
-use kartoffels_auth::Session;
+use kartoffels_auth::UserId;
 use kartoffels_database::Database;
-use kartoffels_ui::{Fade, Frame, Msg, MsgBtn, MsgLine, UiWidget};
+use kartoffels_ui::MsgLine;
+use kartoffels_world::prelude::BotId;
 use kartoffels_world_ui::ViewCtrl;
 use kartoffels_worlds::Worlds;
 use std::ops::Deref;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
-use tracing::debug;
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Challenge {
+    db: Database,
     def: &'static ChallengeDef,
 }
 
 impl Challenge {
-    pub fn new(_db: Database, def: &'static ChallengeDef) -> Self {
-        Self { def }
+    pub fn new(db: Database, def: &'static ChallengeDef) -> Self {
+        Self { db, def }
     }
 
-    pub async fn run(
-        &self,
-        worlds: &Worlds,
-        session: &Session,
-        frame: &mut Frame,
-        parent: impl UiWidget<()> + Copy,
-    ) -> Result<bool> {
-        debug!(id=?self.id, "run()");
+    // TODO
+    pub async fn best_scores(&self) -> Result<ChallengeScores> {
+        Ok(Default::default())
+    }
 
-        let msg = Msg::new(format!("play › {}", self.id))
-            .lines(self.desc.to_vec())
-            .btn(MsgBtn::escape("exit", false))
-            .btn(MsgBtn::enter("start", true))
-            .build();
+    // TODO
+    pub async fn user_scores(&self, _id: UserId) -> Result<ChallengeScores> {
+        Ok(Default::default())
+    }
 
-        let mut fade = Fade::new(false);
-
-        loop {
-            let event = frame
-                .render(|ui| {
-                    ui.catching(|ui| {
-                        parent.render(ui);
-                    });
-
-                    match ui.catching(|ui| ui.add(&msg)) {
-                        Some(true) => {
-                            fade.out(true);
-                        }
-                        Some(false) => {
-                            ui.throw(false);
-                        }
-                        None => {
-                            //
-                        }
-                    }
-
-                    fade.render(ui);
-                })
-                .await?;
-
-            match fade.poll().or(event) {
-                Some(true) => {
-                    kartoffels_world_ui::run(session, frame, |view| {
-                        (self.run)(worlds, view)
-                    })
-                    .await?;
-
-                    return Ok(true);
-                }
-
-                Some(false) => {
-                    return Ok(false);
-                }
-
-                None => {
-                    continue;
-                }
-            }
-        }
+    pub async fn submit(&self, _src: Vec<u8>) -> Result<()> {
+        todo!();
     }
 }
 
@@ -97,4 +53,17 @@ pub struct ChallengeDef {
     pub desc: &'static LazyLock<Vec<MsgLine>>,
     pub key: KeyCode,
     pub run: fn(&Worlds, ViewCtrl) -> BoxFuture<Result<()>>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ChallengeScores {
+    pub by_size: Vec<ChallengeScore>,
+    pub by_time: Vec<ChallengeScore>,
+}
+
+#[derive(Clone, Debug)]
+pub struct ChallengeScore {
+    pub id: BotId,
+    pub name: String,
+    pub score: String,
 }

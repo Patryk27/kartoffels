@@ -16,44 +16,33 @@ use ratatui::layout::Size as RSize;
 use termwiz::input::KeyCode;
 use tracing::debug;
 
-#[derive(Clone, Debug)]
-pub struct Sandbox {
-    worlds: Worlds,
-}
+pub async fn run(
+    worlds: &Worlds,
+    session: &Session,
+    frame: &mut Frame,
+    parent: impl UiWidget<()> + Copy,
+) -> Result<()> {
+    let mut fade_in = false;
 
-impl Sandbox {
-    pub fn new(worlds: Worlds) -> Self {
-        Self { worlds }
-    }
+    // We keep those outside `main()`, because we want to preserve settings
+    // when user goes back to the view, for convenience
+    let mut size = Size::Medium;
+    let mut theme = Theme::Cave;
 
-    pub async fn run(
-        &self,
-        session: &Session,
-        frame: &mut Frame,
-        parent: impl UiWidget<()> + Copy,
-    ) -> Result<()> {
-        let mut fade_in = false;
+    loop {
+        debug!("run()");
 
-        // We keep those outside `main()`, because we want to preserve settings
-        // when user goes back to the view, for convenience
-        let mut size = Size::Medium;
-        let mut theme = Theme::Cave;
+        if let Some(theme) =
+            main(frame, parent, fade_in, &mut size, &mut theme).await?
+        {
+            kartoffels_world_ui::run(session, frame, |view| {
+                ctrl::run(worlds, theme, view)
+            })
+            .await?;
 
-        loop {
-            debug!("run()");
-
-            if let Some(theme) =
-                main(frame, parent, fade_in, &mut size, &mut theme).await?
-            {
-                kartoffels_world_ui::run(session, frame, |view| {
-                    ctrl::run(&self.worlds, theme, view)
-                })
-                .await?;
-
-                fade_in = true;
-            } else {
-                return Ok(());
-            }
+            fade_in = true;
+        } else {
+            return Ok(());
         }
     }
 }

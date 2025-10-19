@@ -98,8 +98,7 @@ async fn main(
     loop {
         match index::run(
             &system.challenges,
-            &system.sandbox,
-            &system.tutorial,
+            &system.worlds,
             session,
             frame,
             &bg,

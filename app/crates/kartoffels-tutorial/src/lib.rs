@@ -7,32 +7,21 @@ use kartoffels_ui::Frame;
 use kartoffels_worlds::Worlds;
 use tracing::debug;
 
-#[derive(Clone, Debug)]
-pub struct Tutorial {
-    worlds: Worlds,
-}
+pub async fn run(
+    worlds: &Worlds,
+    session: &Session,
+    frame: &mut Frame,
+) -> Result<()> {
+    debug!("run()");
 
-impl Tutorial {
-    pub fn new(worlds: Worlds) -> Self {
-        Self { worlds }
+    let finished = kartoffels_world_ui::run(session, frame, |view| {
+        ctrl::run(worlds, view)
+    })
+    .await?;
+
+    if finished.unwrap_or(false) {
+        end::run(frame).await?;
     }
 
-    pub async fn run(
-        &self,
-        session: &Session,
-        frame: &mut Frame,
-    ) -> Result<()> {
-        debug!("run()");
-
-        let finished = kartoffels_world_ui::run(session, frame, |view| {
-            ctrl::run(&self.worlds, view)
-        })
-        .await?;
-
-        if finished.unwrap_or(false) {
-            end::run(frame).await?;
-        }
-
-        Ok(())
-    }
+    Ok(())
 }
