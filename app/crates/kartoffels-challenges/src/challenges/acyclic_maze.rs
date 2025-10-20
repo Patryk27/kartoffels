@@ -2,11 +2,12 @@ use super::{CONFIG, ChallengeDef};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{IVec2, UVec2, ivec2, uvec2};
+use kartoffels_cpu::Firmware;
 use kartoffels_prefabs::DUMMY;
 use kartoffels_ui::{Msg, MsgBtn, MsgLine};
-use kartoffels_world::prelude as w;
+use kartoffels_world::prelude::{self as w, Ticks};
 use kartoffels_world_ui::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
-use kartoffels_worlds::{World, Worlds};
+use kartoffels_worlds::World;
 use ratatui::style::Stylize;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
@@ -17,7 +18,8 @@ pub const CHALLENGE: ChallengeDef = ChallengeDef {
     lead: "will you help a friend in need?",
     desc: &DESC,
     key: KeyCode::Char('a'),
-    run,
+    play,
+    eval,
 };
 
 static DESC: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
@@ -58,13 +60,13 @@ const SIZE: UVec2 = uvec2(AREA.x + ENTRANCE_LEN, AREA.y);
 const TIMMY_POS: IVec2 = ivec2(1, 1);
 const SPAWN_POS: IVec2 = ivec2(35 + (ENTRANCE_LEN as i32), 17);
 
-fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
-    debug!("run()");
+fn play<'a>(world: &'a World, view: &'a ViewCtrl) -> BoxFuture<'a, Result<()>> {
+    debug!("play()");
 
     Box::pin(async move {
-        let (world, timmy) = init(worlds, &view).await?;
+        let timmy = init(world, &view).await?;
 
-        watch(&world, timmy).await?;
+        watch(world, timmy).await?;
 
         view.sync(world.ticks()).await?;
         view.msg_ex(&CONGRATS_MSG).await?;
@@ -73,20 +75,22 @@ fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     })
 }
 
-async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, w::BotId)> {
+fn eval<'a>(
+    _world: &'a World,
+    _fw: &'a Firmware,
+) -> BoxFuture<'a, Result<Ticks>> {
+    debug!("eval()");
+
+    Box::pin(async move {
+        // TODO
+        Ok(Ticks::new(123456))
+    })
+}
+
+async fn init(world: &World, view: &ViewCtrl) -> Result<w::BotId> {
     view.set_help(Some(&*HELP_MSG)).await?;
     view.set_config(CONFIG.disabled()).await?;
     view.set_label(Some("building".into())).await?;
-
-    let world = worlds
-        .create(w::Config {
-            policy: w::Policy {
-                breakpoints: true,
-                respawn: false,
-            },
-            ..worlds.config()
-        })
-        .await?;
 
     world
         .set_map({
@@ -128,7 +132,7 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, w::BotId)> {
     view.set_config(CONFIG).await?;
     view.set_label(None).await?;
 
-    Ok((world, timmy))
+    Ok(timmy)
 }
 
 async fn draw_entrance(map: &mut w::MapBuilder) {

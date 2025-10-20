@@ -18,13 +18,25 @@ create unique index user_key
 create unique index user_name
                  on user (name);
 
-create table challenge_score (
-    game_rev string not null,
-    chl_id string not null,
-    chl_seed string not null,
-    bot_hash string not null,
-    user_id int not null,
+create table bot (
+    id string not null primary key,
+    name string not null,
+    hash string not null,
+    owner int not null,
     created_at datetime not null,
 
-    foreign key (user_id) references user (id)
+    foreign key (owner) references user (id)
+);
+
+create unique index bot_name
+                 on bot (name);
+
+create table challenge_score (
+    chl_id string not null,
+    bot_id string not null,
+    metric string not null,
+    score integer not null,
+    created_at datetime not null,
+
+    foreign key (bot_id) references bot (id)
 );

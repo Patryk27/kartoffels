@@ -2,10 +2,11 @@ use super::{CONFIG, ChallengeDef};
 use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::{UVec2, ivec2, uvec2};
+use kartoffels_cpu::Firmware;
 use kartoffels_ui::{Msg, MsgBtn, MsgLine};
-use kartoffels_world::prelude as w;
+use kartoffels_world::prelude::{self as w, Ticks};
 use kartoffels_world_ui::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
-use kartoffels_worlds::{World, Worlds};
+use kartoffels_worlds::World;
 use ratatui::style::Stylize;
 use std::ops::ControlFlow;
 use std::sync::LazyLock;
@@ -17,7 +18,8 @@ pub const CHALLENGE: ChallengeDef = ChallengeDef {
     lead: "who let the flags out?",
     desc: &DESC,
     key: KeyCode::Char('p'),
-    run,
+    play,
+    eval,
 };
 
 static DESC: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
@@ -58,11 +60,11 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
 
 const SIZE: UVec2 = uvec2(41, 21);
 
-fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
-    debug!("run()");
+fn play<'a>(world: &'a World, view: &'a ViewCtrl) -> BoxFuture<'a, Result<()>> {
+    debug!("play()");
 
     Box::pin(async move {
-        let (world, mut flags) = init(worlds, &view).await?;
+        let mut flags = init(world, &view).await?;
 
         while let ControlFlow::Continue(_) = watch(&view, &world).await? {
             flags = reset(&view, &world, Some(flags)).await?;
@@ -75,23 +77,22 @@ fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     })
 }
 
-async fn init(
-    worlds: &Worlds,
-    view: &ViewCtrl,
-) -> Result<(World, Vec<w::ObjectId>)> {
+fn eval<'a>(
+    _world: &'a World,
+    _fw: &'a Firmware,
+) -> BoxFuture<'a, Result<Ticks>> {
+    debug!("eval()");
+
+    Box::pin(async move {
+        // TODO
+        Ok(Ticks::new(123456))
+    })
+}
+
+async fn init(world: &World, view: &ViewCtrl) -> Result<Vec<w::ObjectId>> {
     view.set_help(Some(&*HELP_MSG)).await?;
     view.set_config(CONFIG.disabled()).await?;
     view.set_label(Some("building".into())).await?;
-
-    let world = worlds
-        .create(w::Config {
-            policy: w::Policy {
-                breakpoints: true,
-                respawn: false,
-            },
-            ..worlds.config()
-        })
-        .await?;
 
     view.visit(&world).await?;
 
@@ -115,7 +116,7 @@ async fn init(
     view.set_config(CONFIG).await?;
     view.set_label(None).await?;
 
-    Ok((world, flags))
+    Ok(flags)
 }
 
 async fn reset(

@@ -3,11 +3,12 @@ mod db;
 use anyhow::Result;
 use futures::future::BoxFuture;
 use kartoffels_auth::UserId;
+use kartoffels_cpu::Firmware;
 use kartoffels_database::Database;
 use kartoffels_ui::MsgLine;
-use kartoffels_world::prelude::BotId;
+use kartoffels_world::prelude::Ticks;
 use kartoffels_world_ui::ViewCtrl;
-use kartoffels_worlds::Worlds;
+use kartoffels_worlds::World;
 use std::ops::Deref;
 use std::sync::LazyLock;
 use termwiz::input::KeyCode;
@@ -23,18 +24,15 @@ impl Challenge {
         Self { db, def }
     }
 
-    // TODO
-    pub async fn best_scores(&self) -> Result<ChallengeScores> {
-        Ok(Default::default())
-    }
-
-    // TODO
-    pub async fn user_scores(&self, _id: UserId) -> Result<ChallengeScores> {
-        Ok(Default::default())
-    }
-
-    pub async fn submit(&self, _src: Vec<u8>) -> Result<()> {
+    pub async fn add_score(&self) -> Result<SubmittedScore> {
         todo!();
+    }
+
+    pub async fn leaderboard(
+        &self,
+        _user: Option<UserId>,
+    ) -> Result<ChallengeLeaderboard> {
+        Ok(Default::default())
     }
 }
 
@@ -52,18 +50,31 @@ pub struct ChallengeDef {
     pub lead: &'static str,
     pub desc: &'static LazyLock<Vec<MsgLine>>,
     pub key: KeyCode,
-    pub run: fn(&Worlds, ViewCtrl) -> BoxFuture<Result<()>>,
+    pub play: ChallengePlay,
+    pub eval: ChallengeEval,
 }
 
+pub type ChallengePlay =
+    for<'a> fn(&'a World, &'a ViewCtrl) -> BoxFuture<'a, Result<()>>;
+
+pub type ChallengeEval =
+    for<'a> fn(&'a World, &'a Firmware) -> BoxFuture<'a, Result<Ticks>>;
+
 #[derive(Clone, Debug, Default)]
-pub struct ChallengeScores {
+pub struct ChallengeLeaderboard {
     pub by_size: Vec<ChallengeScore>,
     pub by_time: Vec<ChallengeScore>,
 }
 
 #[derive(Clone, Debug)]
 pub struct ChallengeScore {
-    pub id: BotId,
-    pub name: String,
+    pub bot: String,
+    pub user: String,
     pub score: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct SubmittedScore {
+    pub nth_by_time: usize,
+    pub nth_by_size: usize,
 }

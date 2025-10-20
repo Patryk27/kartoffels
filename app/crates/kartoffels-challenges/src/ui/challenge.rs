@@ -1,7 +1,10 @@
-use crate::{Challenge, ChallengeScores};
+mod summary;
+
+use crate::{Challenge, ChallengeLeaderboard};
 use anyhow::{Context, Result};
 use kartoffels_auth::Session;
 use kartoffels_ui::{Button, Fade, Frame, MsgBody, MsgBuilder, Ui, UiWidget};
+use kartoffels_world::prelude as w;
 use kartoffels_worlds::Worlds;
 use ratatui::layout::{Constraint, Layout, Size};
 use ratatui::style::Stylize;
@@ -18,7 +21,6 @@ pub async fn run(
     debug!(id=?challenge.id, "run()");
 
     let mut view = View::new(session, challenge).await?;
-    let mut fade = Fade::new(false);
 
     loop {
         let event = frame
@@ -28,20 +30,45 @@ pub async fn run(
                 });
 
                 view.render(ui);
-                fade.render(ui);
             })
             .await?;
 
-        let event = event.and_then(|event| view.handle(event));
-
-        match fade.poll().or(event) {
+        match view.handle(event) {
             Some(OutEvent::Start) => {
-                kartoffels_world_ui::run(session, frame, |view| {
-                    (challenge.run)(worlds, view)
-                })
-                .await?;
+                let world = worlds
+                    .create(w::Config {
+                        policy: w::Policy {
+                            breakpoints: true,
+                            respawn: false,
+                        },
+                        ..worlds.config()
+                    })
+                    .await
+                    .context("couldn't create world")?;
 
-                return Ok(true);
+                loop {
+                    let event = kartoffels_world_ui::run(
+                        session,
+                        frame,
+                        async |view| {
+                            (challenge.play)(&world, &view).await?;
+                            world.pause().await?;
+
+                            summary::run(challenge, &world, &view).await
+                        },
+                    )
+                    .await?;
+
+                    match event {
+                        Some(summary::Event::Retry) => {
+                            world.reset().await?;
+                            continue;
+                        }
+                        Some(summary::Event::Exit) | None => {
+                            return Ok(true);
+                        }
+                    }
+                }
             }
 
             Some(OutEvent::Exit) => {
@@ -58,6 +85,7 @@ pub async fn run(
 #[derive(Debug)]
 struct View {
     tab: Tab,
+    fade: Fade<OutEvent>,
     title: String,
     description: MsgBody,
     leaderboard: Leaderboard,
@@ -67,7 +95,7 @@ impl View {
     async fn new(session: &Session, challenge: &Challenge) -> Result<Self> {
         let title = format!("play › {}", challenge.id);
 
-        let description = MsgBuilder::<()>::default()
+        let description = MsgBuilder::default()
             .lines(challenge.desc.to_vec())
             .build_body();
 
@@ -77,6 +105,7 @@ impl View {
 
         Ok(Self {
             tab: Default::default(),
+            fade: Fade::new(false),
             title,
             description,
             leaderboard,
@@ -96,7 +125,7 @@ impl View {
         size
     }
 
-    fn render(&self, ui: &mut Ui<Event>) {
+    fn render(&mut self, ui: &mut Ui<Event>) {
         let size = self.size(ui);
 
         ui.imodal(size, &self.title, |ui| {
@@ -112,18 +141,24 @@ impl View {
             ui.space(1);
             ui.add(&Footer { tab: self.tab });
         });
+
+        self.fade.render(ui);
     }
 
-    fn handle(&mut self, event: Event) -> Option<OutEvent> {
-        match event {
+    fn handle(&mut self, event: Option<Event>) -> Option<OutEvent> {
+        self.fade.poll().or_else(|| match event? {
             Event::ChangeTab(tab) => {
                 self.tab = tab;
                 None
             }
 
-            Event::Start => Some(OutEvent::Start),
+            Event::Start => {
+                self.fade.out(OutEvent::Start);
+                None
+            }
+
             Event::Exit => Some(OutEvent::Exit),
-        }
+        })
     }
 }
 
@@ -150,21 +185,21 @@ impl Tab {
 
 #[derive(Clone, Debug)]
 struct Leaderboard {
-    best: ChallengeScores,
-    user: Option<ChallengeScores>,
+    best: ChallengeLeaderboard,
+    user: Option<ChallengeLeaderboard>,
 }
 
 impl Leaderboard {
     async fn new(session: &Session, challenge: &Challenge) -> Result<Self> {
         let best = challenge
-            .best_scores()
+            .leaderboard(None)
             .await
             .context("couldn't get best scores")?;
 
         let user = if let Some(id) = session.user_id() {
             Some(
                 challenge
-                    .user_scores(id)
+                    .leaderboard(Some(id))
                     .await
                     .context("couldn't get user scores")?,
             )

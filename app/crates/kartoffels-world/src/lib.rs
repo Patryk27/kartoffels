@@ -39,7 +39,7 @@ pub mod prelude {
     };
     pub use crate::themes::{Arena, Cave};
     pub use crate::tile::{Tile, TileKind};
-    pub use crate::utils::AbsDir;
+    pub use crate::utils::{AbsDir, Ticks};
 }
 
 pub(crate) use self::bot::*;

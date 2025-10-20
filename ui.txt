@@ -1,0 +1,33 @@
+congrats!
+
+flags back at their place, peace in our brainmuscle - we are grateful
+
+                                                                    [enter] next
+
+--------------------------------------------------------------------------------
+
+best by time*:
+
+|      | user                   | bot                  | time  |
+|------|------------------------|----------------------|------ |
+| #1   | somebody-somebody-1234 | bazingo-bazinga-1234 | 4.71s |
+| #2   | somebody-somebody-1234 | bazingo-bazinga-1234 | 4.82s |
+| #3   | somebody-somebody-1234 | bazingo-bazinga-1234 | 4.90s |
+| #4   | somebody-somebody-1234 | bazingo-bazinga-1234 | 5.03s |
+| #5   | somebody-somebody-1234 | bazingo-bazinga-1234 | 5.25s |
+| #420 | somebody-somebody-1234 | bazingo-bazinga-1234 | 8.00s | you!
+
+best by size:
+
+|      | user                   | bot                  | size      |
+|------|------------------------|----------------------|---------- |
+| #1   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
+| #2   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
+| #3   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
+| #4   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
+| #5   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
+| #420 | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib | you!
+
+* averaged over 16 random runs
+
+[r] retry                                                           [enter] exit

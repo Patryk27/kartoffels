@@ -10,6 +10,7 @@ futures.workspace = true
 glam.workspace = true
 indoc.workspace = true
 kartoffels-auth.workspace = true
+kartoffels-cpu.workspace = true
 kartoffels-database.workspace = true
 kartoffels-prefabs.workspace = true
 kartoffels-ui.workspace = true

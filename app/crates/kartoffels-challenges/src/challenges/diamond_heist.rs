@@ -3,11 +3,12 @@ use anyhow::Result;
 use futures::future::BoxFuture;
 use glam::IVec2;
 use indoc::indoc;
+use kartoffels_cpu::Firmware;
 use kartoffels_prefabs::CHL_DIAMOND_HEIST_GUARD;
 use kartoffels_ui::{Msg, MsgBtn, MsgLine};
-use kartoffels_world::prelude as w;
+use kartoffels_world::prelude::{self as w, Ticks};
 use kartoffels_world_ui::{HelpMsg, HelpMsgExt, ViewCtrl, utils};
-use kartoffels_worlds::{World, Worlds};
+use kartoffels_worlds::World;
 use ratatui::style::Stylize;
 use std::ops::ControlFlow;
 use std::sync::LazyLock;
@@ -19,7 +20,8 @@ pub const CHALLENGE: ChallengeDef = ChallengeDef {
     lead: "are you brave enough to steal a diamond, mr james bot?",
     desc: &DESC,
     key: KeyCode::Char('d'),
-    run,
+    play,
+    eval,
 };
 
 static DESC: LazyLock<Vec<MsgLine>> = LazyLock::new(|| {
@@ -77,15 +79,14 @@ static CONGRATS_MSG: LazyLock<Msg> = LazyLock::new(|| {
         .build()
 });
 
-fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
-    debug!("run()");
+fn play<'a>(world: &'a World, view: &'a ViewCtrl) -> BoxFuture<'a, Result<()>> {
+    debug!("play()");
 
     Box::pin(async move {
-        let mut world;
-        let mut finish;
-
         loop {
-            (world, finish) = init(worlds, &view).await?;
+            world.reset().await?;
+
+            let finish = init(world, &view).await?;
 
             match watch(&view, &world, finish).await? {
                 ControlFlow::Continue(_) => {
@@ -103,22 +104,24 @@ fn run(worlds: &Worlds, view: ViewCtrl) -> BoxFuture<'_, Result<()>> {
     })
 }
 
-async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, IVec2)> {
+fn eval<'a>(
+    _world: &'a World,
+    _fw: &'a Firmware,
+) -> BoxFuture<'a, Result<Ticks>> {
+    debug!("eval()");
+
+    Box::pin(async move {
+        // TODO
+        Ok(Ticks::new(123456))
+    })
+}
+
+async fn init(world: &World, view: &ViewCtrl) -> Result<IVec2> {
     view.set_help(Some(&*HELP_MSG)).await?;
     view.set_config(CONFIG).await?;
     view.set_label(Some("building".into())).await?;
 
-    let world = worlds
-        .create(w::Config {
-            policy: w::Policy {
-                breakpoints: true,
-                respawn: false,
-            },
-            ..worlds.config()
-        })
-        .await?;
-
-    view.visit(&world).await?;
+    view.visit(world).await?;
 
     // ---
 
@@ -170,11 +173,7 @@ async fn init(worlds: &Worlds, view: &ViewCtrl) -> Result<(World, IVec2)> {
             .await?;
     }
 
-    // ---
-
-    let finish = anchors.get('g');
-
-    Ok((world, finish))
+    Ok(anchors.get('g'))
 }
 
 async fn watch(

@@ -113,7 +113,9 @@ impl<T> MsgBuilder<T> {
             btns,
         }
     }
+}
 
+impl MsgBuilder<()> {
     pub fn build_body(self) -> MsgBody {
         self.build().body
     }
