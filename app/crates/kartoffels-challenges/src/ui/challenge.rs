@@ -192,14 +192,14 @@ struct Leaderboard {
 impl Leaderboard {
     async fn new(session: &Session, challenge: &Challenge) -> Result<Self> {
         let best = challenge
-            .scores(ChallengeScoreQuery::Best)
+            .scores(ChallengeScoreQuery::Best { count: 5 })
             .await
             .context("couldn't get best scores")?;
 
-        let user = if let Some(id) = session.user_id() {
+        let user = if let Some(user_id) = session.user_id() {
             Some(
                 challenge
-                    .scores(ChallengeScoreQuery::BestOf(id))
+                    .scores(ChallengeScoreQuery::BestOf { user_id, count: 5 })
                     .await
                     .context("couldn't get user scores")?,
             )

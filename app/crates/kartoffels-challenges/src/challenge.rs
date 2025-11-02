@@ -19,13 +19,21 @@ use tracing::{debug, info, instrument};
 pub struct Challenge {
     db: Database,
     def: &'static ChallengeDef,
+    max_ranked_scores: i64,
 }
 
 impl Challenge {
-    const MAX_RANKED_SCORES: i64 = 1024;
-
     #[instrument(skip_all)]
     pub async fn new(db: Database, def: &'static ChallengeDef) -> Result<Self> {
+        Self::new_ex(db, def, 1024).await
+    }
+
+    #[instrument(skip_all)]
+    async fn new_ex(
+        db: Database,
+        def: &'static ChallengeDef,
+        max_ranked_scores: i64,
+    ) -> Result<Self> {
         let mut tx = db.begin().await?;
 
         db::init(&mut tx, def.id)
@@ -34,7 +42,11 @@ impl Challenge {
 
         tx.commit().await?;
 
-        Ok(Self { db, def })
+        Ok(Self {
+            db,
+            def,
+            max_ranked_scores,
+        })
     }
 
     #[instrument(skip(self))]
@@ -61,9 +73,15 @@ impl Challenge {
             .context("couldn't create score")?;
 
         for (metric, value) in [("time", time), ("size", size)] {
-            db::refresh_score_ranks(&mut tx, self.def.id, metric, value)
-                .await
-                .context("couldn't refresh score ranks")?;
+            db::refresh_score_ranks(
+                &mut tx,
+                self.def.id,
+                self.max_ranked_scores,
+                metric,
+                value,
+            )
+            .await
+            .context("couldn't refresh score ranks")?;
         }
 
         tx.commit().await?;
@@ -118,9 +136,18 @@ pub type ChallengeEval =
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ChallengeScoreQuery {
-    Best,
-    BestOf(UserId),
-    BestIncluding(UserId, BotId),
+    Best {
+        count: usize,
+    },
+    BestOf {
+        user_id: UserId,
+        count: usize,
+    },
+    BestIncluding {
+        user_id: UserId,
+        bot_id: BotId,
+        count: usize,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -131,7 +158,7 @@ pub struct ChallengeScores {
 
 #[derive(Clone, Debug, PartialEq, FromRow)]
 pub struct ChallengeScore {
-    pub rank: u32,
+    pub nth: u32,
     pub bot: BotName,
     pub user: UserName,
     pub score: i64,
@@ -143,8 +170,6 @@ mod tests {
     use kartoffels_auth::{Auth, Session};
     use pretty_assertions as pa;
     use rand::Rng;
-    use std::path::Path;
-    use std::time::{Duration, Instant};
 
     static DEF: ChallengeDef = ChallengeDef {
         id: "test",
@@ -205,14 +230,19 @@ mod tests {
                 .unwrap();
         }
 
-        let score = |rank, bot: &str, user: &Session, score| ChallengeScore {
-            rank,
+        let score = |nth, bot: &str, user: &Session, score| ChallengeScore {
+            nth,
             bot: BotName::new(bot),
             user: user.user_name().unwrap().clone(),
             score,
         };
 
         // ---
+
+        let actual = target
+            .scores(ChallengeScoreQuery::Best { count: 5 })
+            .await
+            .unwrap();
 
         let expected = ChallengeScores {
             by_time: vec![
@@ -231,54 +261,88 @@ mod tests {
             ],
         };
 
-        let actual = target.scores(ChallengeScoreQuery::Best).await.unwrap();
-
         pa::assert_eq!(expected, actual);
 
         // ---
 
         let actual = target
-            .scores(ChallengeScoreQuery::BestOf(sam.user_id().unwrap()))
+            .scores(ChallengeScoreQuery::BestOf {
+                user_id: sam.user_id().unwrap(),
+                count: 5,
+            })
             .await
             .unwrap();
 
-        // panic!("{actual:#?}");
+        let expected = ChallengeScores {
+            by_time: vec![
+                score(11, "x", &sam, 20_000_000),
+                score(12, "y", &sam, 21_000_000),
+                score(13, "z", &sam, 22_000_000),
+            ],
+            by_size: vec![
+                score(11, "x", &sam, 20 * 1024),
+                score(12, "y", &sam, 21 * 1024),
+                score(13, "z", &sam, 22 * 1024),
+            ],
+        };
+
+        pa::assert_eq!(expected, actual);
     }
 
-    #[ignore]
     #[tokio::test]
-    async fn bench() {
-        let db = Database::new(Some(Path::new("/tmp/test.db")))
+    async fn stress() {
+        let db = Database::new(None).await.unwrap();
+        let auth = Auth::new(db.clone());
+        let target = Challenge::new_ex(db, &DEF, 100).await.unwrap();
+        let session = auth.sign_in_random().await;
+        let user_id = session.user_id().unwrap();
+
+        // ---
+
+        let mut rng = rand::thread_rng();
+        let mut scores_by_time = Vec::new();
+        let mut scores_by_size = Vec::new();
+
+        for idx in 0..250 {
+            let name = BotName::new(format!("bot-{idx}"));
+            let hash = BotHash::empty();
+            let time = rng.gen_range(1_000_000..100_000_000);
+            let size = rng.gen_range(1024..128 * 1024);
+
+            target
+                .add_score(user_id, &name, &hash, Ticks::new(time), size)
+                .await
+                .unwrap();
+
+            scores_by_time.push((name.clone(), time));
+            scores_by_size.push((name.clone(), size));
+        }
+
+        scores_by_time.sort_by_key(|(_, time)| *time);
+        scores_by_size.sort_by_key(|(_, size)| *size);
+
+        // ---
+
+        let scores = target
+            .scores(ChallengeScoreQuery::Best { count: 10 })
             .await
             .unwrap();
 
-        let auth = Auth::new(db.clone());
-        let target = Challenge::new(db, &DEF).await.unwrap();
-        let mut rng = rand::thread_rng();
+        assert_eq!(10, scores.by_time.len());
+        assert_eq!(10, scores.by_size.len());
 
-        for user_idx in 0..1024 {
-            println!("> {user_idx}/1024");
+        for (nth, (lhs, rhs)) in
+            scores.by_time.into_iter().zip(scores_by_time).enumerate()
+        {
+            assert_eq!(lhs.nth, nth as u32 + 1);
+            assert_eq!(lhs.bot, rhs.0);
+        }
 
-            let user = auth.sign_in_random().await;
-            let user_id = user.user_id().unwrap();
-            let mut tt = Duration::default();
-
-            for bot_idx in 0..128 {
-                let bot_name = BotName::new(format!("bot-{bot_idx}"));
-                let bot_hash = BotHash::empty();
-                let ticks = Ticks::new(rng.gen_range(1_000_000..100_000_000));
-                let size = rng.gen_range(1024..128 * 1024);
-                let tt2 = Instant::now();
-
-                target
-                    .add_score(user_id, &bot_name, &bot_hash, ticks, size)
-                    .await
-                    .unwrap();
-
-                tt += tt2.elapsed();
-            }
-
-            println!("  avg {:?} per call", tt / 128);
+        for (nth, (lhs, rhs)) in
+            scores.by_size.into_iter().zip(scores_by_size).enumerate()
+        {
+            assert_eq!(lhs.nth, nth as u32 + 1);
+            assert_eq!(lhs.bot, rhs.0);
         }
     }
 }

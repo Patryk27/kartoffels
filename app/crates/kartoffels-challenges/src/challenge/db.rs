@@ -1,5 +1,4 @@
 use super::{ChallengeScore, ChallengeScoreQuery};
-use crate::Challenge;
 use anyhow::{Context, Result};
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
@@ -109,6 +108,7 @@ pub async fn create_score(
 pub async fn refresh_score_ranks(
     tx: &mut SqliteTransaction<'_>,
     chl_id: &str,
+    chl_max_ranked_scores: i64,
     metric: &str,
     value: i64,
 ) -> Result<()> {
@@ -136,11 +136,9 @@ pub async fn refresh_score_ranks(
             .context("couldn't fetch last ranked score")?
     };
 
-    if count > Challenge::MAX_RANKED_SCORES && value >= last_ranked {
+    if count > chl_max_ranked_scores && value >= last_ranked {
         return Ok(());
     }
-
-    eprintln!("!   count={count}, last={last_ranked}, curr={value}");
 
     // ---
 
@@ -172,7 +170,7 @@ pub async fn refresh_score_ranks(
                 from challenge_score s
                where s.chl_id = ?
             order by {metric} asc
-               limit {}
+               limit {chl_max_ranked_scores}
         )
         update challenge_score
            set {metric}_rank = rs.rank
@@ -180,7 +178,6 @@ pub async fn refresh_score_ranks(
          where challenge_score.chl_id = ?
            and challenge_score.bot_id = rs.bot_id
         ",
-        Challenge::MAX_RANKED_SCORES
     );
 
     sqlx::query(&sql)
@@ -200,33 +197,41 @@ pub async fn scores(
     query: ChallengeScoreQuery,
     metric: &str,
 ) -> sqlx::Result<Vec<ChallengeScore>> {
-    let cond = match query {
-        ChallengeScoreQuery::Best => "",
-        ChallengeScoreQuery::BestOf(_) => "and s.user_id = ?".into(),
-        ChallengeScoreQuery::BestIncluding(..) => todo!(),
+    let sql_where = match query {
+        ChallengeScoreQuery::Best { .. } => "true",
+        ChallengeScoreQuery::BestOf { .. } => "s.user_id = ?".into(),
+        ChallengeScoreQuery::BestIncluding { .. } => todo!(),
+    };
+
+    let sql_limit = match query {
+        ChallengeScoreQuery::Best { count }
+        | ChallengeScoreQuery::BestOf { count, .. }
+        | ChallengeScoreQuery::BestIncluding { count, .. } => count,
     };
 
     let sql = format!(
         "
-            select {metric}_rank as rank,
+            select {metric}_rank as nth,
                    b.name as bot,
                    u.name as user,
                    s.{metric} as score
               from challenge_score s
         inner join bot b on b.id = s.bot_id
         inner join user u on u.id = s.user_id
-             where s.chl_id = ? {cond}
+             where s.chl_id = ?
+               and {metric}_rank is not null
+               and {sql_where}
           order by {metric}_rank asc
-             limit 5
+             limit {sql_limit}
         ",
     );
 
     let query = match query {
-        ChallengeScoreQuery::Best => sqlx::query_as(&sql).bind(chl_id),
-        ChallengeScoreQuery::BestOf(user_id) => {
+        ChallengeScoreQuery::Best { .. } => sqlx::query_as(&sql).bind(chl_id),
+        ChallengeScoreQuery::BestOf { user_id, .. } => {
             sqlx::query_as(&sql).bind(chl_id).bind(user_id)
         }
-        ChallengeScoreQuery::BestIncluding(..) => todo!(),
+        ChallengeScoreQuery::BestIncluding { .. } => todo!(),
     };
 
     query.fetch_all(tx.as_mut()).await
