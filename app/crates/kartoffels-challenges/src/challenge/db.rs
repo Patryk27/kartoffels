@@ -112,14 +112,14 @@ pub async fn refresh_score_ranks(
     metric: &str,
     value: i64,
 ) -> Result<()> {
-    let count: i64 =
+    let ranked_scores: i64 =
         sqlx::query_scalar("select scores from challenge where id = ?")
             .bind(chl_id)
             .fetch_one(tx.as_mut())
             .await
             .context("couldn't fetch score count")?;
 
-    let last_ranked = {
+    let last_ranked_score = {
         let sql = format!(
             "
             select max(s.{metric})
@@ -136,7 +136,7 @@ pub async fn refresh_score_ranks(
             .context("couldn't fetch last ranked score")?
     };
 
-    if count > chl_max_ranked_scores && value >= last_ranked {
+    if ranked_scores > chl_max_ranked_scores && value >= last_ranked_score {
         return Ok(());
     }
 
