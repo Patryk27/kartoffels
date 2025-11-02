@@ -18,11 +18,7 @@ pub struct Id(NonZeroU64);
 impl Id {
     pub const LENGTH: usize = 19;
 
-    pub const fn new(id: u64) -> Self {
-        Self(NonZeroU64::new(id).unwrap())
-    }
-
-    pub fn try_new(id: u64) -> Option<Self> {
+    pub fn try_from(id: u64) -> Option<Self> {
         NonZeroU64::new(id).map(Self)
     }
 
@@ -45,6 +41,12 @@ impl Distribution<Id> for Standard {
         R: Rng + ?Sized,
     {
         Id(rng.r#gen())
+    }
+}
+
+impl From<u64> for Id {
+    fn from(value: u64) -> Self {
+        Self(NonZeroU64::new(value).unwrap())
     }
 }
 

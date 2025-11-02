@@ -24,7 +24,7 @@ impl Worlds {
             worlds: Default::default(),
 
             #[cfg(feature = "testing")]
-            next_id: Id::new(1),
+            next_id: Id::from(1),
         }));
 
         Self { state }

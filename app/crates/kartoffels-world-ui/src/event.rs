@@ -254,10 +254,10 @@ impl View {
         pos: Option<IVec2>,
         follow: bool,
     ) -> Result<()> {
-        let src = task::spawn_blocking(move || Firmware::parse(&src)).await?;
+        let fw = task::spawn_blocking(move || Firmware::parse(&src)).await?;
 
-        let src = match src {
-            Ok(src) => src,
+        let fw = match fw {
+            Ok(fw) => fw,
 
             Err(err) => {
                 self.modal = Some(Box::new(Modal::Error(ErrorModal::new(
@@ -272,7 +272,7 @@ impl View {
             .world
             .as_ref()
             .unwrap()
-            .create_bot(w::CreateBot::new(src).with_pos(pos))
+            .create_bot(w::CreateBot::new(fw.clone()).with_pos(pos))
             .await;
 
         let id = match id {
@@ -288,6 +288,7 @@ impl View {
         };
 
         self.join(id, follow);
+        self.firmware = Some(fw);
 
         Ok(())
     }

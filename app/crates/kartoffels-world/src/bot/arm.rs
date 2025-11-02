@@ -232,7 +232,7 @@ mod tests {
         let mut bot = Bot::default();
         let mut world = Actor::default();
 
-        bot.id = BotId::new(1234);
+        bot.id = BotId::from(1234);
         bot.pos = ivec2(0, 0);
         bot.dir = AbsDir::E;
 
@@ -240,7 +240,7 @@ mod tests {
             .bots
             .add(Box::new(Bot {
                 body: BotBody {
-                    id: BotId::new(4321),
+                    id: BotId::from(4321),
                     pos: ivec2(1, 0),
                     ..Default::default()
                 },
@@ -264,7 +264,7 @@ mod tests {
             bot.events.newest(),
         );
 
-        assert!(!world.bots.contains(BotId::new(4321)));
+        assert!(!world.bots.contains(BotId::from(4321)));
 
         assert_eq!(
             [api::IRQ_ARM_BUSY, api::ARM_CMD_STAB, api::ARM_STAT_OK, 0x00],
@@ -315,7 +315,7 @@ mod tests {
 
         for idx in [0x00, 0x01] {
             world.objects.add(
-                ObjectId::new(123),
+                ObjectId::from(123),
                 Object::new(ObjectKind::GEM),
                 ivec2(1, 0),
             );

@@ -17,14 +17,6 @@ pub struct BotId(Id);
 impl BotId {
     pub const LENGTH: usize = Id::LENGTH;
 
-    pub const fn new(id: u64) -> Self {
-        Self(Id::new(id))
-    }
-
-    pub fn try_new(id: u64) -> Option<Self> {
-        Id::try_new(id).map(Self)
-    }
-
     pub fn get(&self) -> Id {
         self.0
     }
@@ -33,7 +25,7 @@ impl BotId {
 #[cfg(test)]
 impl Default for BotId {
     fn default() -> Self {
-        Self::new(1)
+        Self::from(1)
     }
 }
 
@@ -43,6 +35,12 @@ impl Distribution<BotId> for Standard {
         R: Rng + ?Sized,
     {
         BotId(rng.r#gen())
+    }
+}
+
+impl From<u64> for BotId {
+    fn from(value: u64) -> Self {
+        Self(value.into())
     }
 }
 

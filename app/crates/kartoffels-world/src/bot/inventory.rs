@@ -42,17 +42,17 @@ mod tests {
 
         for idx in 1..=32 {
             target
-                .add(ObjectId::new(idx), Object::new(idx as u8))
+                .add(ObjectId::from(idx), Object::new(idx as u8))
                 .unwrap();
         }
 
-        target.add(ObjectId::new(33), Object::new(33)).unwrap_err();
+        target.add(ObjectId::from(33), Object::new(33)).unwrap_err();
 
         assert_eq!(32, target.take(0).unwrap().1.kind);
         assert_eq!(31, target.take(0).unwrap().1.kind);
         assert_eq!(30, target.take(0).unwrap().1.kind);
 
-        target.add(ObjectId::new(33), Object::new(33)).unwrap();
+        target.add(ObjectId::from(33), Object::new(33)).unwrap();
 
         assert_eq!(33, target.take(0).unwrap().1.kind);
         assert_eq!(1, target.take(28).unwrap().1.kind);

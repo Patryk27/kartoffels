@@ -2,7 +2,6 @@ use crate::Clock;
 use serde::Serialize;
 use std::fmt;
 
-/// Duration, counted in world-ticks.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize,
 )]
@@ -13,12 +12,10 @@ impl Ticks {
         Self(ticks)
     }
 
-    /// Returns this duration in ticks.
     pub fn as_ticks(&self) -> u64 {
         self.0
     }
 
-    /// Returns this duration in seconds.
     pub fn as_seconds(&self) -> u64 {
         self.as_ticks() / (Clock::HZ as u64)
     }

@@ -290,12 +290,12 @@ mod tests {
         range: u8,
         opts: u8,
         expected_map: &'static str,
-        expected_ids: &'static [(IVec2, Id)],
-        expected_dirs: &'static [(IVec2, char)],
+        expected_ids: Vec<(IVec2, Id)>,
+        expected_dirs: Vec<(IVec2, char)>,
         expected_cooldown: u32,
     }
 
-    const TEST_3X3_1: TestCase = TestCase {
+    const TEST_3X3_1: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 3),
         dir: AbsDir::N,
         range: 3,
@@ -305,15 +305,15 @@ mod tests {
             . . .
             . . .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_3X3_2: TestCase = TestCase {
+    const TEST_3X3_2: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -323,15 +323,15 @@ mod tests {
             . @ .
             . . .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_3X3_3: TestCase = TestCase {
+    const TEST_3X3_3: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 1),
         dir: AbsDir::N,
         range: 3,
@@ -341,15 +341,15 @@ mod tests {
             . = .
             . @ .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_3X3_4: TestCase = TestCase {
+    const TEST_3X3_4: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 0),
         dir: AbsDir::N,
         range: 3,
@@ -359,15 +359,15 @@ mod tests {
             . . .
             . = .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_5X5_N: TestCase = TestCase {
+    const TEST_5X5_N: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 3),
         dir: AbsDir::N,
         range: 5,
@@ -379,15 +379,15 @@ mod tests {
             . . . . .
             . . . . .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_5X5
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_5X5_E: TestCase = TestCase {
+    const TEST_5X5_E: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 3),
         dir: AbsDir::E,
         range: 5,
@@ -399,15 +399,15 @@ mod tests {
             . . . . .
             . . . . .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_5X5
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_5X5_W: TestCase = TestCase {
+    const TEST_5X5_W: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 3),
         dir: AbsDir::W,
         range: 5,
@@ -419,15 +419,15 @@ mod tests {
             . . . . .
             . . . . .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_5X5
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_5X5_S: TestCase = TestCase {
+    const TEST_5X5_S: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 3),
         dir: AbsDir::S,
         range: 5,
@@ -439,15 +439,15 @@ mod tests {
             . . @ . .
             . . = . .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_5X5
             + BotRadar::COOLDOWN_OPT_TILES
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_OPTS_TILES: TestCase = TestCase {
+    const TEST_OPTS_TILES: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -457,13 +457,13 @@ mod tests {
             . . .
             . . .
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_TILES,
     };
 
-    const TEST_OPTS_BOTS: TestCase = TestCase {
+    const TEST_OPTS_BOTS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -473,12 +473,12 @@ mod tests {
             \0 @ \0
             \0 \0 \0
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3 + BotRadar::COOLDOWN_OPT_BOTS,
     };
 
-    const TEST_OPTS_BOTS_AND_IDS: TestCase = TestCase {
+    const TEST_OPTS_BOTS_AND_IDS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -488,14 +488,14 @@ mod tests {
             \0 @ \0
             \0 \0 \0
         "},
-        expected_ids: &[(ivec2(0, 0), Id::new(0xcafed00d))],
-        expected_dirs: &[],
+        expected_ids: vec![(ivec2(0, 0), Id::from(0xcafed00d))],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_IDS,
     };
 
-    const TEST_OPTS_BOTS_AND_DIRS: TestCase = TestCase {
+    const TEST_OPTS_BOTS_AND_DIRS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -505,14 +505,14 @@ mod tests {
             \0 @ \0
             \0 \0 \0
         "},
-        expected_ids: &[],
-        expected_dirs: &[(ivec2(0, 0), '>')],
+        expected_ids: vec![],
+        expected_dirs: vec![(ivec2(0, 0), '>')],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_DIRS,
     };
 
-    const TEST_OPTS_OBJS: TestCase = TestCase {
+    const TEST_OPTS_OBJS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -522,12 +522,12 @@ mod tests {
             \0 \0 \0
             \0 \0 \0
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3 + BotRadar::COOLDOWN_OPT_OBJS,
     };
 
-    const TEST_OPTS_OBJS_AND_IDS: TestCase = TestCase {
+    const TEST_OPTS_OBJS_AND_IDS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -537,14 +537,14 @@ mod tests {
             \0 \0 \0
             \0 \0 \0
         "},
-        expected_ids: &[(ivec2(0, -1), Id::new(0xcafebabe))],
-        expected_dirs: &[],
+        expected_ids: vec![(ivec2(0, -1), Id::from(0xcafebabe))],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_OBJS
             + BotRadar::COOLDOWN_OPT_IDS,
     };
 
-    const TEST_OPTS_BOTS_AND_OBJS: TestCase = TestCase {
+    const TEST_OPTS_BOTS_AND_OBJS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -554,8 +554,8 @@ mod tests {
             \0 @ \0
             \0 \0 \0
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3
             + BotRadar::COOLDOWN_OPT_BOTS
             + BotRadar::COOLDOWN_OPT_OBJS,
@@ -564,7 +564,7 @@ mod tests {
     /// Scanning just the ids is pretty much nonsensical, because it doesn't
     /// return any information (you have to specify `| bots` or `| objs` as
     /// well), but it's legal.
-    const TEST_OPTS_IDS: TestCase = TestCase {
+    const TEST_OPTS_IDS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -574,15 +574,15 @@ mod tests {
             \0 \0 \0
             \0 \0 \0
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3 + BotRadar::COOLDOWN_OPT_IDS,
     };
 
     /// Scanning just the dirs is pretty much nonsensical, because it doesn't
     /// return any information (you have to specify `| bots` as well), but it's
     /// legal.
-    const TEST_OPTS_DIRS: TestCase = TestCase {
+    const TEST_OPTS_DIRS: fn() -> TestCase = || TestCase {
         pos: ivec2(3, 2),
         dir: AbsDir::N,
         range: 3,
@@ -592,8 +592,8 @@ mod tests {
             \0 \0 \0
             \0 \0 \0
         "},
-        expected_ids: &[],
-        expected_dirs: &[],
+        expected_ids: vec![],
+        expected_dirs: vec![],
         expected_cooldown: BotRadar::COOLDOWN_3X3 + BotRadar::COOLDOWN_OPT_DIRS,
     };
 
@@ -614,14 +614,15 @@ mod tests {
     #[test_case(TEST_OPTS_BOTS_AND_OBJS)]
     #[test_case(TEST_OPTS_IDS)]
     #[test_case(TEST_OPTS_DIRS)]
-    fn test(case: TestCase) {
+    fn test(case: fn() -> TestCase) {
+        let case = case();
         let mut world = Actor::default();
 
         world
             .bots
             .add(Box::new(Bot {
                 body: BotBody {
-                    id: BotId::new(0xcafed00d),
+                    id: BotId::from(0xcafed00d),
                     pos: ivec2(3, 2),
                     dir: AbsDir::E,
                     ..Default::default()
@@ -634,7 +635,7 @@ mod tests {
         world.map.rect(ivec2(0, 0), ivec2(6, 6), TileKind::FLOOR);
 
         world.objects.add(
-            ObjectId::new(0xcafebabe),
+            ObjectId::from(0xcafebabe),
             Object::new(ObjectKind::FLAG),
             Some(ivec2(3, 1)),
         );
@@ -728,7 +729,7 @@ mod tests {
                 let hi = BotRadar::load(bot, hi).unwrap() as u64;
                 let lo = BotRadar::load(bot, lo).unwrap() as u64;
 
-                let id = Id::try_new((hi << 32) | lo)?;
+                let id = Id::try_from((hi << 32) | lo)?;
 
                 Some((off, id))
             })

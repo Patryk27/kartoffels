@@ -7,6 +7,7 @@ authors.workspace = true
 [dependencies]
 anyhow.workspace = true
 derivative.workspace = true
+internal-russh-forked-ssh-key.workspace = true
 jiff-sqlx.workspace = true
 jiff.workspace = true
 kartoffels-database.workspace = true
@@ -19,10 +20,9 @@ serde.workspace = true
 sqlx.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-uuid.workspace = true
 
 [features]
-utils = []
+utils = ["internal-russh-forked-ssh-key/rand_core"]
 
 [lints]
 workspace = true

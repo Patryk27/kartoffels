@@ -5,6 +5,7 @@ use object::{
     ObjectSymbol, SymbolKind,
 };
 use std::fmt;
+use std::sync::Arc;
 
 #[derive(Clone, Default)]
 pub struct Firmware {
@@ -150,7 +151,7 @@ impl fmt::Debug for Firmware {
 #[derive(Clone, Debug)]
 pub struct Segment {
     addr: usize,
-    data: Box<[u8]>,
+    data: Arc<[u8]>,
 }
 
 #[cfg(test)]

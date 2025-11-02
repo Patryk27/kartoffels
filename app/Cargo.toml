@@ -60,7 +60,7 @@ serde_bytes = "0.11.14"
 serde_json = "1.0.117"
 sha256 = "1.5.0"
 spin = "0.10.0"
-sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "migrate", "uuid"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "migrate"] }
 talc = "4.4.1"
 tempfile = "3.15.0"
 termwiz = "0.23.0"
@@ -74,7 +74,6 @@ tower-http = { version = "0.6.4", features = ["auth", "cors", "trace", "validate
 tracing = "0.1.40"
 tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
 tungstenite = "0.26.2"
-uuid = { version = "1.16.0", features = ["v4"] }
 
 kartoffel = { path = "./crates/kartoffel" }
 kartoffels-auth = { path = "./crates/kartoffels-auth" }

@@ -1,6 +1,6 @@
 mod summary;
 
-use crate::{Challenge, ChallengeLeaderboard};
+use crate::{Challenge, ChallengeScoreQuery, ChallengeScores};
 use anyhow::{Context, Result};
 use kartoffels_auth::Session;
 use kartoffels_ui::{Button, Fade, Frame, MsgBody, MsgBuilder, Ui, UiWidget};
@@ -185,21 +185,21 @@ impl Tab {
 
 #[derive(Clone, Debug)]
 struct Leaderboard {
-    best: ChallengeLeaderboard,
-    user: Option<ChallengeLeaderboard>,
+    best: ChallengeScores,
+    user: Option<ChallengeScores>,
 }
 
 impl Leaderboard {
     async fn new(session: &Session, challenge: &Challenge) -> Result<Self> {
         let best = challenge
-            .leaderboard(None)
+            .scores(ChallengeScoreQuery::Best)
             .await
             .context("couldn't get best scores")?;
 
         let user = if let Some(id) = session.user_id() {
             Some(
                 challenge
-                    .leaderboard(Some(id))
+                    .scores(ChallengeScoreQuery::BestOf(id))
                     .await
                     .context("couldn't get user scores")?,
             )

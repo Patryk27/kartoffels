@@ -19,7 +19,7 @@ impl EventStream {
             return Ok(event);
         }
 
-        self.rx.recv().await.context(World::ERR)
+        self.rx.recv().await.context(World::CRASHED)
     }
 
     pub async fn next_deployed_bot(&mut self) -> Result<BotId> {

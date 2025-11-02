@@ -1,8 +1,9 @@
-use crate::{UserId, UserPublicKey};
+use crate::{UserId, UserName, UserPublicKey};
 use anyhow::Result;
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
 use kartoffels_database::Database;
+use rand::Rng;
 use tracing::{debug, info, instrument};
 
 #[derive(Debug)]
@@ -17,23 +18,27 @@ impl Users {
 
     // TODO handle deleted_at
     #[instrument(skip(self, key))]
-    pub async fn get_or_insert(&self, key: &UserPublicKey) -> Result<UserId> {
+    pub async fn get_or_insert(
+        &self,
+        key: &UserPublicKey,
+    ) -> Result<(UserId, UserName)> {
         debug!("looking for user");
 
         let mut tx = self.db.begin().await?;
 
-        let user: Option<UserId> =
-            sqlx::query_scalar("select id from user where key = ?")
+        let user: Option<(UserId, UserName)> =
+            sqlx::query_as("select id, name from user where key = ?")
                 .bind(key)
                 .fetch_optional(tx.as_mut())
                 .await?;
 
-        if let Some(id) = user {
-            return Ok(id);
+        if let Some(user) = user {
+            return Ok(user);
         }
 
-        let id = UserId::new();
-        let name = names_generator::get_random(&mut rand::thread_rng());
+        // TODO handle duplicates
+        let id: UserId = rand::thread_rng().r#gen();
+        let name: UserName = rand::thread_rng().r#gen();
 
         info!(?id, ?name, "creating user");
 
@@ -43,14 +48,14 @@ impl Users {
         )
         .bind(id)
         .bind(key)
-        .bind(name)
+        .bind(&name)
         .bind(Timestamp::now().to_sqlx())
         .execute(tx.as_mut())
         .await?;
 
         tx.commit().await?;
 
-        Ok(id)
+        Ok((id, name))
     }
 
     #[instrument(skip(self))]
@@ -77,8 +82,8 @@ mod tests {
     #[tokio::test]
     async fn get_or_insert() {
         let target = Users::new(Database::test().await);
-        let key1 = UserPublicKey::first();
-        let key2 = UserPublicKey::second();
+        let key1 = UserPublicKey::random();
+        let key2 = UserPublicKey::random();
 
         let id1a = target.get_or_insert(&key1).await.unwrap();
         let id1b = target.get_or_insert(&key1).await.unwrap();

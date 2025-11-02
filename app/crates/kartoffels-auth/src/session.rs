@@ -3,7 +3,7 @@ mod id;
 
 pub use self::entry::*;
 pub use self::id::*;
-use crate::UserId;
+use crate::{UserId, UserName};
 use anyhow::{Context, Result};
 use derivative::Derivative;
 use parking_lot::Mutex;
@@ -40,6 +40,10 @@ impl Session {
     pub fn user_id_or_err(&self) -> Result<UserId> {
         self.user_id()
             .context("you must be signed in to perform this action")
+    }
+
+    pub fn user_name(&self) -> Option<UserName> {
+        self.with(|this| this.user_name().cloned())
     }
 
     pub fn with<T>(&self, f: impl FnOnce(&mut SessionEntry) -> T) -> T {

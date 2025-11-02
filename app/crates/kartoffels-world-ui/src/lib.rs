@@ -23,6 +23,7 @@ use anyhow::Result;
 use futures_util::FutureExt;
 use glam::{IVec2, UVec2};
 use kartoffels_auth::Session;
+use kartoffels_cpu::Firmware;
 use kartoffels_ui::{Fade, Frame, Ui, theme};
 use kartoffels_world::prelude as w;
 use kartoffels_worlds::World;
@@ -105,6 +106,7 @@ struct View {
     camera: Camera,
     config: ViewConfig,
     events: Option<w::EventStream>,
+    firmware: Option<Firmware>,
     help: Option<HelpMsgRef>,
     label: Option<(String, Instant)>,
     map: Map,

@@ -1850,6 +1850,7 @@ version = "0.7.0"
 dependencies = [
  "anyhow",
  "derivative",
+ "internal-russh-forked-ssh-key",
  "jiff",
  "jiff-sqlx",
  "kartoffels-database",
@@ -1862,7 +1863,6 @@ dependencies = [
  "sqlx",
  "tokio",
  "tracing",
- "uuid",
 ]
 
 [[package]]
@@ -1870,9 +1870,12 @@ name = "kartoffels-challenges"
 version = "0.7.0"
 dependencies = [
  "anyhow",
+ "derivative",
  "futures",
  "glam",
  "indoc",
+ "jiff",
+ "jiff-sqlx",
  "kartoffels-auth",
  "kartoffels-cpu",
  "kartoffels-database",
@@ -1881,7 +1884,10 @@ dependencies = [
  "kartoffels-world",
  "kartoffels-world-ui",
  "kartoffels-worlds",
+ "pretty_assertions",
+ "rand 0.8.5",
  "ratatui",
+ "sqlx",
  "termwiz",
  "tokio",
  "tracing",
@@ -3648,7 +3654,6 @@ dependencies = [
  "tokio-stream",
  "tracing",
  "url",
- "uuid",
 ]
 
 [[package]]
@@ -3728,7 +3733,6 @@ dependencies = [
  "stringprep",
  "thiserror 2.0.12",
  "tracing",
- "uuid",
  "whoami",
 ]
 
@@ -3766,7 +3770,6 @@ dependencies = [
  "stringprep",
  "thiserror 2.0.12",
  "tracing",
- "uuid",
  "whoami",
 ]
 
@@ -3792,7 +3795,6 @@ dependencies = [
  "thiserror 2.0.12",
  "tracing",
  "url",
- "uuid",
 ]
 
 [[package]]

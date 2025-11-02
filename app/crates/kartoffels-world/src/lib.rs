@@ -25,7 +25,7 @@ mod utils;
 
 pub mod prelude {
     pub use crate::World;
-    pub use crate::bot::{BotEvent, BotId};
+    pub use crate::bot::{BotEvent, BotHash, BotId, BotName};
     pub use crate::clock::Clock;
     pub use crate::config::Config;
     pub use crate::ctrl::*;
@@ -78,7 +78,7 @@ pub struct World {
 }
 
 impl World {
-    pub(crate) const ERR: &str = "world has crashed";
+    const CRASHED: &str = "world has crashed";
 
     pub fn new(config: Config) -> Self {
         let rng = config
@@ -245,14 +245,14 @@ impl World {
 
         self.send_ex(req(tx)).await?;
 
-        rx.await.context(Self::ERR)
+        rx.await.context(Self::CRASHED)
     }
 
     async fn send_ex(&self, req: Msg) -> Result<()> {
         self.msgs
             .send((Span::current(), req))
             .await
-            .map_err(|_| anyhow!("{}", Self::ERR))?;
+            .map_err(|_| anyhow!("{}", Self::CRASHED))?;
 
         Ok(())
     }

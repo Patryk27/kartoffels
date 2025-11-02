@@ -1,15 +1,20 @@
+use kartoffels_utils::Id;
+use rand::Rng;
+use rand::distributions::Standard;
+use rand::prelude::Distribution;
 use sqlx::prelude::Type;
 use std::fmt;
-use uuid::Uuid;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[sqlx(transparent)]
-pub struct UserId(Uuid);
+pub struct UserId(Id);
 
-impl UserId {
-    #[allow(clippy::new_without_default)]
-    pub fn new() -> Self {
-        Self(Uuid::new_v4())
+impl Distribution<UserId> for Standard {
+    fn sample<R>(&self, rng: &mut R) -> UserId
+    where
+        R: Rng + ?Sized,
+    {
+        UserId(rng.r#gen())
     }
 }
 

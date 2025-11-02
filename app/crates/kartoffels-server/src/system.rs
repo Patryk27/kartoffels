@@ -23,7 +23,10 @@ impl System {
         let worlds = Worlds::new(128);
         let auth = Auth::new(db.clone());
         let config = Config::new(db.clone());
-        let challenges = Challenges::new(db.clone(), worlds.clone());
+
+        let challenges = Challenges::new(db.clone(), worlds.clone())
+            .await
+            .context("couldn't create challenges")?;
 
         Ok(Self {
             auth,

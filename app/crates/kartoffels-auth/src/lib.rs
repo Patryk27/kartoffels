@@ -38,17 +38,22 @@ impl Auth {
 
         let mut state = self.state.lock().await;
 
-        let id = if let Some(key) = key {
+        let user = if let Some(key) = key {
             Some(state.users.get_or_insert(key).await?)
         } else {
             None
         };
 
-        if let Some(id) = id {
-            state.users.touch(id).await?;
+        if let Some((id, _)) = &user {
+            state.users.touch(*id).await?;
         }
 
-        Ok(state.sessions.create(id, Arc::downgrade(&self.state)))
+        Ok(state.sessions.create(user, Arc::downgrade(&self.state)))
+    }
+
+    #[cfg(any(test, feature = "utils"))]
+    pub async fn sign_in_random(&self) -> Session {
+        self.sign_in(Some(&UserPublicKey::random())).await.unwrap()
     }
 
     #[instrument(skip(self))]

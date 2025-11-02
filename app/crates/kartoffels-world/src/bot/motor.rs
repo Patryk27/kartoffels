@@ -227,7 +227,7 @@ mod tests {
         world.map.set(ivec2(2, 0), TileKind::WALL);
 
         world.objects.add(
-            ObjectId::new(321),
+            ObjectId::from(321),
             Object::new(ObjectKind::GEM),
             ivec2(2, 1),
         );

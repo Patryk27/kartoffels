@@ -1,6 +1,7 @@
 use super::{Modal, View};
 use crate::{HelpMsgRef, ViewConfig};
 use anyhow::{Result, anyhow};
+use kartoffels_cpu::Firmware;
 use kartoffels_ui::{Frame, Msg, Ui, theme};
 use kartoffels_worlds::World;
 use std::time::Instant;
@@ -152,6 +153,14 @@ impl ViewCtrl {
         rx.await.map_err(|_| anyhow!("{}", Self::ERR))
     }
 
+    pub async fn firmware(&self) -> Result<Option<Firmware>> {
+        let (tx, rx) = oneshot::channel();
+
+        self.send(ViewMsg::GetFirmware(tx)).await?;
+
+        rx.await.map_err(|_| anyhow!("{}", Self::ERR))
+    }
+
     pub async fn wait_for_restart(&self) -> Result<()> {
         let (tx, rx) = oneshot::channel();
 
@@ -196,6 +205,7 @@ pub(super) enum ViewMsg {
     SetLabel(Option<String>),
     Copy(String),
     GetTicks(oneshot::Sender<u64>),
+    GetFirmware(oneshot::Sender<Option<Firmware>>),
     WaitForRestart(oneshot::Sender<()>),
 }
 
@@ -251,6 +261,10 @@ impl ViewMsg {
 
             Self::GetTicks(tx) => {
                 _ = tx.send(view.snapshot.ticks);
+            }
+
+            Self::GetFirmware(tx) => {
+                _ = tx.send(view.firmware.clone());
             }
 
             Self::WaitForRestart(tx) => {

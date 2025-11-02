@@ -19,6 +19,6 @@ impl SnapshotStream {
     }
 
     pub async fn next(&mut self) -> Result<Arc<Snapshot>> {
-        self.stream.next().await.context(World::ERR)
+        self.stream.next().await.context(World::CRASHED)
     }
 }

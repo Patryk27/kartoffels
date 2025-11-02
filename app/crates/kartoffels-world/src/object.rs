@@ -1,4 +1,7 @@
 use kartoffels_utils::Id;
+use rand::Rng;
+use rand::distributions::Standard;
+use rand::prelude::Distribution;
 use serde::Serialize;
 use std::fmt;
 
@@ -41,12 +44,23 @@ impl ObjectKind {
 pub struct ObjectId(pub(crate) Id);
 
 impl ObjectId {
-    pub const fn new(id: u64) -> Self {
-        Self(Id::new(id))
-    }
-
     pub fn get(&self) -> Id {
         self.0
+    }
+}
+
+impl Distribution<ObjectId> for Standard {
+    fn sample<R>(&self, rng: &mut R) -> ObjectId
+    where
+        R: Rng + ?Sized,
+    {
+        ObjectId(rng.r#gen())
+    }
+}
+
+impl From<u64> for ObjectId {
+    fn from(value: u64) -> Self {
+        Self(value.into())
     }
 }
 

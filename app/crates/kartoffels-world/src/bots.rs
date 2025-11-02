@@ -235,7 +235,7 @@ mod tests {
     fn bot(id: u64, pos: IVec2) -> Box<Bot> {
         Box::new(Bot {
             body: BotBody {
-                id: BotId::new(id),
+                id: BotId::from(id),
                 pos,
                 ..Default::default()
             },
@@ -256,38 +256,38 @@ mod tests {
         assert_eq!(5, target.len());
         assert_eq!(5, target.capacity());
 
-        assert_eq!(Some(BotId::new(1)), target.lookup_at(ivec2(10, 10)));
-        assert_eq!(Some(BotId::new(2)), target.lookup_at(ivec2(20, 20)));
-        assert_eq!(Some(BotId::new(3)), target.lookup_at(ivec2(30, 30)));
-        assert_eq!(Some(BotId::new(4)), target.lookup_at(ivec2(40, 40)));
-        assert_eq!(Some(BotId::new(5)), target.lookup_at(ivec2(50, 50)));
+        assert_eq!(Some(BotId::from(1)), target.lookup_at(ivec2(10, 10)));
+        assert_eq!(Some(BotId::from(2)), target.lookup_at(ivec2(20, 20)));
+        assert_eq!(Some(BotId::from(3)), target.lookup_at(ivec2(30, 30)));
+        assert_eq!(Some(BotId::from(4)), target.lookup_at(ivec2(40, 40)));
+        assert_eq!(Some(BotId::from(5)), target.lookup_at(ivec2(50, 50)));
         assert_eq!(None, target.lookup_at(ivec2(10, 20)));
 
-        assert!(target.contains(BotId::new(1)));
-        assert!(target.contains(BotId::new(2)));
-        assert!(target.contains(BotId::new(3)));
-        assert!(target.contains(BotId::new(4)));
-        assert!(target.contains(BotId::new(5)));
-        assert!(!target.contains(BotId::new(6)));
+        assert!(target.contains(BotId::from(1)));
+        assert!(target.contains(BotId::from(2)));
+        assert!(target.contains(BotId::from(3)));
+        assert!(target.contains(BotId::from(4)));
+        assert!(target.contains(BotId::from(5)));
+        assert!(!target.contains(BotId::from(6)));
 
         // ---
 
-        assert_eq!(BotId::new(4), target.remove(BotId::new(4)).unwrap().id);
-        assert!(target.remove(BotId::new(4)).is_none());
+        assert_eq!(BotId::from(4), target.remove(BotId::from(4)).unwrap().id);
+        assert!(target.remove(BotId::from(4)).is_none());
 
         assert_eq!(4, target.len());
         assert_eq!(5, target.capacity());
 
-        assert_eq!(Some(BotId::new(1)), target.lookup_at(ivec2(10, 10)));
-        assert_eq!(Some(BotId::new(2)), target.lookup_at(ivec2(20, 20)));
-        assert_eq!(Some(BotId::new(3)), target.lookup_at(ivec2(30, 30)));
+        assert_eq!(Some(BotId::from(1)), target.lookup_at(ivec2(10, 10)));
+        assert_eq!(Some(BotId::from(2)), target.lookup_at(ivec2(20, 20)));
+        assert_eq!(Some(BotId::from(3)), target.lookup_at(ivec2(30, 30)));
         assert_eq!(None, target.lookup_at(ivec2(40, 40)));
-        assert_eq!(Some(BotId::new(5)), target.lookup_at(ivec2(50, 50)));
+        assert_eq!(Some(BotId::from(5)), target.lookup_at(ivec2(50, 50)));
 
-        assert!(target.contains(BotId::new(1)));
-        assert!(target.contains(BotId::new(2)));
-        assert!(target.contains(BotId::new(3)));
-        assert!(!target.contains(BotId::new(4)));
-        assert!(target.contains(BotId::new(5)));
+        assert!(target.contains(BotId::from(1)));
+        assert!(target.contains(BotId::from(2)));
+        assert!(target.contains(BotId::from(3)));
+        assert!(!target.contains(BotId::from(4)));
+        assert!(target.contains(BotId::from(5)));
     }
 }

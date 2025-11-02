@@ -1,5 +1,5 @@
 use crate::Challenge;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use kartoffels_ui::Button;
 use kartoffels_world_ui::ViewCtrl;
 use kartoffels_worlds::World;
@@ -9,17 +9,27 @@ use tracing::debug;
 
 pub async fn run(
     challenge: &Challenge,
-    _world: &World,
+    world: &World,
     view: &ViewCtrl,
 ) -> Result<Event> {
     debug!("run()");
+
+    let fw = view
+        .firmware()
+        .await
+        .context("couldn't get firmware")?
+        .context("couldn't get firmware")?;
+
+    let _ticks = (challenge.eval)(world, &fw).await?;
+
+    // ---
 
     let size = Size {
         width: 32,
         height: 16,
     };
 
-    let title = format!("{} › leaderboards", challenge.id);
+    let title = format!("{} › summary", challenge.id);
 
     view.open_modal(move |ui| {
         ui.imodal(size, &title, |ui| {
