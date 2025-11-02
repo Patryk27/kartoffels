@@ -60,22 +60,16 @@ create unique index challenge_score_entry
 create index challenge_score_time
           on challenge_score (chl_id, time);
 
-create index challenge_score_time_ranked
-          on challenge_score (chl_id, time)
-       where challenge_score.time_rank is not null;
-
 create index challenge_score_time_rank
-          on challenge_score (chl_id, time_rank);
+          on challenge_score (chl_id, time_rank)
+       where challenge_score.time_rank is not null;
 
 create index challenge_score_size
           on challenge_score (chl_id, size);
 
-create index challenge_score_size_ranked
-          on challenge_score (chl_id, size)
-       where challenge_score.size_rank is not null;
-
 create index challenge_score_size_rank
-          on challenge_score (chl_id, size_rank);
+          on challenge_score (chl_id, size_rank)
+       where challenge_score.size_rank is not null;
 
 create index challenge_score_user
           on challenge_score (chl_id, user_id);
