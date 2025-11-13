@@ -9,7 +9,7 @@ flags back at their place, peace in our brainmuscle - we are grateful
 best by time*:
 
 |      | user                   | bot                  | time  |
-|------|------------------------|----------------------|------ |
+|------|------------------------|----------------------|-------|
 | #1   | somebody-somebody-1234 | bazingo-bazinga-1234 | 4.71s |
 | #2   | somebody-somebody-1234 | bazingo-bazinga-1234 | 4.82s |
 | #3   | somebody-somebody-1234 | bazingo-bazinga-1234 | 4.90s |
@@ -20,7 +20,7 @@ best by time*:
 best by size:
 
 |      | user                   | bot                  | size      |
-|------|------------------------|----------------------|---------- |
+|------|------------------------|----------------------|-----------|
 | #1   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
 | #2   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
 | #3   | somebody-somebody-1234 | bazingo-bazinga-1234 | 12.34 kib |
