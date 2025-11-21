@@ -8,13 +8,15 @@ use self::menu::*;
 use anyhow::Result;
 use kartoffels_auth::Session;
 use kartoffels_challenges::Challenges;
+use kartoffels_matches::Matches;
 use kartoffels_ui::{Fade, Frame, UiWidget};
 use kartoffels_worlds::Worlds;
 use ratatui::layout::{Constraint, Layout};
 use tracing::debug;
 
 pub async fn run(
-    challenges: &Challenges,
+    chls: &Challenges,
+    matches: &Matches,
     worlds: &Worlds,
     session: &Session,
     frame: &mut Frame,
@@ -76,8 +78,13 @@ pub async fn run(
         }
 
         match fade.poll().or(event) {
-            Some(Event::Play) => {
-                kartoffels_challenges::run(challenges, session, frame, parent)
+            Some(Event::Matches) => {
+                kartoffels_matches::run(matches, session, frame, parent)
+                    .await?;
+            }
+
+            Some(Event::Challenges) => {
+                kartoffels_challenges::run(chls, session, frame, parent)
                     .await?;
             }
 
@@ -104,7 +111,8 @@ pub async fn run(
 
 #[derive(Debug)]
 enum Event {
-    Play,
+    Matches,
+    Challenges,
     Tutorial,
     Sandbox,
     Quit,

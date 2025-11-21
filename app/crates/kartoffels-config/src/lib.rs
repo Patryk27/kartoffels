@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use kartoffels_database::Database;
+use kartoffels_db::Database;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use sqlx::{Row, SqliteTransaction};

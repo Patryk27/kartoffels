@@ -8,13 +8,14 @@ members = [
     "crates/kartoffels-config",
     "crates/kartoffels-cpu",
     "crates/kartoffels-cpu-tests",
-    "crates/kartoffels-database",
+    "crates/kartoffels-db",
+    "crates/kartoffels-matches",
     "crates/kartoffels-prefabs",
     "crates/kartoffels-sandbox",
     "crates/kartoffels-server",
     "crates/kartoffels-toolbox",
-    "crates/kartoffels-ui",
     "crates/kartoffels-tutorial",
+    "crates/kartoffels-ui",
     "crates/kartoffels-utils",
     "crates/kartoffels-world",
     "crates/kartoffels-world-ui",
@@ -81,13 +82,14 @@ kartoffels-challenges = { path = "./crates/kartoffels-challenges" }
 kartoffels-config = { path = "./crates/kartoffels-config" }
 kartoffels-cpu = { path = "./crates/kartoffels-cpu" }
 kartoffels-cpu-tests = { path = "./crates/kartoffels-cpu-tests" }
-kartoffels-database = { path = "./crates/kartoffels-database" }
+kartoffels-db = { path = "./crates/kartoffels-db" }
+kartoffels-matches = { path = "./crates/kartoffels-matches" }
 kartoffels-prefabs = { path = "./crates/kartoffels-prefabs" }
 kartoffels-sandbox = { path = "./crates/kartoffels-sandbox" }
 kartoffels-server = { path = "./crates/kartoffels-server" }
 kartoffels-toolbox = { path = "./crates/kartoffels-toolbox" }
-kartoffels-ui = { path = "./crates/kartoffels-ui" }
 kartoffels-tutorial = { path = "./crates/kartoffels-tutorial" }
+kartoffels-ui = { path = "./crates/kartoffels-ui" }
 kartoffels-utils = { path = "./crates/kartoffels-utils" }
 kartoffels-world = { path = "./crates/kartoffels-world" }
 kartoffels-world-ui = { path = "./crates/kartoffels-world-ui" }

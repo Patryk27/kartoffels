@@ -10,7 +10,7 @@ pub struct Menu;
 
 impl Menu {
     pub fn size<T>(ui: &Ui<T>) -> Size {
-        let mut height = 10;
+        let mut height = 13;
 
         // `[q] quit`
         if ui.ty.is_ssh() {
@@ -26,15 +26,22 @@ impl Menu {
             .padding(Padding::horizontal(1));
 
         ui.block(block, |ui| {
-            ui.btn("play", KeyCode::Char('p'), |btn| {
-                btn.help("solve puzzles, healthy for brain")
-                    .throwing(Event::Play)
+            ui.btn("matches", KeyCode::Char('m'), |btn| {
+                btn.help("fight against other players")
+                    .throwing(Event::Matches)
+            });
+
+            ui.space(1);
+
+            ui.btn("challenges", KeyCode::Char('c'), |btn| {
+                btn.help("solve puzzles, good for brain")
+                    .throwing(Event::Challenges)
             });
 
             ui.space(1);
 
             ui.btn("sandbox", KeyCode::Char('s'), |btn| {
-                btn.help("carry out experiments on your own world")
+                btn.help("carry out experiments in private")
                     .throwing(Event::Sandbox)
             });
 

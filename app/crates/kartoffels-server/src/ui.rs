@@ -97,7 +97,8 @@ async fn main(
 
     loop {
         match index::run(
-            &system.challenges,
+            &system.chls,
+            &system.matches,
             &system.worlds,
             session,
             frame,

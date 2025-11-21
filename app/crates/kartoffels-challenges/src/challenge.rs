@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use futures::future::BoxFuture;
 use kartoffels_auth::{UserId, UserName};
 use kartoffels_cpu::Firmware;
-use kartoffels_database::Database;
+use kartoffels_db::Database;
 use kartoffels_ui::MsgLine;
 use kartoffels_world::prelude::{BotHash, BotId, BotName, Ticks};
 use kartoffels_world_ui::ViewCtrl;
@@ -19,6 +19,8 @@ use tracing::{debug, info, instrument};
 pub struct Challenge {
     db: Database,
     def: &'static ChallengeDef,
+
+    #[allow(dead_code)] // TODO
     max_ranked_scores: i64,
 }
 
@@ -34,13 +36,10 @@ impl Challenge {
         def: &'static ChallengeDef,
         max_ranked_scores: i64,
     ) -> Result<Self> {
-        let mut tx = db.begin().await?;
-
-        db::init(&mut tx, def.id)
-            .await
-            .context("couldn't initialize database")?;
-
-        tx.commit().await?;
+        // TODO
+        // db::init(&mut tx, def.id)
+        //     .await
+        //     .context("couldn't initialize database")?;
 
         Ok(Self {
             db,
@@ -143,6 +142,8 @@ pub enum ChallengeScoreQuery {
         user_id: UserId,
         count: usize,
     },
+
+    #[allow(dead_code)] // TODO
     BestIncluding {
         user_id: UserId,
         bot_id: BotId,

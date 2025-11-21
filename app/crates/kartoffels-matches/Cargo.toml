@@ -1,0 +1,36 @@
+[package]
+name = "kartoffels-matches"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+derivative.workspace = true
+futures.workspace = true
+glam.workspace = true
+jiff-sqlx.workspace = true
+jiff.workspace = true
+kartoffels-auth.workspace = true
+kartoffels-cpu.workspace = true
+kartoffels-db.workspace = true
+kartoffels-prefabs.workspace = true
+kartoffels-ui.workspace = true
+kartoffels-utils.workspace = true
+kartoffels-world-ui.workspace = true
+kartoffels-world.workspace = true
+kartoffels-worlds.workspace = true
+names-generator.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+ratatui.workspace = true
+sqlx.workspace = true
+termwiz.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+kartoffels-auth = { workspace = true, features = ["utils"] }
+
+[lints]
+workspace = true

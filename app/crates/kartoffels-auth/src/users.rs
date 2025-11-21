@@ -2,7 +2,7 @@ use crate::{UserId, UserName, UserPublicKey};
 use anyhow::Result;
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
-use kartoffels_database::Database;
+use kartoffels_db::Database;
 use rand::Rng;
 use tracing::{debug, info, instrument};
 
@@ -77,7 +77,7 @@ impl Users {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kartoffels_database::Database;
+    use kartoffels_db::Database;
 
     #[tokio::test]
     async fn get_or_insert() {

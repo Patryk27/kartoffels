@@ -24,7 +24,9 @@ impl Database {
                 .journal_mode(SqliteJournalMode::Wal)
                 .foreign_keys(true)
         } else {
-            SqliteConnectOptions::new().in_memory(true)
+            SqliteConnectOptions::new()
+                .in_memory(true)
+                .foreign_keys(true)
         };
 
         let pool = if file.is_some() {

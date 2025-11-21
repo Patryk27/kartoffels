@@ -1853,7 +1853,7 @@ dependencies = [
  "internal-russh-forked-ssh-key",
  "jiff",
  "jiff-sqlx",
- "kartoffels-database",
+ "kartoffels-db",
  "kartoffels-utils",
  "names-generator",
  "parking_lot",
@@ -1878,7 +1878,7 @@ dependencies = [
  "jiff-sqlx",
  "kartoffels-auth",
  "kartoffels-cpu",
- "kartoffels-database",
+ "kartoffels-db",
  "kartoffels-prefabs",
  "kartoffels-ui",
  "kartoffels-world",
@@ -1898,7 +1898,7 @@ name = "kartoffels-config"
 version = "0.7.0"
 dependencies = [
  "anyhow",
- "kartoffels-database",
+ "kartoffels-db",
  "serde",
  "serde_json",
  "sqlx",
@@ -1929,11 +1929,40 @@ dependencies = [
 ]
 
 [[package]]
-name = "kartoffels-database"
+name = "kartoffels-db"
 version = "0.7.0"
 dependencies = [
  "anyhow",
  "sqlx",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "kartoffels-matches"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "derivative",
+ "futures",
+ "glam",
+ "jiff",
+ "jiff-sqlx",
+ "kartoffels-auth",
+ "kartoffels-cpu",
+ "kartoffels-db",
+ "kartoffels-prefabs",
+ "kartoffels-ui",
+ "kartoffels-utils",
+ "kartoffels-world",
+ "kartoffels-world-ui",
+ "kartoffels-worlds",
+ "names-generator",
+ "rand 0.8.5",
+ "rand_chacha 0.3.1",
+ "ratatui",
+ "sqlx",
+ "termwiz",
  "tokio",
  "tracing",
 ]
@@ -1980,7 +2009,8 @@ dependencies = [
  "kartoffels-auth",
  "kartoffels-challenges",
  "kartoffels-config",
- "kartoffels-database",
+ "kartoffels-db",
+ "kartoffels-matches",
  "kartoffels-sandbox",
  "kartoffels-tutorial",
  "kartoffels-ui",

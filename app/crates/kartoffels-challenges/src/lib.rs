@@ -6,7 +6,7 @@ pub(crate) use self::challenge::*;
 pub(crate) use self::challenges::*;
 pub use self::ui::run;
 use anyhow::{Context, Result};
-use kartoffels_database::Database;
+use kartoffels_db::Database;
 use kartoffels_worlds::Worlds;
 use std::sync::Arc;
 

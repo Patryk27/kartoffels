@@ -8,7 +8,7 @@ use self::sessions::*;
 pub use self::user::*;
 use self::users::*;
 use anyhow::{Context, Result};
-use kartoffels_database::Database;
+use kartoffels_db::Database;
 use std::fmt::Debug;
 use std::sync::Arc;
 use tokio::sync::Mutex;
