@@ -1,5 +1,12 @@
 # kartoffels 🥔
 
+**status**: after a long thought, i've decided to suspend the development of
+this project, at least for now - for the past months i've been juggling too many
+things and i've realized i need to be more focused if i want to make the best
+use of my time and resources.
+
+---
+
 <p align="center">
     <a href="https://kartoffels.pwy.io">kartoffels</a> is an online game where
     you're given a potato and your job is to implement
