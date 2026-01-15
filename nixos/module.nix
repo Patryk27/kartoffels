@@ -19,7 +19,7 @@ in
       app = {
         package = mkOption {
           type = types.package;
-          default = self.packages.${pkgs.system}.app;
+          default = self.packages.${pkgs.stdenv.hostPlatform.system}.app;
         };
 
         store = mkOption {
@@ -51,7 +51,7 @@ in
       web = {
         package = mkOption {
           type = types.package;
-          default = self.packages.${pkgs.system}.web;
+          default = self.packages.${pkgs.stdenv.hostPlatform.system}.web;
         };
       };
 
